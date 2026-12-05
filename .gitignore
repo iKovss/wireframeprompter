@@ -1,0 +1,4 @@
+*.vsix
+.karkas/
+ipython_*.png
+.DS_Store

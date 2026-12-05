@@ -1,0 +1,82 @@
+export const DOCUMENT_FORMAT = 'wireframeprompter-layout' as const
+export const DOCUMENT_VERSION = 1 as const
+
+export type ElementType = 'rectangle' | 'square' | 'line' | 'text'
+export type Tool = 'select' | 'rectangle' | 'square' | 'line' | 'text' | 'pan'
+export type SchemeStyle = 'unicode' | 'ascii'
+export type Density = 100 | 75 | 50 | 35 | 25
+export type PromptLanguage = 'ru' | 'en'
+
+export interface Point {
+  x: number
+  y: number
+}
+
+export interface LayoutElement {
+  id: string
+  type: ElementType
+  x: number
+  y: number
+  width: number
+  height: number
+  label: string
+  z: number
+  locked: boolean
+  /** Line end point. Other elements use x/y + width/height. */
+  x2?: number
+  y2?: number
+}
+
+export interface ExportSettings {
+  style: SchemeStyle
+  density: Density
+  language: PromptLanguage
+  target: string
+  responsive: boolean
+  instructions: string
+}
+
+export interface LayoutDocument {
+  format: typeof DOCUMENT_FORMAT
+  version: typeof DOCUMENT_VERSION
+  id: string
+  name: string
+  width: number
+  height: number
+  gridSize: number
+  showGrid: boolean
+  elements: LayoutElement[]
+  settings: ExportSettings
+  createdAt: string
+  updatedAt: string
+}
+
+export interface GeneratedLayout {
+  coordinateOrigin: 'top-left'
+  units: 'document-points'
+  document: {
+    id: string
+    name: string
+    width: number
+    height: number
+    gridSize: number
+  }
+  elements: Array<{
+    id: string
+    type: ElementType
+    label: string
+    x: number
+    y: number
+    width: number
+    height: number
+    xPercent: number
+    yPercent: number
+    widthPercent: number
+    heightPercent: number
+    z: number
+    diagonals?: 'dashed'
+    end?: Point
+  }>
+}
+
+export type ResizeHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
