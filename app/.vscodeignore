@@ -3,11 +3,15 @@
 .vscode/**
 node_modules/**
 src/**
+scripts/**
 public/**
 tests/**
 .musepool/**
 *.tsbuildinfo
 *.log
+pnpm-lock.yaml
+pnpm-workspace.yaml
+.nvmrc
 .vscodeignore
 components.json
 eslint.config.js

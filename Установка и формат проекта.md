@@ -7,15 +7,38 @@
 
 Приложение само не вызывает ИИ, не генерирует HTML и не отправляет макеты во внешние сервисы. MCP работает как локальный stdio-процесс внутри текущего workspace.
 
+## Сборка расширения VS Code
+
+Для воспроизводимой сборки нужны Node.js 24+ и pnpm 11. Версия Node.js указана в `app/.nvmrc`, а pnpm закреплена полем `packageManager`. Если pnpm недоступен, сначала выполните `corepack enable`. Все команды ниже запускаются из корня репозитория:
+
+```bash
+cd app
+pnpm install --frozen-lockfile
+pnpm test
+pnpm run lint
+pnpm run package
+```
+
+Флаг `--frozen-lockfile` сохраняет зависимости строго по `pnpm-lock.yaml`. Тесты и ESLint рекомендуется запускать перед упаковкой. Глобально устанавливать `vsce` не требуется: пакет `@vscode/vsce` уже входит в dev-зависимости проекта. Разрешённые install-скрипты зависимостей перечислены в `pnpm-workspace.yaml`.
+
+Команда `pnpm run package` автоматически запускает полную сборку и затем упаковывает расширение:
+
+1. `pnpm run build:web` — проверка TypeScript и сборка React UI с PWA в `dist/`; эти же файлы используются VS Code Webview.
+2. `pnpm run build:extension` — сборка Extension Host в `dist-extension/extension.cjs`; VS Code API остаётся внешней зависимостью, предоставляемой редактором.
+3. `pnpm run build:mcp` — сборка локального MCP-сервера в `dist-extension/mcp-server.cjs` вместе с runtime-зависимостями.
+4. `vsce package --no-dependencies` — создание VSIX без каталога `node_modules`.
+
+Готовый файл создаётся в `app/wireframeprompter-<версия>.vsix`; для текущей версии это `app/wireframeprompter-2.0.0.vsix`. Номер версии берётся из `app/package.json`. Если VSIX не нужен, выполните только `pnpm run build`. После изменений Webview или MCP требуется полная сборка: одной команды `build:extension` недостаточно. Упаковка выполняется локально и не публикует расширение в Marketplace.
+
 ## Установка расширения VS Code
 
-Требуется VS Code 1.146 или новее: в более ранних версиях нет используемого API регистрации MCP. Для отдельного запуска MCP вне расширения нужен Node.js 20+.
+Требуется VS Code 1.146 или новее: в более ранних версиях нет используемого API регистрации MCP. Для сборки и отдельного запуска MCP вне расширения нужен Node.js 24+.
 
-1. Соберите пакет командой `npm run package` или возьмите готовый файл `wireframeprompter-2.0.0.vsix`.
-2. В VS Code откройте меню расширений → `…` → **Install from VSIX…** и выберите файл. Можно также выполнить:
+1. Соберите пакет по инструкции выше или возьмите готовый файл `wireframeprompter-2.0.0.vsix`.
+2. В VS Code откройте меню расширений → `…` → **Install from VSIX…** и выберите файл. Из корня репозитория можно также выполнить:
 
    ```bash
-   code --install-extension wireframeprompter-2.0.0.vsix
+   code --install-extension app/wireframeprompter-2.0.0.vsix
    ```
 
 3. Откройте папку workspace и нажмите значок **WireFramePrompter** на Activity Bar (боковой панели) VS Code, затем выберите **Открыть конструктор**. Также доступна команда **«WireFramePrompter: Открыть конструктор»** через Command Palette (`Ctrl/Cmd+Shift+P`).
@@ -91,15 +114,15 @@
 ## Браузерный режим
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 Production-версия:
 
 ```bash
-npm run build:web
-npm run preview
+pnpm run build:web
+pnpm run preview
 ```
 
 Браузерная версия сохраняет один текущий проект и импортированные предложения в `localStorage` конкретного браузера. Кнопка **«Открыть»** принимает как `.wireframeprompter.json`, так и `.wireframeprompter-proposal.json`: предложение открывается в том же интерфейсе ревью, решения сохраняются локально, а кнопка экспорта скачивает обновлённый файл. Браузерный режим не запускает MCP и не наблюдает за workspace; обмен с внешним агентом выполняется через экспорт/импорт файла.
@@ -204,10 +227,13 @@ Unicode использует настоящие углы и соединения
 ## Архитектура
 
 - `src/core/` — независимое ядро: документ, предложения и ревизии, операции, геометрия, схема, JSON, промпт, валидация. Не импортирует DOM, React, localStorage, Node.js или VS Code API.
-- `src/components/` — React/SVG-редактор, инспектор, панель результата и визуальное ревью предложений.
+- `src/App.tsx` — композиция и состояние приложения; шапка, рабочая область и диалоги вынесены в отдельные компоненты.
+- `src/components/` — React/SVG-редактор, инспектор, панель результата и визуальное ревью предложений; отрисовка элементов холста отделена от обработки жестов.
+- `src/hooks/` — история документа, горячие клавиши и буфер обмена.
+- `src/styles/` — базовые, редакторские, адаптивные и review-стили, подключаемые из `src/index.css`.
 - `src/platform/host.ts` — браузерный и VS Code-адаптеры, включая решения по предложениям.
-- `src/mcp/` — MCP SDK v2, Zod-схемы входных данных, атомарное workspace-хранилище и протокольные тесты.
-- `src/extension/extension.ts` — Webview, команды, MCP provider, watcher запросов ревью, workspace-хранилище, буфер и вставка в редактор.
+- `src/mcp/` — MCP SDK v2, отдельные Zod-схемы, группы инструментов, формирование результатов, атомарное workspace-хранилище и протокольные тесты.
+- `src/extension/` — entry point, Webview-панель, workspace-операции и вставка в редактор; команды, MCP provider и watcher запросов ревью.
 - `dist/` — браузерный пакет и ресурсы Webview.
 - `dist-extension/extension.cjs` — Extension Host entry point.
 - `dist-extension/mcp-server.cjs` — автономный stdio MCP-сервер со всеми runtime-зависимостями в bundle.
@@ -215,14 +241,14 @@ Unicode использует настоящие углы и соединения
 ## Сборка и проверка
 
 ```bash
-npm test          # ядро + MCP protocol/client tests
-npm run build     # TypeScript, Webview/PWA, Extension Host и MCP bundles
-npm run package   # VSIX без node_modules
+pnpm test          # ядро + MCP protocol/client tests
+pnpm run build     # TypeScript, Webview/PWA, Extension Host и MCP bundles
+pnpm run package   # VSIX без node_modules
 ```
 
 Проходят 14 модульных и протокольных тестов: ядро, создание и сравнение предложений, защита ревизий, запрос ревью, блокировка непринятой реализации и чтение MCP-ресурса. Отдельно проверен реальный запуск собранного `mcp-server.cjs` через `StdioClientTransport`: клиент получает 8 инструментов и успешно создаёт предложение.
 
-Браузерный сценарий включает создание и редактирование макета, схему, JSON, буфер, экспорт, восстановление, мобильный drawer, импорт предложения, переключение вариантов, Unicode/JSON-представления, возврат на доработку и принятие. Проверены ширины 375, 390, 430, 1024 и 1440 px; горизонтального переполнения страницы и ошибок консоли не обнаружено. `npm audit --omit=dev` не сообщает об уязвимостях production-зависимостей.
+Браузерный сценарий включает создание и редактирование макета, схему, JSON, буфер, экспорт, восстановление, мобильный drawer, импорт предложения, переключение вариантов, Unicode/JSON-представления, возврат на доработку и принятие. Проверены ширины 375, 390, 430, 1024 и 1440 px; горизонтального переполнения страницы и ошибок консоли не обнаружено. `pnpm audit --prod` не сообщает об уязвимостях production-зависимостей.
 
 ## Ограничения
 

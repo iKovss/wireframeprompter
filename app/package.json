@@ -4,6 +4,7 @@
   "description": "Визуальный конструктор и MCP-ревью макетов: ИИ предлагает варианты, пользователь согласовывает, затем получает точный промпт для реализации.",
   "version": "2.0.0",
   "private": true,
+  "packageManager": "pnpm@11.10.0",
   "publisher": "wireframeprompter-tools",
   "license": "MIT",
   "repository": {
@@ -17,6 +18,7 @@
   "main": "./dist-extension/extension.cjs",
   "icon": "assets/icon.png",
   "engines": {
+    "node": ">=24.0.0",
     "vscode": "^1.146.0"
   },
   "categories": [
@@ -97,14 +99,14 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run build:web && npm run build:extension && npm run build:mcp",
+    "build": "pnpm run build:web && pnpm run build:extension && pnpm run build:mcp",
     "build:web": "tsc -b && vite build",
-    "build:extension": "esbuild src/extension/extension.ts --bundle --external:vscode --platform=node --format=cjs --target=node20 --outfile=dist-extension/extension.cjs",
-    "build:mcp": "esbuild src/mcp/index.ts --bundle --platform=node --format=cjs --target=node20 --outfile=dist-extension/mcp-server.cjs",
+    "build:extension": "node scripts/build-node.mjs src/extension/extension.ts dist-extension/extension.cjs vscode",
+    "build:mcp": "node scripts/build-node.mjs src/mcp/index.ts dist-extension/mcp-server.cjs",
     "test": "vitest run",
     "lint": "eslint .",
     "preview": "vite preview",
-    "package": "npm run build && vsce package --no-dependencies"
+    "package": "pnpm run build && vsce package --no-dependencies"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
