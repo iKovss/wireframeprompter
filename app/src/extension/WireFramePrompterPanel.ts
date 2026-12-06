@@ -12,7 +12,7 @@ import {
   type ProposalDecision,
 } from '../core'
 import { ProposalStore } from '../mcp/store'
-import { insertIntoEditor } from './editor'
+import { insertIntoChat, insertIntoEditor } from './editor'
 import { decoder, encoder, proposalStore, safeFilename, workspaceRoot, writeProject } from './workspace'
 
 export class WireFramePrompterPanel {
@@ -210,6 +210,11 @@ export class WireFramePrompterPanel {
     }
     if (message.type === 'copy' && typeof message.content === 'string') {
       await vscode.env.clipboard.writeText(message.content)
+      return
+    }
+    if (message.type === 'insertChat' && typeof message.content === 'string') {
+      await insertIntoChat(message.content)
+      this.notice('Макет вставлен в чат без отправки')
       return
     }
     if (message.type === 'insertPrompt' && typeof message.content === 'string') {

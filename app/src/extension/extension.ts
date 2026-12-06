@@ -1,7 +1,7 @@
 import * as vscode from 'vscode'
 import { createDocument, generatePrompt, serializeDocument } from '../core'
 import { ProposalStore } from '../mcp/store'
-import { insertIntoEditor, trackTextEditor } from './editor'
+import { insertIntoChat, insertIntoEditor, trackTextEditor } from './editor'
 import { WireFramePrompterPanel } from './WireFramePrompterPanel'
 import { encoder, safeFilename, workspaceRoot } from './workspace'
 
@@ -51,17 +51,17 @@ export function activate(context: vscode.ExtensionContext): void {
     reviewWatcher.onDidCreate(scheduleReview),
     reviewWatcher.onDidChange(scheduleReview),
     { dispose: () => { if (reviewTimer) clearTimeout(reviewTimer) } },
-    vscode.commands.registerCommand('wireframeprompter.reviewProposals', async () => {
+    vscode.commands.registerCommand('wfp.reviewProposals', async () => {
       await openRequestedReview(context)
     }),
     vscode.window.onDidChangeActiveTextEditor(trackTextEditor),
-    vscode.commands.registerCommand('wireframeprompter.open', () => {
+    vscode.commands.registerCommand('wfp.open', () => {
       WireFramePrompterPanel.createOrShow(context)
     }),
-    vscode.commands.registerCommand('wireframeprompter.new', () => {
+    vscode.commands.registerCommand('wfp.new', () => {
       WireFramePrompterPanel.createOrShow(context, createDocument())
     }),
-    vscode.commands.registerCommand('wireframeprompter.copyPrompt', async () => {
+    vscode.commands.registerCommand('wfp.copyPrompt', async () => {
       const panel = WireFramePrompterPanel.createOrShow(context)
       const document = WireFramePrompterPanel.activeDocument()
       if (!document) return
@@ -69,13 +69,19 @@ export function activate(context: vscode.ExtensionContext): void {
       void vscode.window.showInformationMessage('WireFramePrompter: готовый промпт скопирован.')
       return panel
     }),
-    vscode.commands.registerCommand('wireframeprompter.insertPrompt', async () => {
+    vscode.commands.registerCommand('wfp.insertPrompt', async () => {
       WireFramePrompterPanel.createOrShow(context)
       const document = WireFramePrompterPanel.activeDocument()
       if (!document) return
       await insertIntoEditor(generatePrompt(document))
     }),
-    vscode.commands.registerCommand('wireframeprompter.exportProject', async () => {
+    vscode.commands.registerCommand('wfp.insertChat', async () => {
+      WireFramePrompterPanel.createOrShow(context)
+      const document = WireFramePrompterPanel.activeDocument()
+      if (!document) return
+      await insertIntoChat(generatePrompt(document))
+    }),
+    vscode.commands.registerCommand('wfp.exportProject', async () => {
       const document = WireFramePrompterPanel.activeDocument() ?? createDocument()
       const root = workspaceRoot()
       const target = await vscode.window.showSaveDialog({

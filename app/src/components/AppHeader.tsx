@@ -1,21 +1,32 @@
+import { useEffect, useRef } from 'react'
 import {
-  Braces,
-  Check,
-  ChevronDown,
-  Download,
   FilePlus2,
   FolderOpen,
   GitCompareArrows,
+  Hand,
   Keyboard,
   LayoutTemplate,
   Moon,
-  Redo2,
+  MousePointer2,
   Save,
+  Slash,
+  Square,
   Sun,
-  Undo2,
+  Type,
 } from 'lucide-react'
-import type { LayoutDocument } from '@/core'
+import { HeaderToolSelect } from '@/components/HeaderToolSelect'
+import { WireFrameLogo } from '@/components/WireFrameLogo'
+import type { LayoutDocument, Tool } from '@/core'
 import type { HostAdapter } from '@/platform/host'
+
+const cursorTools = [
+  { value: 'select' as Tool, label: 'Выделение', icon: MousePointer2 },
+  { value: 'pan' as Tool, label: 'Панорамирование', icon: Hand },
+]
+const drawingTools = [
+  { value: 'line' as Tool, label: 'Линия', icon: Slash },
+  { value: 'text' as Tool, label: 'Текстовый блок', icon: Type },
+]
 
 interface AppHeaderProps {
   document: LayoutDocument
@@ -24,15 +35,14 @@ interface AppHeaderProps {
   proposalsCount: number
   saveStatus: 'saved' | 'saving'
   theme: 'light' | 'dark'
-  canUndo: boolean
-  canRedo: boolean
+  view: 'draw' | 'prompt'
+  tool: Tool
   onNameChange: (name: string) => void
   onReviewOpen: () => void
   onNew: () => void
   onOpenExample: () => void
   onHelpOpen: () => void
-  onUndo: () => void
-  onRedo: () => void
+  onToolChange: (tool: Tool) => void
   onThemeToggle: () => void
   onSave: () => void
   onEmptyReview: () => void
@@ -45,50 +55,61 @@ export function AppHeader({
   proposalsCount,
   saveStatus,
   theme,
-  canUndo,
-  canRedo,
+  view,
+  tool,
   onNameChange,
   onReviewOpen,
   onNew,
   onOpenExample,
   onHelpOpen,
-  onUndo,
-  onRedo,
+  onToolChange,
   onThemeToggle,
   onSave,
   onEmptyReview,
 }: AppHeaderProps) {
+  const headerRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const closeMenus = (event: PointerEvent) => {
+      const target = event.target as Node
+      headerRef.current?.querySelectorAll<HTMLDetailsElement>('details[open]').forEach((details) => {
+        if (!details.contains(target)) details.removeAttribute('open')
+      })
+    }
+    window.document.addEventListener('pointerdown', closeMenus, true)
+    return () => window.document.removeEventListener('pointerdown', closeMenus, true)
+  }, [])
+
   return (
-    <header className="app-header">
-      <div className="brand" aria-label="WireFramePrompter">
-        <span className="brand-mark"><Braces size={20} /></span>
-        <span className="brand-name">WireFramePrompter</span>
-        <span className="brand-caption">{reviewOpen ? 'ИИ → ревью' : 'макет → промпт'}</span>
-      </div>
+    <header ref={headerRef} className="app-header">
+      <div className="brand" aria-label="WireFramePrompter"><span className="brand-mark"><WireFrameLogo /></span></div>
+      {!reviewOpen && (
+        <div className="header-leading" role="toolbar" aria-label="Файл и инструменты">
+          <details className="project-menu open-menu">
+            <summary className="icon-button" title="Открыть" aria-label="Открыть"><FolderOpen size={17} /></summary>
+            <div className="menu-popover">
+              <button onClick={(event) => { host.pickProject(); event.currentTarget.closest('details')?.removeAttribute('open') }}><FolderOpen size={16} />Макет</button>
+              <button onClick={(event) => { onOpenExample(); event.currentTarget.closest('details')?.removeAttribute('open') }}><LayoutTemplate size={16} />Шаблон</button>
+            </div>
+          </details>
+          <button className="icon-button" title="Новый проект" aria-label="Новый проект" onClick={onNew}><FilePlus2 size={17} /></button>
+          <span className="header-divider" />
+          <HeaderToolSelect label="Режим курсора" value={tool === 'pan' ? 'pan' : 'select'} active={tool === 'select' || tool === 'pan'} options={cursorTools} onChange={onToolChange} />
+          <button className={`icon-button ${tool === 'rectangle' ? 'active' : ''}`} title="Прямоугольник (R)" aria-label="Прямоугольник" aria-pressed={tool === 'rectangle'} onClick={() => onToolChange('rectangle')}><Square size={17} /></button>
+          <HeaderToolSelect label="Тип элемента" value={tool === 'text' ? 'text' : 'line'} active={tool === 'line' || tool === 'text'} options={drawingTools} onChange={onToolChange} />
+        </div>
+      )}
       <div className="header-project">
         <input aria-label="Название проекта" value={document.name} onChange={(event) => onNameChange(event.target.value)} />
         <span className={`save-state ${saveStatus}`}>
-          {saveStatus === 'saved' ? <Check size={13} /> : <span className="saving-dot" />}
-          {saveStatus === 'saved' ? (host.mode === 'browser' ? 'В браузере' : 'В workspace') : 'Сохранение'}
+          {saveStatus === 'saving' && <span className="saving-dot" />}
+          {saveStatus === 'saved' ? (host.mode === 'browser' ? '' : 'В workspace') : 'Сохранение'}
         </span>
       </div>
       <div className="header-actions">
-        <button aria-label="Предложения макетов" className={`button subtle proposals-button ${proposalsCount ? 'has-proposals' : ''}`} onClick={proposalsCount ? onReviewOpen : onEmptyReview}><GitCompareArrows size={16} /><span>Предложения</span>{proposalsCount > 0 && <b>{proposalsCount}</b>}</button>
-        <button className="button subtle new-button" onClick={onNew}><FilePlus2 size={16} /><span>Новый</span></button>
-        <button className="button subtle open-button" onClick={host.pickProject}><FolderOpen size={16} /><span>Открыть</span></button>
-        <details className="project-menu">
-          <summary className="button subtle"><span>Ещё</span><ChevronDown size={15} /></summary>
-          <div className="menu-popover">
-            <button onClick={onOpenExample}><LayoutTemplate size={16} />Открыть пример</button>
-            <button onClick={() => host.exportProject(document)}><Download size={16} />Экспорт проекта</button>
-            <button onClick={onHelpOpen}><Keyboard size={16} />Горячие клавиши</button>
-          </div>
-        </details>
-        <span className="header-divider" />
-        <button className="icon-button" disabled={!canUndo} title="Отменить (Ctrl+Z)" aria-label="Отменить" onClick={onUndo}><Undo2 size={17} /></button>
-        <button className="icon-button" disabled={!canRedo} title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить" onClick={onRedo}><Redo2 size={17} /></button>
+        {view === 'draw' && <button aria-label="Предложения макетов" className={`button subtle proposals-button ${proposalsCount ? 'has-proposals' : ''}`} onClick={proposalsCount ? onReviewOpen : onEmptyReview}><GitCompareArrows size={16} /><span>Предложения</span>{proposalsCount > 0 && <b>{proposalsCount}</b>}</button>}
+        <button className="icon-button help-button" title="Горячие клавиши" aria-label="Горячие клавиши" onClick={onHelpOpen}><Keyboard size={17} /></button>
         <button className="icon-button theme-button" title="Переключить тему" aria-label="Переключить тему" onClick={onThemeToggle}>{theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}</button>
-        <button className="button primary save-button" onClick={onSave}><Save size={16} /><span>Сохранить</span></button>
+        <button className="icon-button save-button" aria-label="Сохранить проект" title="Сохранить проект" onClick={onSave}><Save size={16} /></button>
       </div>
     </header>
   )

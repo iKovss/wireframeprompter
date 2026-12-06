@@ -30,6 +30,7 @@ export interface HostAdapter {
   saveOutput: (content: string, extension: 'txt' | 'md', suggestedName: string) => void
   copy: (content: string) => Promise<boolean>
   insertPrompt: (prompt: string) => void
+  insertChat: (prompt: string) => void
   subscribe: (listener: (message: HostMessage) => void) => () => void
 }
 
@@ -145,6 +146,7 @@ export function createBrowserHost(onPick: (document: LayoutDocument) => void): H
     },
     copy: browserCopy,
     insertPrompt() {},
+    insertChat() {},
     subscribe(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)
@@ -202,7 +204,10 @@ export function createVsCodeHost(): HostAdapter {
       return true
     },
     insertPrompt(prompt) {
-      api.postMessage({ type: 'insertPrompt', prompt })
+      api.postMessage({ type: 'insertPrompt', content: prompt })
+    },
+    insertChat(prompt) {
+      api.postMessage({ type: 'insertChat', content: prompt })
     },
     subscribe(listener) {
       const handler = (event: MessageEvent<HostMessage>) => listener(event.data)

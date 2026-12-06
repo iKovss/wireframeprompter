@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type WheelEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent } from 'react'
 import { CanvasElement } from '@/components/CanvasElement'
 import type { CanvasAction, EditorCanvasProps } from '@/components/canvasTypes'
+import { drawingTool, updateElementLabel } from '@/components/canvasUtils'
 import {
   createElement,
   elementsInRect,
@@ -21,12 +22,13 @@ export function EditorCanvas({
   onChange,
   onFinishTransient,
   onZoomChange,
+  onCursorChange,
   onEditLabel,
 }: EditorCanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null)
   const actionRef = useRef<CanvasAction | null>(null)
+  const lastClickRef = useRef<{ id: string; time: number } | null>(null)
   const [pan, setPan] = useState<Point>({ x: document.width / 2, y: document.height / 2 })
-  const [cursor, setCursor] = useState<Point>({ x: 0, y: 0 })
   const [marquee, setMarquee] = useState<{ start: Point; end: Point } | null>(null)
 
   useEffect(() => {
@@ -62,7 +64,7 @@ export function EditorCanvas({
 
   const startDrawing = (point: Point, altKey: boolean) => {
     const element = createElement(
-      tool === 'pan' || tool === 'select' ? 'rectangle' : tool,
+      drawingTool(tool, altKey),
       point,
       point,
       document.elements.length,
@@ -78,7 +80,7 @@ export function EditorCanvas({
     if (event.button !== 0 && event.pointerType === 'mouse') return
     const point = toPoint(event)
     svgRef.current?.setPointerCapture(event.pointerId)
-    setCursor(point)
+    onCursorChange(point)
 
     if (tool === 'pan' || event.button === 1 || event.shiftKey) {
       if (tool === 'pan' || event.button === 1) {
@@ -87,7 +89,7 @@ export function EditorCanvas({
       }
     }
 
-    if (['rectangle', 'square', 'line'].includes(tool)) {
+    if (['rectangle', 'line'].includes(tool)) {
       startDrawing(point, event.altKey)
       return
     }
@@ -113,6 +115,16 @@ export function EditorCanvas({
   ) => {
     if (tool !== 'select' || (event.button !== 0 && event.pointerType === 'mouse')) return
     event.stopPropagation()
+    const lastClick = lastClickRef.current
+    if (lastClick?.id === element.id && event.timeStamp - lastClick.time < 400) {
+      lastClickRef.current = null
+      actionRef.current = null
+      event.preventDefault()
+      onSelectionChange([element.id])
+      onEditLabel(element.id)
+      return
+    }
+    lastClickRef.current = { id: element.id, time: event.timeStamp }
     const point = toPoint(event)
     let ids = selection
     if (event.shiftKey) {
@@ -129,6 +141,14 @@ export function EditorCanvas({
     }
   }
 
+  const handleElementDoubleClick = (event: ReactMouseEvent<SVGGElement>, id: string) => {
+    event.preventDefault()
+    event.stopPropagation()
+    actionRef.current = null
+    onSelectionChange([id])
+    onEditLabel(id)
+  }
+
   const handleResizeStart = (
     event: ReactPointerEvent<SVGRectElement>,
     id: string,
@@ -141,7 +161,7 @@ export function EditorCanvas({
 
   const handlePointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
     const point = toPoint(event)
-    setCursor(point)
+    onCursorChange(point)
     const action = actionRef.current
     if (!action) return
 
@@ -158,7 +178,7 @@ export function EditorCanvas({
     }
     if (action.kind === 'draw') {
       const created = createElement(
-        tool === 'pan' || tool === 'select' ? 'rectangle' : tool,
+        drawingTool(tool, event.altKey),
         action.start,
         point,
         action.original.elements.length,
@@ -251,7 +271,8 @@ export function EditorCanvas({
             singleSelected={selection.length === 1}
             zoom={zoom}
             onPointerDown={handleElementPointerDown}
-            onDoubleClick={onEditLabel}
+            onDoubleClick={handleElementDoubleClick}
+            onLabelChange={(label) => onChange(updateElementLabel(document, element.id, label))}
             onResizeStart={handleResizeStart}
           />
         ))}
@@ -271,11 +292,6 @@ export function EditorCanvas({
           <span>Выберите прямоугольник и нарисуйте первый блок</span>
         </div>
       )}
-      <div className="canvas-status" aria-hidden="true">
-        <span>X {Math.round(cursor.x)}</span>
-        <span>Y {Math.round(cursor.y)}</span>
-        <span>{Math.round(zoom * 100)}%</span>
-      </div>
     </div>
   )
 }

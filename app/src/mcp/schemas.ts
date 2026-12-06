@@ -17,6 +17,8 @@ const elementSchema = z.object({
   x2: z.number().finite().optional().describe('Line end x; other elements ignore it'),
   y2: z.number().finite().optional().describe('Line end y; other elements ignore it'),
   label: z.string().max(500).default(''),
+  role: z.string().max(100).optional().describe('Optional semantic role such as header, navigation, main or dialog'),
+  comment: z.string().max(5000).optional().describe('Visibility conditions, animation and other implementation details'),
   z: z.number().int().nonnegative().optional(),
   locked: z.boolean().default(false),
 })
@@ -34,6 +36,7 @@ export const layoutDraftSchema = z.object({
     language: z.enum(['ru', 'en']).default('ru'),
     target: z.string().max(200).default('HTML + CSS'),
     responsive: z.boolean().default(true),
+    includeDimensions: z.boolean().default(true),
     instructions: z.string().max(20000).default(''),
   }).optional(),
 }).describe('Layout geometry in document points, origin at top-left')

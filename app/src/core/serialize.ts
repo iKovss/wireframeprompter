@@ -49,6 +49,8 @@ export function parseDocument(source: string): LayoutDocument {
       !element ||
       typeof element.id !== 'string' ||
       !validTypes.has(element.type) ||
+      (element.comment !== undefined && typeof element.comment !== 'string') ||
+      (element.role !== undefined && typeof element.role !== 'string') ||
       !['x', 'y', 'width', 'height', 'z'].every(
         (key) => typeof element[key as keyof typeof element] === 'number',
       )

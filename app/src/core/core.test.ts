@@ -56,12 +56,12 @@ describe('генераторы', () => {
     expect(generateScheme(doc, 'ascii', 75)).not.toMatch(/[┌┐└┘]/)
   })
 
-  it('добавляет пунктирные диагонали замкнутым фигурам во всех представлениях', () => {
+  it('показывает диагонали в схеме, но не экспортирует их как требование', () => {
     const doc = createDocument('Диагонали')
     doc.elements = [createElement('rectangle', { x: 0, y: 0 }, { x: 480, y: 320 }, 0, 20)]
     expect(generateScheme(doc, 'unicode', 75)).toContain('•')
     expect(generateScheme(doc, 'ascii', 75)).toContain('*')
-    expect(JSON.parse(generateLayoutJson(doc)).elements[0].diagonals).toBe('dashed')
+    expect(JSON.parse(generateLayoutJson(doc)).elements[0].diagonals).toBeUndefined()
   })
 
   it('уменьшает схему вместе с плотностью', () => {
@@ -72,29 +72,42 @@ describe('генераторы', () => {
     expect(sizes).toEqual([...sizes].sort((a, b) => b - a))
   })
 
-  it('создаёт корректный JSON и проценты', () => {
+  it('создаёт JSON реализации с геометрией, ролью и комментарием', () => {
     const doc = createDocument('Тест')
     const element = createElement('rectangle', { x: 0, y: 0 }, { x: 480, y: 320 }, 0, 20)
+    element.comment = 'Показывать после загрузки данных.'
+    element.role = 'main'
     doc.elements = [element]
     const json = JSON.parse(generateLayoutJson(doc))
-    expect(json.coordinateOrigin).toBe('top-left')
+    expect(json.format).toBe('wfp-layout')
+    expect(json.document.viewport).toEqual({ width: 960, height: 640 })
     expect(json.elements[0]).toMatchObject({
-      xPercent: 0,
-      yPercent: 0,
-      widthPercent: 50,
-      heightPercent: 50,
+      bounds: { x: 0, y: 0, width: 480, height: 320 },
+      role: 'main',
+      zIndex: 0,
+      comment: 'Показывать после загрузки данных.',
     })
+    expect(json.elements[0].diagonals).toBeUndefined()
+    const compact = JSON.parse(generateLayoutJson(doc, false))
+    expect(compact.document.viewport).toBeUndefined()
+    expect(compact.elements[0].bounds.width).toBeUndefined()
+    expect(compact.elements[0].bounds.x).toBe(0)
   })
 
-  it('собирает русский и английский промпты со схемой и JSON', () => {
+  it('собирает промпты с JSON и необязательной схемой', () => {
     const doc = createExample()
     const ru = generatePrompt(doc)
-    expect(ru).toContain('Сверстай интерфейс')
+    expect(ru).toContain('Реализуй интерфейс')
     expect(ru).toContain('```json')
+    expect(ru).not.toContain('Целевая технология')
+    expect(ru).not.toContain('### Визуальная схема')
+    expect(generatePrompt(doc, 'Схема')).toContain('Схема')
+    doc.settings.includeDimensions = false
+    expect(generatePrompt(doc)).not.toContain('Базовый viewport')
     doc.settings.language = 'en'
     doc.settings.instructions = 'Use semantic tags.'
     const en = generatePrompt(doc)
-    expect(en).toContain('Build the interface')
+    expect(en).toContain('Implement the interface')
     expect(en).toContain('Use semantic tags.')
   })
 })

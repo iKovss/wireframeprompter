@@ -80,9 +80,9 @@ describe('MCP layout proposal workflow', () => {
     expect(waiting.structuredContent?.canImplement).toBe(false)
 
     await store.save(decideProposal(await store.get(proposal.id), 'accepted', 'Подходит'))
-    const ready = await call('prepare_layout_implementation', { proposalId: proposal.id, target: 'React' })
+    const ready = await call('prepare_layout_implementation', { proposalId: proposal.id })
     expect(ready.isError).not.toBe(true)
-    expect(ready.structuredContent?.prompt).toContain('React')
+    expect(ready.structuredContent?.prompt).not.toContain('Целевая технология')
   })
 
   it('compares alternatives and detects stale revisions', async () => {

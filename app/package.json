@@ -26,12 +26,13 @@
     "Visualization"
   ],
   "activationEvents": [
-    "onCommand:wireframeprompter.open",
-    "onCommand:wireframeprompter.new",
-    "onCommand:wireframeprompter.insertPrompt",
-    "onCommand:wireframeprompter.copyPrompt",
-    "onCommand:wireframeprompter.exportProject",
-    "onCommand:wireframeprompter.reviewProposals",
+    "onCommand:wfp.open",
+    "onCommand:wfp.new",
+    "onCommand:wfp.insertPrompt",
+    "onCommand:wfp.insertChat",
+    "onCommand:wfp.copyPrompt",
+    "onCommand:wfp.exportProject",
+    "onCommand:wfp.reviewProposals",
     "onStartupFinished"
   ],
   "contributes": {
@@ -55,7 +56,7 @@
     "viewsWelcome": [
       {
         "view": "wireframeprompter.home",
-        "contents": "Создавайте wireframe-макеты и преобразуйте их в промпты для ИИ.\n[Открыть конструктор](command:wireframeprompter.open)\n[Создать макет](command:wireframeprompter.new)"
+        "contents": "Создавайте wireframe-макеты и преобразуйте их в промпты для ИИ.\n[Открыть конструктор](command:wfp.open)\n[Создать макет](command:wfp.new)"
       }
     ],
     "mcpServerDefinitionProviders": [
@@ -66,34 +67,39 @@
     ],
     "commands": [
       {
-        "command": "wireframeprompter.open",
-        "title": "WireFramePrompter: Открыть конструктор",
-        "category": "WireFramePrompter"
+        "command": "wfp.open",
+        "title": "WFP: Открыть конструктор",
+        "category": "WFP"
       },
       {
-        "command": "wireframeprompter.new",
-        "title": "WireFramePrompter: Создать макет",
-        "category": "WireFramePrompter"
+        "command": "wfp.new",
+        "title": "WFP: Создать макет",
+        "category": "WFP"
       },
       {
-        "command": "wireframeprompter.insertPrompt",
-        "title": "WireFramePrompter: Вставить промпт в активный редактор",
-        "category": "WireFramePrompter"
+        "command": "wfp.insertPrompt",
+        "title": "WFP: Вставить промпт в активный редактор",
+        "category": "WFP"
       },
       {
-        "command": "wireframeprompter.copyPrompt",
-        "title": "WireFramePrompter: Скопировать готовый промпт",
-        "category": "WireFramePrompter"
+        "command": "wfp.insertChat",
+        "title": "WFP: Вставить макет в чат",
+        "category": "WFP"
       },
       {
-        "command": "wireframeprompter.exportProject",
-        "title": "WireFramePrompter: Экспортировать проект",
-        "category": "WireFramePrompter"
+        "command": "wfp.copyPrompt",
+        "title": "WFP: Скопировать готовый промпт",
+        "category": "WFP"
       },
       {
-        "command": "wireframeprompter.reviewProposals",
-        "title": "WireFramePrompter: Открыть предложения макетов",
-        "category": "WireFramePrompter"
+        "command": "wfp.exportProject",
+        "title": "WFP: Экспортировать проект",
+        "category": "WFP"
+      },
+      {
+        "command": "wfp.reviewProposals",
+        "title": "WFP: Открыть предложения макетов",
+        "category": "WFP"
       }
     ]
   },

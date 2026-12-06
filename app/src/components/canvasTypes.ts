@@ -9,6 +9,7 @@ export interface EditorCanvasProps {
   onChange: (document: LayoutDocument, transient?: boolean) => void
   onFinishTransient: (original: LayoutDocument) => void
   onZoomChange: (zoom: number) => void
+  onCursorChange: (point: Point) => void
   onEditLabel: (id: string) => void
 }
 

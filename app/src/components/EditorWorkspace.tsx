@@ -1,9 +1,9 @@
-import { ClipboardPaste, Copy, LockKeyhole, Minus, Plus, Trash2, X } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Minus, Plus, X } from 'lucide-react'
 import { EditorCanvas } from '@/components/EditorCanvas'
 import { Inspector } from '@/components/Inspector'
 import { OutputPanel } from '@/components/OutputPanel'
-import { tools } from '@/components/tools'
-import type { LayoutDocument, Tool } from '@/core'
+import { generateLayoutJson, generatePrompt, type LayoutDocument, type Point, type Tool } from '@/core'
 import type { HostAdapter } from '@/platform/host'
 
 interface EditorWorkspaceProps {
@@ -13,12 +13,10 @@ interface EditorWorkspaceProps {
   tool: Tool
   zoom: number
   canvasKey: number
-  mobileView: 'editor' | 'result'
+  view: 'draw' | 'prompt'
   inspectorOpen: boolean
   focusLabelId: string | null
-  clipboardCount: number
-  onMobileViewChange: (view: 'editor' | 'result') => void
-  onToolChange: (tool: Tool) => void
+  onViewChange: (view: 'draw' | 'prompt') => void
   onInspectorOpen: (open: boolean) => void
   onSelectionChange: (ids: string[]) => void
   onChange: (document: LayoutDocument, transient?: boolean) => void
@@ -27,8 +25,6 @@ interface EditorWorkspaceProps {
   onZoomChange: (zoom: number) => void
   onResetZoom: () => void
   onEditLabel: (id: string) => void
-  onCopy: () => void
-  onPaste: () => void
   onDelete: () => void
   onNotice: (message: string, tone?: 'info' | 'error') => void
 }
@@ -40,12 +36,10 @@ export function EditorWorkspace({
   tool,
   zoom,
   canvasKey,
-  mobileView,
+  view,
   inspectorOpen,
   focusLabelId,
-  clipboardCount,
-  onMobileViewChange,
-  onToolChange,
+  onViewChange,
   onInspectorOpen,
   onSelectionChange,
   onChange,
@@ -54,27 +48,18 @@ export function EditorWorkspace({
   onZoomChange,
   onResetZoom,
   onEditLabel,
-  onCopy,
-  onPaste,
   onDelete,
   onNotice,
 }: EditorWorkspaceProps) {
+  const [cursor, setCursor] = useState<Point>({ x: 0, y: 0 })
+  const [promptDraft, setPromptDraft] = useState<string | null>(null)
+  const json = useMemo(() => generateLayoutJson(document, document.settings.includeDimensions !== false), [document])
+  const generatedPrompt = useMemo(() => generatePrompt(document, undefined, json), [document, json])
+  const prompt = promptDraft ?? generatedPrompt
   return (
-    <>
-      <div className="mobile-view-switch" role="tablist" aria-label="Область приложения">
-        <button role="tab" aria-selected={mobileView === 'editor'} className={mobileView === 'editor' ? 'active' : ''} onClick={() => onMobileViewChange('editor')}>Редактор</button>
-        <button role="tab" aria-selected={mobileView === 'result'} className={mobileView === 'result' ? 'active' : ''} onClick={() => onMobileViewChange('result')}>Результат</button>
-      </div>
-      <main className={`workbench mobile-${mobileView}`}>
-        <nav className="tool-rail" aria-label="Инструменты рисования">
-          {tools.map((item) => {
-            const Icon = item.icon
-            return <button key={item.id} className={`tool-button ${tool === item.id ? 'active' : ''}`} title={`${item.label} (${item.shortcut})`} aria-label={item.label} aria-pressed={tool === item.id} onClick={() => onToolChange(item.id)}><Icon size={19} /><span className="tool-label-full">{item.label}</span><span className="tool-label-short">{item.shortLabel}</span><kbd>{item.shortcut}</kbd></button>
-          })}
-          <span className="rail-divider" />
-          <button className="tool-button mobile-properties" onClick={() => onInspectorOpen(true)}><LockKeyhole size={19} /><span>Свойства</span></button>
-        </nav>
-        <section className="editor-area" aria-label="Редактор макета">
+    <main className="workbench">
+      <section className="editor-area" aria-label="Редактор макета">
+        <div className="canvas-view" hidden={view !== 'draw'}>
           <EditorCanvas
             key={canvasKey}
             document={document}
@@ -85,32 +70,55 @@ export function EditorWorkspace({
             onChange={onChange}
             onFinishTransient={onFinishTransient}
             onZoomChange={onZoomChange}
+            onCursorChange={setCursor}
             onEditLabel={onEditLabel}
           />
-          <div className="editor-toolbar">
-            <div className="zoom-controls">
-              <button className="icon-button" aria-label="Уменьшить масштаб" onClick={() => onZoomChange(Math.max(0.35, zoom - 0.1))}><Minus size={16} /></button>
-              <button className="zoom-value" onClick={onResetZoom} title="Вписать макет">{Math.round(zoom * 100)}%</button>
-              <button className="icon-button" aria-label="Увеличить масштаб" onClick={() => onZoomChange(Math.min(3, zoom + 0.1))}><Plus size={16} /></button>
-            </div>
-            <div className="selection-actions">
-              <button className="icon-button" disabled={!selection.length} title="Копировать" aria-label="Копировать элементы" onClick={onCopy}><Copy size={16} /></button>
-              <button className="icon-button" disabled={!clipboardCount} title="Вставить" aria-label="Вставить элементы" onClick={onPaste}><ClipboardPaste size={16} /></button>
-              <button className="icon-button" disabled={!selection.length} title="Удалить" aria-label="Удалить выбранное" onClick={onDelete}><Trash2 size={16} /></button>
-              <button className="button subtle inspector-open" onClick={() => onInspectorOpen(true)}>Свойства</button>
-            </div>
+        </div>
+        <div className="prompt-view" hidden={view !== 'prompt'}>
+          <OutputPanel value={prompt} onChange={setPromptDraft} />
+        </div>
+        <div className="canvas-overlays">
+          <div className="canvas-view-switch" role="tablist" aria-label="Режим просмотра">
+            <button role="tab" aria-selected={view === 'draw'} className={view === 'draw' ? 'active' : ''} onClick={() => onViewChange('draw')}>draw</button>
+            <button role="tab" aria-selected={view === 'prompt'} className={view === 'prompt' ? 'active' : ''} onClick={() => onViewChange('prompt')}>prompt</button>
           </div>
-        </section>
-        <aside className={`inspector ${inspectorOpen ? 'is-open' : ''}`} aria-label="Инспектор свойств">
-          <div className="drawer-header">
-            <strong>Настройки</strong>
-            <button className="icon-button" aria-label="Закрыть настройки" onClick={() => onInspectorOpen(false)}><X size={18} /></button>
-          </div>
-          <Inspector document={document} selection={selection} focusLabelId={focusLabelId} onChange={onCommit} onDelete={onDelete} />
-        </aside>
-        {inspectorOpen && <button className="drawer-backdrop" aria-label="Закрыть настройки" onClick={() => onInspectorOpen(false)} />}
-        <OutputPanel document={document} host={host} onNotice={onNotice} />
-      </main>
-    </>
+          {view === 'draw' && (
+            <>
+              <div className="editor-toolbar">
+                <div className="zoom-controls">
+                  <button className="icon-button" aria-label="Уменьшить масштаб" onClick={() => onZoomChange(Math.max(0.35, zoom - 0.1))}><Minus size={13} /></button>
+                  <button className="zoom-value" onClick={onResetZoom} title="Вписать макет">{Math.round(zoom * 100)}%</button>
+                  <button className="icon-button" aria-label="Увеличить масштаб" onClick={() => onZoomChange(Math.min(3, zoom + 0.1))}><Plus size={13} /></button>
+                </div>
+              </div>
+              <div className="canvas-status" aria-hidden="true">
+                <span>X {Math.round(cursor.x)}</span>
+                <span>Y {Math.round(cursor.y)}</span>
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+      <aside className={`inspector ${inspectorOpen ? 'is-open' : ''}`} aria-label="Инспектор свойств">
+        <div className="drawer-header">
+          <strong>Настройки</strong>
+          <button className="icon-button" aria-label="Закрыть настройки" onClick={() => onInspectorOpen(false)}><X size={18} /></button>
+        </div>
+        <Inspector
+          document={document}
+          selection={selection}
+          view={view}
+          focusLabelId={focusLabelId}
+          prompt={prompt}
+          promptEdited={promptDraft !== null}
+          host={host}
+          onPromptReset={() => setPromptDraft(null)}
+          onChange={onCommit}
+          onDelete={onDelete}
+          onNotice={onNotice}
+        />
+      </aside>
+      {inspectorOpen && <button className="drawer-backdrop" aria-label="Закрыть настройки" onClick={() => onInspectorOpen(false)} />}
+    </main>
   )
 }

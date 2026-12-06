@@ -27,7 +27,15 @@ export default function App() {
     return createBrowserHost((document) => window.dispatchEvent(new CustomEvent('wireframeprompter-import', { detail: document })))
   }, [])
   const history = useDocumentHistory(createExample())
-  const { document } = history
+  const storedDocument = history.document
+  const document = useMemo<LayoutDocument>(() => ({
+    ...storedDocument,
+    settings: {
+      ...storedDocument.settings,
+      density: 100,
+      language: navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en',
+    },
+  }), [storedDocument])
   const resetDocument = history.reset
   const commitDocument = history.commit
   const transientDocument = history.transient
@@ -35,7 +43,7 @@ export default function App() {
   const [selection, setSelection] = useState<string[]>([])
   const [zoom, setZoom] = useState(() => window.innerWidth < 768 ? 1.8 : 1)
   const [canvasKey, setCanvasKey] = useState(0)
-  const [mobileView, setMobileView] = useState<'editor' | 'result'>('editor')
+  const [view, setView] = useState<'draw' | 'prompt'>('draw')
   const [inspectorOpen, setInspectorOpen] = useState(false)
   const [focusLabelId, setFocusLabelId] = useState<string | null>(null)
   const [notice, setNotice] = useState<{ message: string; tone: 'info' | 'error' } | null>(null)
@@ -149,7 +157,7 @@ export default function App() {
     setSelection(result.ids)
   }, [document, history, selection])
 
-  const { clipboardCount, copySelection, pasteSelection } = useClipboard(document, history.commit, setSelection, showNotice)
+  const { copySelection, pasteSelection } = useClipboard(document, history.commit, setSelection, showNotice)
 
   useAppKeyboard({
     document,
@@ -224,15 +232,14 @@ export default function App() {
         proposalsCount={proposals.length}
         saveStatus={saveStatus}
         theme={theme}
-        canUndo={history.canUndo}
-        canRedo={history.canRedo}
+        view={view}
+        tool={tool}
         onNameChange={(name) => history.commit(touchDocument({ ...document, name }))}
         onReviewOpen={() => setReviewOpen(true)}
         onNew={() => document.elements.length ? setNewDialogOpen(true) : newProject()}
         onOpenExample={openExample}
         onHelpOpen={() => setHelpOpen(true)}
-        onUndo={history.undo}
-        onRedo={history.redo}
+        onToolChange={setTool}
         onThemeToggle={() => setTheme((value) => value === 'light' ? 'dark' : 'light')}
         onSave={saveProject}
         onEmptyReview={() => showNotice('Предложения появятся здесь после вызова MCP-инструмента present_layout_proposals')}
@@ -255,12 +262,10 @@ export default function App() {
           tool={tool}
           zoom={zoom}
           canvasKey={canvasKey}
-          mobileView={mobileView}
+          view={view}
           inspectorOpen={inspectorOpen}
           focusLabelId={focusLabelId}
-          clipboardCount={clipboardCount}
-          onMobileViewChange={setMobileView}
-          onToolChange={setTool}
+          onViewChange={setView}
           onInspectorOpen={setInspectorOpen}
           onSelectionChange={setSelection}
           onChange={updateDocument}
@@ -269,8 +274,6 @@ export default function App() {
           onZoomChange={setZoom}
           onResetZoom={() => { setZoom(window.innerWidth < 768 ? 1.8 : 1); setCanvasKey((key) => key + 1) }}
           onEditLabel={editLabel}
-          onCopy={() => copySelection(selection)}
-          onPaste={pasteSelection}
           onDelete={removeSelection}
           onNotice={showNotice}
         />

@@ -1,4 +1,7 @@
-import type { PointerEvent as ReactPointerEvent } from 'react'
+import { useRef, useState } from 'react'
+import { MessageSquareText } from 'lucide-react'
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react'
+import { CanvasLabelEditor } from '@/components/CanvasLabelEditor'
 import { ClosedShapeDiagonals } from '@/components/ClosedShapeDiagonals'
 import { elementBounds, type LayoutElement, type ResizeHandle } from '@/core'
 
@@ -19,7 +22,8 @@ interface CanvasElementProps {
   singleSelected: boolean
   zoom: number
   onPointerDown: (event: ReactPointerEvent<SVGElement>, element: LayoutElement) => void
-  onDoubleClick: (id: string) => void
+  onDoubleClick: (event: ReactMouseEvent<SVGGElement>, id: string) => void
+  onLabelChange: (label: string) => void
   onResizeStart: (event: ReactPointerEvent<SVGRectElement>, id: string, handle: ResizeHandle) => void
 }
 
@@ -30,15 +34,21 @@ export function CanvasElement({
   zoom,
   onPointerDown,
   onDoubleClick,
+  onLabelChange,
   onResizeStart,
 }: CanvasElementProps) {
+  const [editing, setEditing] = useState(false)
+  const lastClickRef = useRef(0)
   const common = {
     className: `canvas-element ${element.locked ? 'is-locked' : ''}`,
-    onPointerDown: (event: ReactPointerEvent<SVGElement>) => onPointerDown(event, element),
-    onDoubleClick: () => onDoubleClick(element.id),
+    onPointerDown: (event: ReactPointerEvent<SVGElement>) => {
+      if (event.timeStamp - lastClickRef.current < 400) setEditing(true)
+      lastClickRef.current = event.timeStamp
+      onPointerDown(event, element)
+    },
   }
   return (
-    <g data-element-id={element.id}>
+    <g data-element-id={element.id} onDoubleClick={(event) => { onDoubleClick(event, element.id); setEditing(true) }}>
       {element.type === 'line' ? (
         <line
           {...common}
@@ -69,6 +79,24 @@ export function CanvasElement({
             </text>
           )}
         </g>
+      )}
+      {element.comment && (
+        <MessageSquareText
+          className="canvas-comment-icon"
+          x={element.x + 12 + (element.label ? element.label.length * 7 + 12 : 0)}
+          y={element.y + 11}
+          width={14}
+          height={14}
+        >
+          <title>{element.comment}</title>
+        </MessageSquareText>
+      )}
+      {editing && (
+        <CanvasLabelEditor
+          element={element}
+          onSave={(label) => { onLabelChange(label); setEditing(false) }}
+          onCancel={() => setEditing(false)}
+        />
       )}
       {selected && (
         <rect

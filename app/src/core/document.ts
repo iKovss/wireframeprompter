@@ -40,6 +40,7 @@ export function createDocument(name = 'Новый макет'): LayoutDocument {
       language: 'ru',
       target: 'HTML + CSS',
       responsive: true,
+      includeDimensions: true,
       instructions: '',
     },
     createdAt: now,

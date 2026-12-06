@@ -72,13 +72,13 @@ pnpm run package         # полная сборка + VSIX через vsce --no
 
 Ядро не зависит от React, DOM, `localStorage`, Node.js или VS Code API. Сохраняйте эту границу: оно используется браузером, Extension Host и MCP-процессом.
 
-- `types.ts` — документ, элементы, настройки вывода и результат генерации; константы формата `wireframeprompter-layout`, версия 1;
+- `types.ts` — документ, элементы с необязательными `comment` и `role`, настройки вывода и результат генерации; константы формата `wireframeprompter-layout`, версия 1;
 - `document.ts` — создание и идентификаторы документов/элементов, snap, перемещение, копирование, удаление, порядок слоёв, `touchDocument` и `elementBounds`;
 - `geometry.ts` — hit testing, выделение рамкой и resize;
 - `serialize.ts` — JSON-сериализация и проверка импортируемого документа;
 - `generateScheme.ts` — Unicode/ASCII-схема с регулируемой плотностью;
-- `generateJson.ts` — точная геометрия, абсолютные и процентные размеры, `diagonals: 'dashed'` для замкнутых фигур;
-- `generatePrompt.ts` — русский и английский промпты; схема и JSON могут быть ручными override;
+- `generateJson.ts` — внешний `wfp-layout` v1: базовый viewport, `bounds`, `zIndex`, `role`, `label` и `comment`; редакторские `gridSize` и диагонали не экспортируются;
+- `generatePrompt.ts` — русский и английский промпты с приоритетом источников, семантикой и адаптивностью; схема включается только при явном override, JSON может быть ручным override;
 - `proposal.ts` — предложения, ревизии, статусы, решения и проверка `.wireframeprompter-proposal.json`;
 - `index.ts` — barrel-экспорт ядра.
 
@@ -95,8 +95,8 @@ pnpm run package         # полная сборка + VSIX через vsce --no
 - `components/AppHeader.tsx`, `AppDialogs.tsx`, `EditorWorkspace.tsx` и `tools.ts` — шапка, модальные диалоги, рабочая область и описание инструментов;
 - `components/EditorCanvas.tsx` — SVG-холст, pointer capture, жесты, pan/zoom и marquee selection; `CanvasElement.tsx` отвечает за отрисовку элемента и маркеров, `canvasTypes.ts` — за общие типы;
 - `components/ClosedShapeDiagonals.tsx` — общие пунктирные диагонали прямоугольников и квадратов для холста и ревью;
-- `components/Inspector.tsx` — свойства документа и выбранных элементов, слои и настройки вывода;
-- `components/OutputPanel.tsx` — вкладки «Схема», «JSON», «Готовый промпт», ручные правки, сброс, копирование и сохранение `.txt`/`.md`;
+- `components/Inspector.tsx` — свойства документа и выбранных элементов, включая `comment`, слои, схема без подписей, исключение размеров и действия с промптом;
+- `components/OutputPanel.tsx` — textarea готового промпта в режиме `prompt`; действия и сброс ручных правок находятся в Inspector;
 - `components/ProposalReview.tsx` — выбор среди 1–4 предложений, SVG/Unicode/JSON-представления и решения человека;
 - `hooks/useDocumentHistory.ts` — undo/redo, максимум 80 прошлых состояний; `useAppKeyboard.ts` и `useClipboard.ts` — горячие клавиши и буфер обмена;
 - `index.css` — точка входа стилей; `styles/base.css`, `editor.css`, `responsive.css` и `review.css` содержат систему стилей, адаптивность и ревью.
@@ -120,7 +120,7 @@ VS Code-адаптер использует `acquireVsCodeApi`, `postMessage` и
 
 Панель читает собранный `dist/index.html`, переписывает локальные URL через `asWebviewUri` и добавляет CSP. `localResourceRoots` ограничен `dist/`. Не заменяйте локальные ресурсы удалёнными скриптами или шрифтами: это нарушит текущую модель CSP.
 
-Расширение реализует значок Activity Bar, команды открытия/создания/экспорта/ревью, автосохранение в `.wireframeprompter/` первой папки workspace и восстановление через `workspaceState`. MCP provider `wireframeprompter.proposals` запускает собранный сервер через Electron/Node с `WIREFRAMEPROMPTER_WORKSPACE` и `ELECTRON_RUN_AS_NODE=1`.
+Расширение реализует значок Activity Bar, команды открытия/создания/экспорта/ревью, автосохранение в `.wireframeprompter/` первой папки workspace и восстановление через `workspaceState`. Идентификаторы команд используют префикс `wfp` (`wfp.open`, `wfp.new`, `wfp.insertPrompt`, `wfp.insertChat`, `wfp.copyPrompt`, `wfp.exportProject`, `wfp.reviewProposals`), а отображаемые названия — `WFP: …`. Вставка в чат использует `workbench.action.chat.open` с `isPartialQuery: true`, без автоматической отправки. MCP provider `wireframeprompter.proposals` запускает собранный сервер через Electron/Node с `WIREFRAMEPROMPTER_WORKSPACE` и `ELECTRON_RUN_AS_NODE=1`.
 
 Без открытого workspace автосохранение и работа с предложениями недоступны; экспорт через диалог остаётся возможным.
 
@@ -152,7 +152,7 @@ VS Code-адаптер использует `acquireVsCodeApi`, `postMessage` и
 - Иконки — `lucide-react`; шрифты уже поставляются пакетами `@fontsource`, не добавляйте внешние CDN.
 - Пользовательские строки, ошибки и основная документация — на русском. Генератор промпта дополнительно поддерживает английский; часть технических комментариев и названий тестов также на английском.
 - Основной UI стилизован именованными классами из `styles/`, а не utility-first Tailwind-разметкой. Цвета берите из существующих CSS-переменных; тема переключается через `:root[data-theme='dark']`.
-- Основные адаптивные границы — 1500, 1100, 900, 767 и 430 px. На мобильном редактор/результат разделены, Inspector становится drawer. Сохраняйте `:focus-visible`, touch-размеры и `prefers-reduced-motion`.
+- Основные адаптивные границы — 1500, 1100, 900, 767 и 430 px. Режимы `draw` и `prompt` переключаются в одной области, Inspector на мобильном становится drawer. Сохраняйте `:focus-visible`, touch-размеры и `prefers-reduced-motion`.
 - Лицензии сторонних ресурсов перечислены в `app/CREDITS.md`; проект распространяется под MIT (`app/LICENSE`).
 
 ## Тестирование и ручная проверка

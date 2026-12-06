@@ -17,7 +17,7 @@ export function registerReviewTools(server: McpServer, store: ProposalStore): vo
     'present_layout_proposals',
     {
       title: 'Показать предложения пользователю',
-      description: 'Переводит 1–4 варианта в статус in_review и создаёт запрос визуального ревью. Активное расширение VS Code открывает сравнение автоматически; иначе пользователь запускает «WireFramePrompter: Открыть предложения макетов».',
+      description: 'Переводит 1–4 варианта в статус in_review и создаёт запрос визуального ревью. Активное расширение VS Code открывает сравнение автоматически; иначе пользователь запускает «WFP: Открыть предложения макетов».',
       inputSchema: z.object({
         proposalIds: z.array(proposalIdSchema).min(1).max(4),
         note: z.string().max(3000).default('').describe('Question or guidance for the human reviewer'),
@@ -35,12 +35,12 @@ export function registerReviewTools(server: McpServer, store: ProposalStore): vo
           content: [{ type: 'text' as const, text: [
             `На ревью отправлено вариантов: ${proposals.length}.`,
             'Ожидайте решения пользователя. Не начинайте реализацию, пока выбранный вариант не получит статус accepted.',
-            'Если вкладка не открылась: команда VS Code «WireFramePrompter: Открыть предложения макетов».',
+            'Если вкладка не открылась: команда VS Code «WFP: Открыть предложения макетов».',
           ].join('\n') }],
           structuredContent: {
             reviewRequest: request,
             reviewRequestPath: store.reviewRequestPath,
-            reviewCommand: 'wireframeprompter.reviewProposals',
+            reviewCommand: 'wfp.reviewProposals',
             proposals: proposals.map((proposal) => proposalData(store, proposal)),
             nextAction: 'wait_for_human_review',
           },
@@ -89,12 +89,11 @@ export function registerReviewTools(server: McpServer, store: ProposalStore): vo
       description: 'Выдаёт финальный промпт, схему и точный JSON только после явного accepted от пользователя. Это контрольная точка между ревью и генерацией кода.',
       inputSchema: z.object({
         proposalId: proposalIdSchema,
-        target: z.string().max(200).optional().describe('Override implementation technology'),
         instructions: z.string().max(20000).optional().describe('Append implementation requirements'),
       }),
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     },
-    async ({ proposalId, target, instructions }) => {
+    async ({ proposalId, instructions }) => {
       try {
         const proposal = await store.get(proposalId)
         if (proposal.status !== 'accepted') {
@@ -104,7 +103,6 @@ export function registerReviewTools(server: McpServer, store: ProposalStore): vo
           ...proposal.document,
           settings: {
             ...proposal.document.settings,
-            target: target ?? proposal.document.settings.target,
             instructions: instructions ?? proposal.document.settings.instructions,
           },
         })

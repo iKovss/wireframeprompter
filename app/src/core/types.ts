@@ -20,6 +20,8 @@ export interface LayoutElement {
   width: number
   height: number
   label: string
+  comment?: string
+  role?: string
   z: number
   locked: boolean
   /** Line end point. Other elements use x/y + width/height. */
@@ -33,6 +35,7 @@ export interface ExportSettings {
   language: PromptLanguage
   target: string
   responsive: boolean
+  includeDimensions?: boolean
   instructions: string
 }
 
@@ -52,29 +55,23 @@ export interface LayoutDocument {
 }
 
 export interface GeneratedLayout {
-  coordinateOrigin: 'top-left'
-  units: 'document-points'
+  format: 'wfp-layout'
+  version: 1
   document: {
-    id: string
     name: string
-    width: number
-    height: number
-    gridSize: number
+    viewport?: { width: number; height: number }
+    coordinateOrigin: 'top-left'
+    units: 'document-points'
+    responsive: boolean
   }
   elements: Array<{
     id: string
     type: ElementType
+    role?: string
     label: string
-    x: number
-    y: number
-    width: number
-    height: number
-    xPercent: number
-    yPercent: number
-    widthPercent: number
-    heightPercent: number
-    z: number
-    diagonals?: 'dashed'
+    comment?: string
+    bounds: { x: number; y: number; width?: number; height?: number }
+    zIndex: number
     end?: Point
   }>
 }
