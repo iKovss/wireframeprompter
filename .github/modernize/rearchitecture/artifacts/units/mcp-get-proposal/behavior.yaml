@@ -1,0 +1,19 @@
+unit: mcp-get-proposal
+side_effects: []
+branches:
+  - source_loc: "app/src/mcp/proposalTools.ts:108"
+    condition: "style or density override is supplied"
+    behavior: "Regenerate the returned scheme with the requested formatting."
+    must_preserve: true
+  - source_loc: "app/src/mcp/proposalTools.ts:104"
+    condition: "No style/density override is supplied"
+    behavior: "Return proposal data with default scheme behavior."
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/mcp/proposalTools.ts:109"
+    trigger: "Proposal lookup, parsing, or scheme generation fails"
+    outcome: "Return an MCP error result."
+    contract: "Missing/invalid proposal does not become an empty object."
+    must_preserve: true
+concurrency:
+  model: event-loop

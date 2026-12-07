@@ -1,0 +1,357 @@
+notes: >
+  All concrete entry-point registrations currently live in source files shared by
+  multiple units (React runtime, extension activation, MCP registration modules).
+  To preserve the source-file uniqueness invariant, source_anchors are empty and
+  each unit points to its shared module; exact source locations are in behavior,
+  bindings, and wire_contracts.
+units:
+  - name: browser-editor
+    trigger: page
+    trigger_detail: "Browser route / rendered from app/index.html"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: web-ui-runtime
+        used_fields: [main, App]
+      - module: host-adapter
+        used_fields: [HostAdapter, createBrowserHost]
+      - module: layout-domain
+        used_fields: [LayoutDocument]
+      - module: proposal-domain
+        used_fields: [parseProposal, decideProposal]
+      - module: layout-generators
+        used_fields: [generatePrompt]
+  - name: vscode-webview
+    trigger: page
+    trigger_detail: "VS Code WebviewPanel type wireframeprompterDesigner"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: web-ui-runtime
+        used_fields: [main, App]
+      - module: host-adapter
+        used_fields: [HostAdapter, createVsCodeHost]
+      - module: extension-webview
+        used_fields: [createOrShow, handleMessage]
+      - module: layout-domain
+        used_fields: [LayoutDocument]
+      - module: proposal-domain
+        used_fields: [decideProposal, parseProposal]
+      - module: layout-generators
+        used_fields: [generatePrompt]
+  - name: vscode-extension-activation
+    trigger: handler
+    trigger_detail: "VS Code activation events onStartupFinished and contributed wfp.* commands"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: extension-command-registry
+        used_fields: [activate, mcpDefinitionProvider, reviewWatcher]
+  - name: vscode-open
+    trigger: api
+    trigger_detail: "VS Code command wfp.open"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: [{unit: vscode-webview, via: "opens the shared Webview panel"}]
+    shared_refs:
+      - module: extension-command-registry
+        used_fields: [wfp.open]
+      - module: extension-webview
+        used_fields: [createOrShow]
+  - name: vscode-new
+    trigger: api
+    trigger_detail: "VS Code command wfp.new"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: [{unit: vscode-webview, via: "opens the shared Webview panel"}]
+    shared_refs:
+      - module: extension-command-registry
+        used_fields: [wfp.new]
+      - module: extension-webview
+        used_fields: [createOrShow]
+      - module: layout-domain
+        used_fields: [createDocument]
+  - name: vscode-copy-prompt
+    trigger: api
+    trigger_detail: "VS Code command wfp.copyPrompt"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: [{unit: vscode-webview, via: "reads active document from the shared panel"}]
+    shared_refs:
+      - module: extension-command-registry
+        used_fields: [wfp.copyPrompt]
+      - module: extension-webview
+        used_fields: [createOrShow, activeDocument]
+      - module: layout-generators
+        used_fields: [generatePrompt]
+  - name: vscode-insert-prompt
+    trigger: api
+    trigger_detail: "VS Code command wfp.insertPrompt"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: [{unit: vscode-webview, via: "reads active document from the shared panel"}]
+    shared_refs:
+      - module: extension-command-registry
+        used_fields: [wfp.insertPrompt]
+      - module: extension-webview
+        used_fields: [createOrShow, activeDocument]
+      - module: layout-generators
+        used_fields: [generatePrompt]
+  - name: vscode-insert-chat
+    trigger: api
+    trigger_detail: "VS Code command wfp.insertChat"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: [{unit: vscode-webview, via: "reads active document from the shared panel"}]
+    shared_refs:
+      - module: extension-command-registry
+        used_fields: [wfp.insertChat]
+      - module: extension-webview
+        used_fields: [createOrShow, activeDocument]
+      - module: layout-generators
+        used_fields: [generatePrompt]
+  - name: vscode-export-project
+    trigger: api
+    trigger_detail: "VS Code command wfp.exportProject"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: [{unit: vscode-webview, via: "reads active document or creates default document"}]
+    shared_refs:
+      - module: extension-command-registry
+        used_fields: [wfp.exportProject]
+      - module: extension-webview
+        used_fields: [activeDocument]
+      - module: layout-domain
+        used_fields: [createDocument]
+  - name: vscode-review-proposals
+    trigger: api
+    trigger_detail: "VS Code command wfp.reviewProposals"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: [{unit: vscode-webview, via: "opens the shared Webview panel"}]
+    shared_refs:
+      - module: extension-command-registry
+        used_fields: [wfp.reviewProposals]
+      - module: extension-webview
+        used_fields: [showProposals]
+      - module: proposal-store
+        used_fields: [readReviewRequest, list, get]
+  - name: vscode-mcp-provider
+    trigger: handler
+    trigger_detail: "VS Code MCP definition provider wireframeprompter.proposals"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: [{unit: mcp-stdio-runtime, via: "launches the bundled MCP stdio process"}]
+    shared_refs:
+      - module: extension-command-registry
+        used_fields: [mcpDefinitionProvider]
+  - name: vscode-review-request-watch
+    trigger: handler
+    trigger_detail: "VS Code FileSystemWatcher on .wireframeprompter/review-request.json create/change events"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: [{unit: vscode-webview, via: "opens the shared Webview panel after file notification"}]
+    shared_refs:
+      - module: extension-command-registry
+        used_fields: [reviewWatcher]
+      - module: extension-webview
+        used_fields: [showProposals]
+      - module: proposal-store
+        used_fields: [readReviewRequest]
+  - name: mcp-create-proposal
+    trigger: api
+    trigger_detail: "MCP tool create_layout_proposal"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: mcp-server-registration
+        used_fields: [createWireFramePrompterMcpServer]
+      - module: mcp-proposal-tool-registration
+        used_fields: [create_layout_proposal]
+      - module: proposal-store
+        used_fields: [save, filePath]
+      - module: proposal-domain
+        used_fields: [createProposal]
+      - module: layout-domain
+        used_fields: [LayoutDocument]
+      - module: layout-generators
+        used_fields: [generateScheme]
+      - module: proposal-presentation
+        used_fields: [errorResult, previewText, proposalData]
+  - name: mcp-update-proposal
+    trigger: api
+    trigger_detail: "MCP tool update_layout_proposal"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: mcp-server-registration
+        used_fields: [createWireFramePrompterMcpServer]
+      - module: mcp-proposal-tool-registration
+        used_fields: [update_layout_proposal]
+      - module: proposal-store
+        used_fields: [get, save]
+      - module: proposal-domain
+        used_fields: [reviseProposal]
+      - module: layout-domain
+        used_fields: [LayoutDocument]
+      - module: proposal-presentation
+        used_fields: [errorResult, previewText, proposalData]
+  - name: mcp-list-proposals
+    trigger: api
+    trigger_detail: "MCP tool list_layout_proposals"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: mcp-server-registration
+        used_fields: [createWireFramePrompterMcpServer]
+      - module: mcp-proposal-tool-registration
+        used_fields: [list_layout_proposals]
+      - module: proposal-store
+        used_fields: [list]
+      - module: proposal-presentation
+        used_fields: [errorResult, proposalSummary]
+  - name: mcp-get-proposal
+    trigger: api
+    trigger_detail: "MCP tool get_layout_proposal"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: mcp-server-registration
+        used_fields: [createWireFramePrompterMcpServer]
+      - module: mcp-proposal-tool-registration
+        used_fields: [get_layout_proposal]
+      - module: proposal-store
+        used_fields: [get]
+      - module: layout-generators
+        used_fields: [generateScheme]
+      - module: layout-domain
+        used_fields: [LayoutDocument]
+      - module: proposal-presentation
+        used_fields: [errorResult, previewText, proposalData]
+  - name: mcp-compare-proposals
+    trigger: api
+    trigger_detail: "MCP tool compare_layout_proposals"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: mcp-server-registration
+        used_fields: [createWireFramePrompterMcpServer]
+      - module: mcp-proposal-tool-registration
+        used_fields: [compare_layout_proposals]
+      - module: proposal-store
+        used_fields: [get]
+      - module: layout-generators
+        used_fields: [generateScheme]
+      - module: layout-domain
+        used_fields: [LayoutDocument]
+      - module: proposal-presentation
+        used_fields: [errorResult, proposalData]
+  - name: mcp-present-proposals
+    trigger: api
+    trigger_detail: "MCP tool present_layout_proposals"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: [{unit: vscode-review-request-watch, via: "review-request file triggers the extension watcher"}]
+    shared_refs:
+      - module: mcp-server-registration
+        used_fields: [createWireFramePrompterMcpServer]
+      - module: mcp-review-tool-registration
+        used_fields: [present_layout_proposals]
+      - module: proposal-store
+        used_fields: [get, save, requestReview]
+      - module: proposal-domain
+        used_fields: [presentProposals]
+      - module: layout-domain
+        used_fields: [LayoutDocument]
+      - module: proposal-presentation
+        used_fields: [errorResult, proposalData]
+  - name: mcp-get-review
+    trigger: api
+    trigger_detail: "MCP tool get_layout_review"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: [{unit: vscode-review-proposals, via: "reads the proposal decision written by human review"}]
+    shared_refs:
+      - module: mcp-server-registration
+        used_fields: [createWireFramePrompterMcpServer]
+      - module: mcp-review-tool-registration
+        used_fields: [get_layout_review]
+      - module: proposal-store
+        used_fields: [get]
+      - module: proposal-presentation
+        used_fields: [errorResult]
+  - name: mcp-prepare-implementation
+    trigger: api
+    trigger_detail: "MCP tool prepare_layout_implementation"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: [{unit: mcp-get-review, via: "requires accepted proposal status"}]
+    shared_refs:
+      - module: mcp-server-registration
+        used_fields: [createWireFramePrompterMcpServer]
+      - module: mcp-review-tool-registration
+        used_fields: [prepare_layout_implementation]
+      - module: proposal-store
+        used_fields: [get]
+      - module: layout-domain
+        used_fields: [touchDocument]
+      - module: layout-generators
+        used_fields: [generatePrompt, generateScheme, generateLayoutJson]
+      - module: proposal-presentation
+        used_fields: [errorResult]
+  - name: mcp-list-proposals-resource
+    trigger: api
+    trigger_detail: "MCP resource wireframeprompter://proposals"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: mcp-server-registration
+        used_fields: [wireframeprompter://proposals]
+      - module: proposal-store
+        used_fields: [list]
+      - module: proposal-presentation
+        used_fields: [proposalSummary]
+  - name: mcp-stdio-runtime
+    trigger: cli
+    trigger_detail: "Node stdio MCP process; launched by VS Code provider or configured MCP client"
+    source_anchors:
+      - path: app/src/mcp/index.ts
+        line: 1
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: mcp-server-registration
+        used_fields: [createWireFramePrompterMcpServer]
+      - module: proposal-store
+        used_fields: [constructor]

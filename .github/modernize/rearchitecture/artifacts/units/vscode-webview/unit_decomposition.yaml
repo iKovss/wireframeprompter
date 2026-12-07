@@ -1,0 +1,10 @@
+unit: vscode-webview
+commit: false
+candidate_splits:
+  - id: "app/src/extension/WireFramePrompterPanel.ts:98-223"
+    drivers: [concern_split, lifecycle_split]
+    rationale: >
+      One message dispatcher handles project files, proposals, review decisions,
+      exports, clipboard, editor insertion, and chat insertion; these operations
+      cross several VS Code APIs and persistence concerns.
+    source_slice: {file: app/src/extension/WireFramePrompterPanel.ts, lines: [98, 223]}

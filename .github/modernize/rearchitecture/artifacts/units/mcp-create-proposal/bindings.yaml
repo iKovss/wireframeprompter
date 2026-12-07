@@ -1,0 +1,9 @@
+unit: mcp-create-proposal
+bindings:
+  - type: route-declaration
+    name: "MCP tool create_layout_proposal"
+    source_loc: "app/src/mcp/proposalTools.ts:9"
+    target: "McpServer.registerTool"
+    must_appear_in_target: true
+    notes: "Input schema uses Zod; defaults summary/rationale; successful result includes text and structuredContent."
+runtime_config: []

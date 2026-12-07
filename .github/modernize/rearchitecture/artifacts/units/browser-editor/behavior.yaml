@@ -1,0 +1,32 @@
+unit: browser-editor
+side_effects:
+  - source_loc: "app/src/platform/host.ts:102"
+    effect: "Autosave current document to browser localStorage."
+    must_preserve: true
+  - source_loc: "app/src/platform/host.ts:73"
+    effect: "Persist imported proposal decisions in browser localStorage."
+    must_preserve: true
+  - source_loc: "app/src/platform/host.ts:30"
+    effect: "Download exported project/proposal/output through a browser Blob URL."
+    must_preserve: true
+branches:
+  - source_loc: "app/src/main.tsx:9"
+    condition: "window.acquireVsCodeApi is absent"
+    behavior: "Register the PWA service worker; skip registration in VS Code."
+    must_preserve: true
+  - source_loc: "app/src/platform/host.ts:82"
+    condition: "Saved document is missing or invalid"
+    behavior: "Return no initial document; invalid autosave keys are removed."
+    must_preserve: true
+  - source_loc: "app/src/platform/host.ts:111"
+    condition: "Imported JSON parses as a document versus a proposal"
+    behavior: "Load a project or show the proposal in review; report invalid JSON as an error notice."
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/platform/host.ts:83"
+    trigger: "Malformed stored document or proposal JSON"
+    outcome: "Clear invalid browser storage and continue without that saved item."
+    contract: "Browser UI remains usable; no remote request is made."
+    must_preserve: true
+concurrency:
+  model: event-loop

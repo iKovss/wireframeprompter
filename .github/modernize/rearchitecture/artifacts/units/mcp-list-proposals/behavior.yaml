@@ -1,0 +1,19 @@
+unit: mcp-list-proposals
+side_effects: []
+branches:
+  - source_loc: "app/src/mcp/proposalTools.ts:80"
+    condition: "groupId and/or status filter is present"
+    behavior: "Return only proposals matching all supplied filters."
+    must_preserve: true
+  - source_loc: "app/src/mcp/proposalTools.ts:88"
+    condition: "No proposals match"
+    behavior: "Return empty summaries/count and the text 'Предложения не найдены.'"
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/mcp/proposalTools.ts:88"
+    trigger: "Store read or proposal parse fails"
+    outcome: "Return an MCP error result."
+    contract: "Invalid stored data is not reported as an empty successful list."
+    must_preserve: true
+concurrency:
+  model: event-loop

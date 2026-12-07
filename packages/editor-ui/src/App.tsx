@@ -6,7 +6,7 @@ import { ProposalReview } from '@/components/ProposalReview'
 import { useAppKeyboard } from '@/hooks/useAppKeyboard'
 import { useClipboard } from '@/hooks/useClipboard'
 import { useDocumentHistory } from '@/hooks/useDocumentHistory'
-import { createBrowserHost, createVsCodeHost, type HostAdapter, type HostMessage } from '@/platform/host'
+import type { HostAdapter, HostMessage } from '@/platform/host'
 import {
   createDocument,
   createExample,
@@ -21,11 +21,7 @@ import {
   type Tool,
 } from '@/core'
 
-export default function App() {
-  const host = useMemo<HostAdapter>(() => {
-    if (window.acquireVsCodeApi) return createVsCodeHost()
-    return createBrowserHost((document) => window.dispatchEvent(new CustomEvent('wireframeprompter-import', { detail: document })))
-  }, [])
+export default function App({ host }: { host: HostAdapter }) {
   const history = useDocumentHistory(createExample())
   const storedDocument = history.document
   const document = useMemo<LayoutDocument>(() => ({

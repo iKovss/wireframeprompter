@@ -7,14 +7,14 @@
 - **макет → промпт:** документ преобразуется в Unicode/ASCII-схему, JSON с точной геометрией и промпт для LLM;
 - **ИИ → предложения → ревью → реализация:** MCP-агент сохраняет варианты макетов, человек сравнивает их и принимает решение, а материалы реализации становятся доступны только после явного принятия варианта.
 
-Одна кодовая база собирается в двух формах:
+Workspace содержит два независимо версионируемых продукта:
 
-1. самостоятельное браузерное React-приложение с PWA;
-2. расширение VS Code, которое показывает тот же UI в Webview и регистрирует локальный stdio MCP-сервер.
+1. `web/` — самостоятельное браузерное React-приложение с PWA;
+2. `vscode-extension/` — расширение VS Code со своей Webview и локальным stdio MCP-сервером.
 
-Приложение само не вызывает LLM, не генерирует HTML и не имеет удалённого backend. Корневой `README.md` содержит краткое описание и команды запуска. Пользовательская документация и примеры форматов находятся в `app/README.md`; корневой `Установка и формат проекта.md` содержит ту же документацию.
+Общий код размещён в `packages/core/` и `packages/editor-ui/`. Продуктовые версии не должны зависеть друг от друга. Приложение само не вызывает LLM, не генерирует HTML и не имеет удалённого backend. Краткая структура и команды находятся в корневом `README.md`; сценарии и форматы описаны в `vscode-extension/README.md` и `Установка и формат проекта.md`.
 
-Весь исходный проект расположен в `app/`. В корне репозитория нет `package.json`, поэтому команды pnpm запускайте из `app/`.
+Корневой `package.json` и `pnpm-workspace.yaml` управляют workspace. Общие команды запускаются из корня; продуктовые команды можно запускать отдельно через `pnpm --filter`.
 
 ## Технологии и требования
 
@@ -26,49 +26,45 @@
 - Vitest для модульных и протокольных тестов;
 - Node.js 24+ для автономного MCP и Node-совместимых бандлов.
 
-Менеджер пакетов — pnpm 11, lockfile — `app/pnpm-lock.yaml`. Версия Node.js указана в `app/.nvmrc`, pnpm — в поле `packageManager`. Для воспроизводимой установки используйте `pnpm install --frozen-lockfile`. Разрешённые install-скрипты зависимостей заданы через `allowBuilds` в `app/pnpm-workspace.yaml`.
+Менеджер пакетов — pnpm 11, lockfile — корневой `pnpm-lock.yaml`. Версия Node.js указана в `.nvmrc`, pnpm — в поле `packageManager`. Для воспроизводимой установки используйте `pnpm install --frozen-lockfile`. Разрешённые install-скрипты зависимостей заданы через `allowBuilds` в `pnpm-workspace.yaml`.
 
 ## Ключевые конфигурационные файлы
 
-- `app/package.json` — зависимости и скрипты, а также манифест расширения: entry point, команды, Activity Bar, активация и MCP provider;
-- `app/scripts/build-node.mjs` — общий запуск JavaScript API esbuild для Extension Host и MCP с target `node24`;
-- `app/tsconfig.json` — project references на `tsconfig.app.json` и `tsconfig.node.json`; alias `@/*` ведёт в `src/*`;
-- `app/tsconfig.app.json` — строгая проверка всего `src`, DOM и Node-типы, `noEmit`, JSX `react-jsx`;
-- `app/tsconfig.node.json` — отдельная проверка `vite.config.ts`;
-- `app/vite.config.ts` — React, PWA, относительный `base: './'`, порт dev-сервера 3000 и alias `@`;
-- `app/eslint.config.js` — flat config ESLint 9 для TypeScript/TSX, рекомендации TypeScript, React Hooks и React Refresh;
-- `app/tailwind.config.js` и `app/postcss.config.js` — Tailwind, `tailwindcss-animate` и Autoprefixer;
-- `app/.vscodeignore` — исключения VSIX: исходники, тесты, конфигурация, `node_modules`, прежние VSIX и другое;
-- `app/.gitignore` — игнорирует `node_modules`, `dist`, `dist-extension`, VSIX, логи и локальные editor-файлы.
+- `package.json` — общие команды workspace; `web/package.json` и `vscode-extension/package.json` — независимые версии и продуктовые команды;
+- `packages/core/` — чистое доменное ядро; `packages/editor-ui/` — общий React UI и контракт host adapter;
+- `web/vite.config.ts` — браузерная сборка и PWA; её выходной каталог — `web/dist/`;
+- `vscode-extension/webview/vite.config.ts` — сборка только Webview без service worker в `vscode-extension/dist/`;
+- `vscode-extension/scripts/build-node.mjs` — esbuild для Extension Host и MCP с target `node24`;
+- `tsconfig.base.json` и конфиги продуктов/общих пакетов — строгая проверка типов с aliases workspace;
+- `eslint.config.js` — flat config ESLint 9 для TypeScript/TSX, TypeScript, React Hooks и React Refresh;
+- `web/tailwind.config.js`, `vscode-extension/webview/tailwind.config.js` и оба PostCSS-конфига — Tailwind и Autoprefixer;
+- `vscode-extension/.vscodeignore` — исключения VSIX; корневой `.gitignore` игнорирует сборки и зависимости.
 
 Отдельного Prettier-, Vitest-, CI- или publish-конфига в проекте нет.
 
 ## Команды разработки и сборки
 
 ```bash
-cd app
 pnpm install --frozen-lockfile
 
-pnpm run dev             # Vite dev-сервер, порт 3000
-pnpm run preview         # предпросмотр собранного browser/PWA-пакета
+pnpm --filter @wireframeprompter/web dev
+pnpm --filter wireframeprompter dev
 
 pnpm test                # все тесты Vitest
-pnpm run lint            # ESLint по TypeScript/TSX
+pnpm lint                # ESLint по TypeScript/TSX
 
-pnpm run build:web       # tsc -b + Vite → dist/
-pnpm run build:extension # esbuild → dist-extension/extension.cjs
-pnpm run build:mcp       # esbuild → dist-extension/mcp-server.cjs
-pnpm run build           # build:web, затем build:extension и build:mcp
-pnpm run package         # полная сборка + VSIX через vsce --no-dependencies
+pnpm build:web           # TypeScript + Vite/PWA → web/dist/
+pnpm build:extension     # Webview + Extension Host + MCP; без browser/PWA build
+pnpm package:extension   # сборка расширения + VSIX
 ```
 
-`pnpm run build:web` выполняет и проверку TypeScript, поэтому отдельный скрипт `typecheck` не нужен. Включены `strict`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch` и `noUncheckedSideEffectImports`.
+Web и VS Code extension версионируются и собираются независимо. `pnpm build:web` выполняет проверку TypeScript и не запускает сборку расширения; `pnpm build:extension` собирает отдельный Webview без PWA и не запускает browser build. Включены `strict`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch` и `noUncheckedSideEffectImports`.
 
-После изменений Webview или MCP для расширения нужна полная `pnpm run build`: VS Code загружает UI из `dist/`, а MCP provider запускает `dist-extension/mcp-server.cjs`.
+После изменений Webview или MCP используйте `pnpm build:extension`: VS Code загружает UI из `vscode-extension/dist/`, а MCP provider запускает `vscode-extension/dist-extension/mcp-server.cjs`.
 
 ## Архитектура и организация кода
 
-### Общее ядро: `app/src/core/`
+### Общее ядро: `packages/core/src/`
 
 Ядро не зависит от React, DOM, `localStorage`, Node.js или VS Code API. Сохраняйте эту границу: оно используется браузером, Extension Host и MCP-процессом.
 
@@ -103,15 +99,15 @@ pnpm run package         # полная сборка + VSIX через vsce --no
 
 Во время жеста на холсте изменения передаются как `transient`; по завершении `finishTransient` добавляет одну запись истории. Обычные действия используют `commit`. Не смешивайте эти режимы, иначе undo/redo будет фиксировать промежуточные кадры жеста.
 
-### Абстракция платформы: `app/src/platform/host.ts`
+### Абстракция платформы: `packages/editor-ui/src/platform/host.ts`
 
 `HostAdapter` скрывает различия браузера и VS Code: загрузку, сохранение, импорт/экспорт, буфер, вставку промпта, вывод файлов и решения по предложениям. `App.tsx` и компоненты должны использовать этот интерфейс, а не обращаться к VS Code напрямую.
 
-Браузерный адаптер хранит один текущий документ в `localStorage` под `wireframeprompter.autosave.v1`, предложения — под `wireframeprompter.proposals.v1`, тема в `App.tsx` — под `wireframeprompter.theme`. Экспорт выполняется скачиванием файлов. Браузер принимает `.wireframeprompter.json` и `.wireframeprompter-proposal.json`, но не запускает MCP и не читает `.wireframeprompter/` в workspace.
+Браузерный адаптер находится в `web/src/browserHost.ts`; он хранит один текущий документ в `localStorage` под `wireframeprompter.autosave.v1`, предложения — под `wireframeprompter.proposals.v1`, тема в `App.tsx` — под `wireframeprompter.theme`. Экспорт выполняется скачиванием файлов. Браузер принимает `.wireframeprompter.json` и `.wireframeprompter-proposal.json`, но не запускает MCP и не читает `.wireframeprompter/` в workspace.
 
-VS Code-адаптер использует `acquireVsCodeApi`, `postMessage` и Webview state. При добавлении сообщения обновите обе стороны: `HostMessage`/адаптер и обработчик `WireFramePrompterPanel.handleMessage` в `extension/WireFramePrompterPanel.ts`.
+VS Code-адаптер находится в `vscode-extension/webview/src/vscodeHost.ts` и использует `acquireVsCodeApi`, `postMessage` и Webview state. При добавлении сообщения обновите обе стороны: `HostMessage`/адаптер и обработчик `WireFramePrompterPanel.handleMessage` в `vscode-extension/src/extension/WireFramePrompterPanel.ts`.
 
-### Расширение: `app/src/extension/`
+### Расширение: `vscode-extension/src/extension/`
 
 - `extension.ts` — entry point, команды, активация, watcher и MCP provider; бандлится как `dist-extension/extension.cjs`, `vscode` остаётся external;
 - `WireFramePrompterPanel.ts` — singleton Webview-панель и обработчик сообщений;
@@ -124,7 +120,7 @@ VS Code-адаптер использует `acquireVsCodeApi`, `postMessage` и
 
 Без открытого workspace автосохранение и работа с предложениями недоступны; экспорт через диалог остаётся возможным.
 
-### MCP: `app/src/mcp/`
+### MCP: `vscode-extension/src/mcp/`
 
 - `index.ts` — автономный stdio entry point. Требует `WIREFRAMEPROMPTER_WORKSPACE` и разрешает путь через `path.resolve`; ошибки и диагностика идут в stderr, stdio зарезервирован для протокола;
 - `server.ts` — создание сервера, подключение инструментов и ресурс `wireframeprompter://proposals`;
@@ -147,32 +143,33 @@ VS Code-адаптер использует `acquireVsCodeApi`, `postMessage` и
 - Каждый исходный и поддерживаемый вручную файл должен содержать не более 300 строк. Сгенерированные lockfile, `dist/`, `dist-extension/` и VSIX в это ограничение не входят.
 - Два пробела, одинарные кавычки, без точек с запятой. Следуйте окружающему форматированию — отдельного Prettier-конфига нет.
 - Используйте TypeScript-типы и `import type`; избегайте `any` и сохраняйте проверки входных данных на внешних границах.
-- В UI импорты ядра обычно идут через alias `@/`; Node entry points, Extension Host и MCP используют относительные импорты (`../core`). Alias настроен в Vite и tsconfig.
+- UI импортирует ядро через `@/core`; оба product host и Extension Host/MCP используют workspace-пакет `@wireframeprompter/core`. Aliases настроены для Vite и TypeScript.
 - React-компоненты — функциональные, состояние и побочные эффекты — через hooks. Соблюдайте правила `eslint-plugin-react-hooks` и `react-refresh`.
 - Иконки — `lucide-react`; шрифты уже поставляются пакетами `@fontsource`, не добавляйте внешние CDN.
 - Пользовательские строки, ошибки и основная документация — на русском. Генератор промпта дополнительно поддерживает английский; часть технических комментариев и названий тестов также на английском.
 - Основной UI стилизован именованными классами из `styles/`, а не utility-first Tailwind-разметкой. Цвета берите из существующих CSS-переменных; тема переключается через `:root[data-theme='dark']`.
 - Основные адаптивные границы — 1500, 1100, 900, 767 и 430 px. Режимы `draw` и `prompt` переключаются в одной области, Inspector на мобильном становится drawer. Сохраняйте `:focus-visible`, touch-размеры и `prefers-reduced-motion`.
-- Лицензии сторонних ресурсов перечислены в `app/CREDITS.md`; проект распространяется под MIT (`app/LICENSE`).
+- Лицензии сторонних ресурсов перечислены в `CREDITS.md`; проект распространяется под MIT (`LICENSE`).
 
 ## Тестирование и ручная проверка
 
 Сейчас есть три тестовых файла и 14 тестов:
 
-- `src/core/core.test.ts` — операции, resize, генераторы и сериализация;
-- `src/core/proposal.test.ts` — ревизии, сброс решения и round-trip предложения;
-- `src/mcp/server.test.ts` — реальный MCP client/server через `InMemoryTransport`, временное файловое хранилище, сравнение вариантов, stale revision, review gate и ресурс.
+- `packages/core/src/core.test.ts` — операции, resize, генераторы и сериализация;
+- `packages/core/src/proposal.test.ts` — ревизии, сброс решения и round-trip предложения;
+- `vscode-extension/src/mcp/server.test.ts` — реальный MCP client/server через `InMemoryTransport`, временное файловое хранилище, сравнение вариантов, stale revision, review gate и ресурс.
 
 Запускайте `pnpm test` после изменений ядра или MCP. Для MCP-тестов используйте временные каталоги, закрывайте client/server и удаляйте каталог после теста, как в `server.test.ts`. Отдельного Vitest-конфига, coverage- или watch-скриптов нет.
 
 Автоматических React/DOM-, browser E2E- и VS Code Extension Host-тестов в проекте нет. После изменений UI вручную проверьте создание и редактирование макета, все три вывода, сохранение/восстановление, импорт/экспорт, ревью и мобильную раскладку. После изменений extension/MCP дополнительно проверьте собранный VSIX или Extension Host и реальный stdio MCP-сценарий, а не только импорт модулей.
 
-Минимальная проверка перед передачей изменений из каталога `app/`:
+Минимальная проверка перед передачей изменений:
 
 ```bash
 pnpm test
-pnpm run lint
-pnpm run build
+pnpm lint
+pnpm build:web
+pnpm build:extension
 ```
 
 ## Безопасность и целостность данных
@@ -187,15 +184,15 @@ pnpm run build
 
 ## Упаковка и развёртывание
 
-`pnpm run package` из `app/` создаёт `app/wireframeprompter-<version>.vsix`; runtime-зависимости MCP включаются в bundle, поэтому `node_modules` в VSIX не нужен. Установка выполняется через **Install from VSIX…** или из корня репозитория:
+`pnpm package:extension` создаёт `vscode-extension/wireframeprompter-<version>.vsix`; runtime-зависимости MCP включаются в bundle, поэтому `node_modules` в VSIX не нужен. Установка выполняется через **Install from VSIX…** или из корня репозитория:
 
 ```bash
-code --install-extension app/wireframeprompter-2.0.0.vsix
+code --install-extension vscode-extension/wireframeprompter-2.0.0.vsix
 ```
 
-Браузерная production-сборка находится в `app/dist/` и использует относительный `base: './'`; её можно обслуживать как статический сайт. PWA настроена на auto-update; навигационные запросы используют стратегию NetworkOnly. Service worker не должен регистрироваться внутри VS Code Webview.
+Браузерная production-сборка находится в `web/dist/` и использует относительный `base: './'`; её можно независимо разместить как статический сайт. PWA настроена на auto-update; навигационные запросы используют стратегию NetworkOnly. Service worker не должен регистрироваться внутри VS Code Webview.
 
-Для отдельного MCP-клиента используйте `app/dist-extension/mcp-server.cjs`, команду `node` и переменную окружения `WIREFRAMEPROMPTER_WORKSPACE` с путём к workspace. Автоматическое открытие Webview по `review-request.json` обеспечивает именно расширение VS Code.
+Для отдельного MCP-клиента используйте `vscode-extension/dist-extension/mcp-server.cjs`, команду `node` и переменную окружения `WIREFRAMEPROMPTER_WORKSPACE` с путём к workspace. Автоматическое открытие Webview по `review-request.json` обеспечивает именно расширение VS Code.
 
 Git-репозиторий проекта: `<private-gitlab-repo>` (`origin`), основная ветка — `main`.
 

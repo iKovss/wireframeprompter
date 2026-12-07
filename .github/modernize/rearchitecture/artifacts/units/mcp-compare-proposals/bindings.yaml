@@ -1,0 +1,9 @@
+unit: mcp-compare-proposals
+bindings:
+  - type: route-declaration
+    name: "MCP tool compare_layout_proposals"
+    source_loc: "app/src/mcp/proposalTools.ts:121"
+    target: "McpServer.registerTool"
+    must_appear_in_target: true
+    notes: "Input accepts 2–4 unique IDs; style defaults to unicode and density to 50."
+runtime_config: []

@@ -1,0 +1,9 @@
+unit: mcp-update-proposal
+bindings:
+  - type: route-declaration
+    name: "MCP tool update_layout_proposal"
+    source_loc: "app/src/mcp/proposalTools.ts:35"
+    target: "McpServer.registerTool"
+    must_appear_in_target: true
+    notes: "Supports partial metadata updates and optional full document replacement."
+runtime_config: []

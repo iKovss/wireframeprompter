@@ -7,7 +7,7 @@ import {
   PROPOSAL_VERSION,
   type LayoutProposal,
   type ReviewRequest,
-} from '../core'
+} from '@wireframeprompter/core'
 
 const PROPOSAL_SUFFIX = '.wireframeprompter-proposal.json'
 

@@ -1,0 +1,9 @@
+unit: vscode-extension-activation
+bindings:
+  - type: annotation
+    name: "VS Code extension activationEvents"
+    source_loc: "app/package.json:28"
+    target: "activate(context: vscode.ExtensionContext)"
+    must_appear_in_target: true
+    notes: "Includes onStartupFinished and command activation events; resources are disposed through context.subscriptions."
+runtime_config: []

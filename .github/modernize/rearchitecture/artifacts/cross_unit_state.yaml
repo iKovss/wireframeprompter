@@ -1,0 +1,57 @@
+flows:
+  - name: "Proposal becomes visible to the VS Code review watcher"
+    medium: file
+    key: ".wireframeprompter/review-request.json"
+    writer:
+      unit: mcp-present-proposals
+      source_loc: "app/src/mcp/store.ts:74"
+    reader:
+      unit: vscode-review-request-watch
+      source_loc: "app/src/extension/extension.ts:39"
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "Present one or more proposal IDs through MCP and verify the extension opens a review containing exactly those IDs and the request note."
+    notes: "MCP atomically writes a versioned request file; VS Code watches create/change events and debounces opening by 120 ms."
+  - name: "MCP-created proposal is read by the VS Code review UI"
+    medium: file
+    key: ".wireframeprompter/proposals/<id>.wireframeprompter-proposal.json"
+    writer:
+      unit: mcp-create-proposal
+      source_loc: "app/src/mcp/store.ts:41"
+    reader:
+      unit: vscode-review-proposals
+      source_loc: "app/src/extension/extension.ts:9"
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "Create a proposal in MCP, request review, and verify the extension reads the same serialized proposal and revision."
+    notes: "Both packages currently instantiate the same ProposalStore over the workspace root."
+  - name: "Human review decision is visible to the MCP client"
+    medium: file
+    key: ".wireframeprompter/proposals/<id>.wireframeprompter-proposal.json::status,feedback,revision"
+    writer:
+      unit: vscode-webview
+      source_loc: "app/src/extension/WireFramePrompterPanel.ts:187"
+    reader:
+      unit: mcp-get-review
+      source_loc: "app/src/mcp/reviewTools.ts:58"
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "Accept and request changes on separate proposals; verify get_layout_review returns status, feedback, and revision consistent with the UI."
+    notes: "The Webview writes the updated proposal through ProposalStore; MCP reads it on each tool call."
+  - name: "Proposal collection is exposed through MCP resource"
+    medium: file
+    key: ".wireframeprompter/proposals/"
+    writer:
+      unit: mcp-create-proposal
+      source_loc: "app/src/mcp/store.ts:41"
+    reader:
+      unit: mcp-list-proposals-resource
+      source_loc: "app/src/mcp/server.ts:31"
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "Create a proposal and read wireframeprompter://proposals; the response should include its summary."
+    notes: "Resource lists stored proposals and maps them to compact summaries."

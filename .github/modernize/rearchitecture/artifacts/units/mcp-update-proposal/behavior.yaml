@@ -1,0 +1,22 @@
+unit: mcp-update-proposal
+side_effects:
+  - source_loc: "app/src/mcp/proposalTools.ts:63"
+    effect: "Revise and persist an existing proposal, incrementing its revision."
+    must_preserve: true
+branches:
+  - source_loc: "app/src/core/proposal.ts:78"
+    condition: "expectedRevision is supplied and differs from current revision"
+    behavior: "Reject update with a revision-conflict error."
+    must_preserve: true
+  - source_loc: "app/src/core/proposal.ts:83"
+    condition: "Replacement document is supplied"
+    behavior: "Reset status to draft and clear prior feedback."
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/mcp/proposalTools.ts:63"
+    trigger: "Proposal missing, revision conflict, invalid input, or save failure"
+    outcome: "Return an MCP error result."
+    contract: "Do not overwrite a newer revision when expectedRevision conflicts."
+    must_preserve: true
+concurrency:
+  model: event-loop

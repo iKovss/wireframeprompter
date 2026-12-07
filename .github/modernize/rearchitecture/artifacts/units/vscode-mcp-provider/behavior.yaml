@@ -1,0 +1,17 @@
+unit: vscode-mcp-provider
+side_effects:
+  - source_loc: "app/src/extension/extension.ts:17"
+    effect: "Register a VS Code MCP definition provider that launches the bundled MCP stdio process."
+    must_preserve: true
+branches:
+  - source_loc: "app/src/extension/extension.ts:19"
+    condition: "No workspace folder is open"
+    behavior: "Return no MCP server definition."
+    must_preserve: true
+  - source_loc: "app/src/extension/extension.ts:24"
+    condition: "Workspace is available"
+    behavior: "Pass workspace path and Electron-as-Node environment to the MCP process."
+    must_preserve: true
+error_paths: []
+concurrency:
+  model: event-loop

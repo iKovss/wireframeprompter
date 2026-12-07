@@ -10,7 +10,7 @@ import {
   type LayoutDocument,
   type LayoutProposal,
   type ProposalDecision,
-} from '../core'
+} from '@wireframeprompter/core'
 import { ProposalStore } from '../mcp/store'
 import { insertIntoChat, insertIntoEditor } from './editor'
 import { decoder, encoder, proposalStore, safeFilename, workspaceRoot, writeProject } from './workspace'

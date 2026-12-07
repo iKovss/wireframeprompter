@@ -1,0 +1,15 @@
+unit: vscode-mcp-provider
+bindings:
+  - type: listener
+    name: "vscode.lm.registerMcpServerDefinitionProvider wireframeprompter.proposals"
+    source_loc: "app/src/extension/extension.ts:17"
+    target: "VS Code MCP server definition provider"
+    must_appear_in_target: true
+    notes: "Launches dist-extension/mcp-server.cjs using process.execPath and package version metadata."
+runtime_config:
+  - key: WIREFRAMEPROMPTER_WORKSPACE
+    source_loc: "app/src/extension/extension.ts:25"
+    source: env
+    default_value: ""
+    must_appear_in_target: true
+    notes: "Absolute workspace root passed to MCP child process."

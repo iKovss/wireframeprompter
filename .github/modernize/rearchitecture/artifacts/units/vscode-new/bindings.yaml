@@ -1,0 +1,9 @@
+unit: vscode-new
+bindings:
+  - type: convention
+    name: "VS Code command wfp.new"
+    source_loc: "app/src/extension/extension.ts:61"
+    target: "createDocument -> WireFramePrompterPanel.createOrShow"
+    must_appear_in_target: true
+    notes: "Starts a fresh project through the same shared Webview panel."
+runtime_config: []

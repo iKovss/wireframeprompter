@@ -9,26 +9,25 @@
 
 ## Сборка расширения VS Code
 
-Для воспроизводимой сборки нужны Node.js 24+ и pnpm 11. Версия Node.js указана в `app/.nvmrc`, а pnpm закреплена полем `packageManager`. Если pnpm недоступен, сначала выполните `corepack enable`. Все команды ниже запускаются из корня репозитория:
+Для воспроизводимой сборки нужны Node.js 24+ и pnpm 11. Версия Node.js указана в `../.nvmrc`, а pnpm закреплена полем `packageManager`. Если pnpm недоступен, сначала выполните `corepack enable`. Команды выполняются из корня workspace:
 
 ```bash
-cd app
 pnpm install --frozen-lockfile
 pnpm test
-pnpm run lint
-pnpm run package
+pnpm lint
+pnpm package:extension
 ```
 
-Флаг `--frozen-lockfile` сохраняет зависимости строго по `pnpm-lock.yaml`. Тесты и ESLint рекомендуется запускать перед упаковкой. Глобально устанавливать `vsce` не требуется: пакет `@vscode/vsce` уже входит в dev-зависимости проекта. Разрешённые install-скрипты зависимостей перечислены в `pnpm-workspace.yaml`.
+Флаг `--frozen-lockfile` сохраняет зависимости строго по корневому `pnpm-lock.yaml`. Глобально устанавливать `vsce` не требуется: пакет `@vscode/vsce` уже входит в dev-зависимости расширения. Разрешённые install-скрипты перечислены в корневом `pnpm-workspace.yaml`.
 
-Команда `pnpm run package` автоматически запускает полную сборку и затем упаковывает расширение:
+Команда `pnpm package:extension` собирает и упаковывает только расширение:
 
-1. `pnpm run build:web` — проверка TypeScript и сборка React UI с PWA в `dist/`; эти же файлы используются VS Code Webview.
-2. `pnpm run build:extension` — сборка Extension Host в `dist-extension/extension.cjs`; VS Code API остаётся внешней зависимостью, предоставляемой редактором.
-3. `pnpm run build:mcp` — сборка локального MCP-сервера в `dist-extension/mcp-server.cjs` вместе с runtime-зависимостями.
+1. Webview собирается отдельно в `vscode-extension/dist/` без PWA service worker.
+2. Extension Host собирается в `vscode-extension/dist-extension/extension.cjs`; VS Code API остаётся внешней зависимостью.
+3. Локальный MCP-сервер собирается в `vscode-extension/dist-extension/mcp-server.cjs` вместе с runtime-зависимостями.
 4. `vsce package --no-dependencies` — создание VSIX без каталога `node_modules`.
 
-Готовый файл создаётся в `app/wireframeprompter-<версия>.vsix`; для текущей версии это `app/wireframeprompter-2.0.0.vsix`. Номер версии берётся из `app/package.json`. Если VSIX не нужен, выполните только `pnpm run build`. После изменений Webview или MCP требуется полная сборка: одной команды `build:extension` недостаточно. Упаковка выполняется локально и не публикует расширение в Marketplace.
+Готовый файл создаётся в `vscode-extension/wireframeprompter-<версия>.vsix`; номер версии берётся из `vscode-extension/package.json`. Если VSIX не нужен, выполните `pnpm build:extension`. Упаковка выполняется локально и не публикует расширение в Marketplace.
 
 ## Установка расширения VS Code
 
@@ -38,7 +37,7 @@ pnpm run package
 2. В VS Code откройте меню расширений → `…` → **Install from VSIX…** и выберите файл. Из корня репозитория можно также выполнить:
 
    ```bash
-   code --install-extension app/wireframeprompter-2.0.0.vsix
+   code --install-extension vscode-extension/wireframeprompter-2.0.0.vsix
    ```
 
 3. Откройте папку workspace и нажмите значок **WireFramePrompter** на Activity Bar (боковой панели) VS Code, затем выберите **Открыть конструктор**. Также доступна команда **«WFP: Открыть конструктор»** через Command Palette (`Ctrl/Cmd+Shift+P`).
@@ -115,15 +114,14 @@ pnpm run package
 ## Браузерный режим
 
 ```bash
-pnpm install
-pnpm run dev
+pnpm --filter @wireframeprompter/web dev
 ```
 
 Production-версия:
 
 ```bash
-pnpm run build:web
-pnpm run preview
+pnpm build:web
+pnpm --filter @wireframeprompter/web preview
 ```
 
 Браузерная версия сохраняет один текущий проект и импортированные предложения в `localStorage` конкретного браузера. Кнопка **«Открыть»** принимает как `.wireframeprompter.json`, так и `.wireframeprompter-proposal.json`: предложение открывается в том же интерфейсе ревью, решения сохраняются локально, а кнопка экспорта скачивает обновлённый файл. Браузерный режим не запускает MCP и не наблюдает за workspace; обмен с внешним агентом выполняется через экспорт/импорт файла.
@@ -230,24 +228,22 @@ JSON реализации имеет формат `wfp-layout` v1 и содер�
 
 ## Архитектура
 
-- `src/core/` — независимое ядро: документ, предложения и ревизии, операции, геометрия, схема, JSON, промпт, валидация. Не импортирует DOM, React, localStorage, Node.js или VS Code API.
-- `src/App.tsx` — композиция и состояние приложения; шапка, рабочая область и диалоги вынесены в отдельные компоненты.
-- `src/components/` — React/SVG-редактор, инспектор, панель результата и визуальное ревью предложений; отрисовка элементов холста отделена от обработки жестов.
-- `src/hooks/` — история документа, горячие клавиши и буфер обмена.
-- `src/styles/` — базовые, редакторские, адаптивные и review-стили, подключаемые из `src/index.css`.
-- `src/platform/host.ts` — браузерный и VS Code-адаптеры, включая решения по предложениям.
+- `../packages/core/src/` — независимое ядро: документ, предложения и ревизии, операции, геометрия, схема, JSON, промпт, валидация. Не импортирует DOM, React, localStorage, Node.js или VS Code API.
+- `../packages/editor-ui/src/` — общий React UI, компоненты, hooks, стили и типы host adapter; продукт передаёт собственный host через props.
+- `../web/src/` — browser entry point и localStorage/download adapter; PWA принадлежит только web-продукту.
+- `webview/src/` — VS Code Webview entry point и `acquireVsCodeApi` adapter; здесь нет регистрации service worker.
 - `src/mcp/` — MCP SDK v2, отдельные Zod-схемы, группы инструментов, формирование результатов, атомарное workspace-хранилище и протокольные тесты.
-- `src/extension/` — entry point, Webview-панель, workspace-операции и вставка в редактор; команды, MCP provider и watcher запросов ревью.
-- `dist/` — браузерный пакет и ресурсы Webview.
-- `dist-extension/extension.cjs` — Extension Host entry point.
+- `src/extension/` — Extension Host entry point, Webview-панель, workspace-операции, команды, MCP provider и watcher запросов ревью.
+- `dist/` — Webview assets, собранные независимо от browser/PWA.
+- `dist-extension/extension.cjs` — Extension Host entry point; VS Code API остаётся external.
 - `dist-extension/mcp-server.cjs` — автономный stdio MCP-сервер со всеми runtime-зависимостями в bundle.
 
 ## Сборка и проверка
 
 ```bash
-pnpm test          # ядро + MCP protocol/client tests
-pnpm run build     # TypeScript, Webview/PWA, Extension Host и MCP bundles
-pnpm run package   # VSIX без node_modules
+pnpm test                # ядро + MCP protocol/client tests
+pnpm build:extension     # только VS Code Webview, Extension Host и MCP
+pnpm package:extension   # VSIX без node_modules
 ```
 
 Проходят 14 модульных и протокольных тестов: ядро, создание и сравнение предложений, защита ревизий, запрос ревью, блокировка непринятой реализации и чтение MCP-ресурса. Отдельно проверен реальный запуск собранного `mcp-server.cjs` через `StdioClientTransport`: клиент получает 8 инструментов и успешно создаёт предложение.

@@ -1,0 +1,9 @@
+unit: mcp-get-review
+bindings:
+  - type: route-declaration
+    name: "MCP tool get_layout_review"
+    source_loc: "app/src/mcp/reviewTools.ts:52"
+    target: "McpServer.registerTool"
+    must_appear_in_target: true
+    notes: "Read-only status API; only accepted maps to canImplement true."
+runtime_config: []

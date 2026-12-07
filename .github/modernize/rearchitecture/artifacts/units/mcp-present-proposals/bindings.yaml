@@ -1,0 +1,9 @@
+unit: mcp-present-proposals
+bindings:
+  - type: route-declaration
+    name: "MCP tool present_layout_proposals"
+    source_loc: "app/src/mcp/reviewTools.ts:16"
+    target: "McpServer.registerTool"
+    must_appear_in_target: true
+    notes: "Accepts 1–4 unique proposal IDs; creates a filesystem review request consumed by the extension."
+runtime_config: []

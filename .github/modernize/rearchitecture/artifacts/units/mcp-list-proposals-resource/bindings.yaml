@@ -1,0 +1,9 @@
+unit: mcp-list-proposals-resource
+bindings:
+  - type: route-declaration
+    name: "MCP resource wireframeprompter://proposals"
+    source_loc: "app/src/mcp/server.ts:23"
+    target: "McpServer.registerResource"
+    must_appear_in_target: true
+    notes: "Returns compact proposal summaries as application/json."
+runtime_config: []

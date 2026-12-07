@@ -1,0 +1,9 @@
+unit: vscode-review-request-watch
+bindings:
+  - type: listener
+    name: "FileSystemWatcher **/.wireframeprompter/review-request.json"
+    source_loc: "app/src/extension/extension.ts:39"
+    target: "scheduleReview"
+    must_appear_in_target: true
+    notes: "Handles create and change events; timer debounce is 120 ms."
+runtime_config: []

@@ -1,0 +1,13 @@
+unit: vscode-open
+side_effects:
+  - source_loc: "app/src/extension/extension.ts:58"
+    effect: "Reveal existing WireFramePrompter panel or create a new panel."
+    must_preserve: true
+branches:
+  - source_loc: "app/src/extension/WireFramePrompterPanel.ts:39"
+    condition: "A current panel exists"
+    behavior: "Reveal and reuse it instead of creating another instance."
+    must_preserve: true
+error_paths: []
+concurrency:
+  model: event-loop

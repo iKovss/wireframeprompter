@@ -1,0 +1,22 @@
+unit: vscode-export-project
+side_effects:
+  - source_loc: "app/src/extension/extension.ts:84"
+    effect: "Write serialized project JSON to the user-selected filesystem path."
+    must_preserve: true
+branches:
+  - source_loc: "app/src/extension/extension.ts:85"
+    condition: "No active document is available"
+    behavior: "Create a default document for export."
+    must_preserve: true
+  - source_loc: "app/src/extension/extension.ts:90"
+    condition: "Save dialog is cancelled"
+    behavior: "Do not write a file."
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/extension/extension.ts:90"
+    trigger: "Filesystem write fails"
+    outcome: "Command rejects; no success notice is emitted."
+    contract: "Write errors are not disguised as successful export."
+    must_preserve: true
+concurrency:
+  model: event-loop

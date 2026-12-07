@@ -1,15 +1,18 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/inter'
-import '@fontsource/fira-code/400.css'
-import './index.css'
-import App from './App.tsx'
+import { App } from '@wireframeprompter/editor-ui'
+import '@wireframeprompter/editor-ui/styles.css'
+import { createBrowserHost } from './browserHost'
 import { registerSW } from 'virtual:pwa-register'
 
-if (!window.acquireVsCodeApi) registerSW({ immediate: true })
+const host = createBrowserHost((document) => {
+  window.dispatchEvent(new CustomEvent('wireframeprompter-import', { detail: document }))
+})
+
+registerSW({ immediate: true })
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <App host={host} />
   </StrictMode>,
 )

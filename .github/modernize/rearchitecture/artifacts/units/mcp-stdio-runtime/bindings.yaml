@@ -1,0 +1,15 @@
+unit: mcp-stdio-runtime
+bindings:
+  - type: listener
+    name: "MCP stdio server process"
+    source_loc: "app/src/mcp/index.ts:14"
+    target: "serveStdio"
+    must_appear_in_target: true
+    notes: "MCP protocol owns stdout; errors/diagnostics use stderr."
+runtime_config:
+  - key: WIREFRAMEPROMPTER_WORKSPACE
+    source_loc: "app/src/mcp/index.ts:6"
+    source: env
+    default_value: "<legacy-env-var> when primary variable is absent"
+    must_appear_in_target: true
+    notes: "Required absolute path to the workspace root."

@@ -1,0 +1,9 @@
+unit: browser-editor
+bindings:
+  - type: route-declaration
+    name: "Vite document entry app/index.html -> #root"
+    source_loc: "app/index.html:12"
+    target: "src/main.tsx"
+    must_appear_in_target: true
+    notes: "Standalone browser/PWA runtime; same built UI assets are currently reused by the VS Code Webview."
+runtime_config: []

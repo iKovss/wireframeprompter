@@ -1,4 +1,4 @@
-import { generateLayoutJson, generateScheme, type LayoutProposal } from '../core'
+import { generateLayoutJson, generateScheme, type LayoutProposal } from '@wireframeprompter/core'
 import type { ProposalStore } from './store'
 
 export function errorResult(error: unknown) {

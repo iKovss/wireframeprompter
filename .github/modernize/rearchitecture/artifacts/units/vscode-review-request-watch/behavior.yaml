@@ -1,0 +1,21 @@
+unit: vscode-review-request-watch
+side_effects:
+  - source_loc: "app/src/extension/extension.ts:39"
+    effect: "Watch workspace review-request file create/change events and schedule review opening."
+    must_preserve: true
+  - source_loc: "app/src/extension/extension.ts:44"
+    effect: "Debounce repeated file events and open requested proposals."
+    must_preserve: true
+branches:
+  - source_loc: "app/src/extension/extension.ts:42"
+    condition: "A prior review-open timer exists"
+    behavior: "Cancel the prior timer before scheduling the latest request."
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/extension/extension.ts:45"
+    trigger: "Automatic review opening fails"
+    outcome: "Show a VS Code error notification."
+    contract: "Failure is user-visible."
+    must_preserve: true
+concurrency:
+  model: event-loop

@@ -1,0 +1,63 @@
+user_intent:
+  raw_request: "Analyze the project and explicitly separate the web implementation and the VS Code extension so they can be published independently, use different versions, and live in different filesystem subdirectories."
+  inferred_acceptance:
+    - "The web product and VS Code extension have separate package roots in distinct repository subdirectories."
+    - "Each product has its own manifest, semantic version, build/package entry points, and publish lifecycle."
+    - "A release of one product does not require changing the other's version."
+    - "Existing layout, proposal, review, persistence, browser, VS Code, and MCP behavior remains accounted for."
+    - "Shared code and file-format contracts are explicit; importing one product's package metadata must not determine the other's version."
+  cleanup_required: true
+strategy: phased
+runtime_reachable:
+  - app/index.html
+  - app/src/main.tsx
+  - app/src/App.tsx
+  - app/src/components/
+  - app/src/hooks/
+  - app/src/core/
+  - app/src/platform/host.ts
+  - app/src/extension/
+  - app/src/mcp/
+  - app/vite.config.ts
+  - app/scripts/build-node.mjs
+must_rewrite:
+  - path: app/package.json
+    reason: "Currently one manifest/version owns web, extension, MCP dependencies, scripts, VS Code contribution metadata, and VSIX package configuration; independent products require separate package metadata."
+  - path: app/pnpm-lock.yaml
+    reason: "Currently resolves the single combined package dependency graph; dependency ownership must follow the separated package roots."
+  - path: app/pnpm-workspace.yaml
+    reason: "Currently has no product package globs; separate filesystem packages require workspace/package boundaries or independently installable package roots."
+  - path: app/src/platform/host.ts
+    reason: "One runtime adapter module selects browser and VS Code hosts; package boundary ownership must be separated while preserving the UI-to-host message contract."
+  - path: app/src/App.tsx
+    reason: "Root UI chooses a runtime host and owns cross-host state; it must be assigned to or split across the independent product roots."
+  - path: app/src/main.tsx
+    reason: "One Vite UI entry is used both as the standalone PWA and as VS Code Webview content; its product ownership and build entry must be made explicit."
+  - path: app/index.html
+    reason: "Current single Vite document is used for both browser runtime and packaged Webview assets."
+  - path: app/vite.config.ts
+    reason: "Current Vite configuration combines standalone PWA output and assets consumed by the VS Code extension."
+  - path: app/src/extension/
+    reason: "All VS Code host files and relative imports must be moved under the independent extension package root."
+  - path: app/src/mcp/
+    reason: "The MCP executable and server metadata currently build with the extension package; package ownership and version source must be decoupled."
+  - path: app/scripts/build-node.mjs
+    reason: "Single helper currently builds both Extension Host and MCP bundles for one package."
+  - path: app/.vscodeignore
+    reason: "VSIX inclusion/exclusion rules currently apply to the combined source package, including browser/PWA files."
+copy_as_is:
+  - app/src/core/
+  - app/src/components/
+  - app/src/hooks/
+  - app/src/styles/
+legacy_allowed_to_remain: []
+defer_cleanup:
+  - "After both product roots build independently, remove the old combined app package root and update repository-level documentation/CI references."
+full_rewrite_reason: null
+implementation_rule: >
+  This is a structure and release-boundary task, not a behavior rewrite. The minimum
+  target requires distinct web and VS Code extension subdirectories and independent
+  package versions. The final placement/versioning of shared domain logic and any
+  shared UI package remains a design decision. Preserve the existing MCP/file-format
+  contracts. Do not treat every source anchor as a rewrite mandate; source directories
+  above describe runtime reachability and files to classify as move, copy, or shared.

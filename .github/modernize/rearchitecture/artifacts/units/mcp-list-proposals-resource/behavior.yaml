@@ -1,0 +1,11 @@
+unit: mcp-list-proposals-resource
+side_effects: []
+branches: []
+error_paths:
+  - source_loc: "app/src/mcp/server.ts:31"
+    trigger: "Proposal listing or summary conversion fails"
+    outcome: "Resource read fails and reports an error to the MCP client."
+    contract: "Do not return an empty successful response for an underlying store failure."
+    must_preserve: true
+concurrency:
+  model: event-loop

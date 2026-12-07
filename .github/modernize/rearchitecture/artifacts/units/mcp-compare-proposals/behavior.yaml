@@ -1,0 +1,19 @@
+unit: mcp-compare-proposals
+side_effects: []
+branches:
+  - source_loc: "app/src/mcp/proposalTools.ts:128"
+    condition: "Input contains duplicate proposal IDs"
+    behavior: "Reject rather than comparing the same proposal more than once."
+    must_preserve: true
+  - source_loc: "app/src/mcp/proposalTools.ts:125"
+    condition: "Valid 2–4 proposal IDs supplied"
+    behavior: "Return text comparison plus structured proposals and geometric/label differences."
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/mcp/proposalTools.ts:141"
+    trigger: "Duplicate IDs, missing proposals, invalid input, or generation failure"
+    outcome: "Return an MCP error result."
+    contract: "Preserve explicit duplicate-ID error and MCP schema bounds."
+    must_preserve: true
+concurrency:
+  model: event-loop

@@ -1,5 +1,5 @@
 import * as z from 'zod/v4'
-import { createDocument, createId, touchDocument, type LayoutDocument } from '../core'
+import { createDocument, createId, touchDocument, type LayoutDocument } from '@wireframeprompter/core'
 
 export const styleSchema = z.enum(['unicode', 'ascii'])
 export const densitySchema = z.union([

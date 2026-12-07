@@ -1,0 +1,25 @@
+unit: mcp-present-proposals
+side_effects:
+  - source_loc: "app/src/mcp/reviewTools.ts:32"
+    effect: "Set selected proposals to in_review and save each proposal."
+    must_preserve: true
+  - source_loc: "app/src/mcp/reviewTools.ts:33"
+    effect: "Write review-request.json so the VS Code extension can open the review."
+    must_preserve: true
+branches:
+  - source_loc: "app/src/mcp/reviewTools.ts:25"
+    condition: "Input IDs repeat or include an archived proposal"
+    behavior: "Reject request; archived proposals cannot be sent for review."
+    must_preserve: true
+  - source_loc: "app/src/mcp/reviewTools.ts:44"
+    condition: "Review request succeeds"
+    behavior: "Tell agent to wait for human decision and not implement until accepted."
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/mcp/reviewTools.ts:46"
+    trigger: "Proposal read/write or review request write fails"
+    outcome: "Return an MCP error result."
+    contract: "Do not report a successful review request if persistence fails."
+    must_preserve: true
+concurrency:
+  model: event-loop

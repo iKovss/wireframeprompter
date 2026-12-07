@@ -1,0 +1,19 @@
+unit: mcp-prepare-implementation
+side_effects: []
+branches:
+  - source_loc: "app/src/mcp/reviewTools.ts:96"
+    condition: "Proposal status is accepted"
+    behavior: "Return final prompt, scheme, layout JSON, document, revision, and approval timestamp."
+    must_preserve: true
+  - source_loc: "app/src/mcp/reviewTools.ts:97"
+    condition: "Proposal status is not accepted"
+    behavior: "Block preparation with an explicit status-bearing error."
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/mcp/reviewTools.ts:97"
+    trigger: "Proposal status is not accepted or proposal cannot be loaded"
+    outcome: "Return an MCP error result; do not provide implementation materials."
+    contract: "Human accepted status is a hard precondition."
+    must_preserve: true
+concurrency:
+  model: event-loop

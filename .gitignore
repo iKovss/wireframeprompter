@@ -2,3 +2,11 @@
 .karkas/
 ipython_*.png
 .DS_Store
+
+node_modules/
+**/node_modules/
+web/dist/
+vscode-extension/dist/
+vscode-extension/dist-extension/
+**/*.tsbuildinfo
+coverage/

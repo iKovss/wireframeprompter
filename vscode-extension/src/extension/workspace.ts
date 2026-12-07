@@ -1,5 +1,5 @@
 import * as vscode from 'vscode'
-import { serializeDocument, type LayoutDocument } from '../core'
+import { serializeDocument, type LayoutDocument } from '@wireframeprompter/core'
 import { ProposalStore } from '../mcp/store'
 
 export const encoder = new TextEncoder()

@@ -1,0 +1,15 @@
+unit: vscode-webview
+bindings:
+  - type: convention
+    name: "VS Code WebviewPanel wireframeprompterDesigner"
+    source_loc: "app/src/extension/WireFramePrompterPanel.ts:48"
+    target: "WireFramePrompterPanel"
+    must_appear_in_target: true
+    notes: "Panel loads local dist assets through asWebviewUri and applies a content security policy."
+  - type: listener
+    name: "acquireVsCodeApi postMessage bridge"
+    source_loc: "app/src/platform/host.ts:169"
+    target: "HostAdapter and WireFramePrompterPanel.handleMessage"
+    must_appear_in_target: true
+    notes: "Message names and payloads form an internal host/Webview contract."
+runtime_config: []

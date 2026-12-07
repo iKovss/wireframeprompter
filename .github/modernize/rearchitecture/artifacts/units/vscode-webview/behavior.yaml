@@ -1,0 +1,32 @@
+unit: vscode-webview
+side_effects:
+  - source_loc: "app/src/extension/WireFramePrompterPanel.ts:48"
+    effect: "Create a VS Code Webview panel with scripts enabled, retained state, and local dist resources."
+    must_preserve: true
+  - source_loc: "app/src/extension/WireFramePrompterPanel.ts:129"
+    effect: "Persist Webview document updates to workspace and extension state."
+    must_preserve: true
+  - source_loc: "app/src/extension/WireFramePrompterPanel.ts:187"
+    effect: "Persist human proposal decisions for subsequent MCP reads."
+    must_preserve: true
+branches:
+  - source_loc: "app/src/extension/WireFramePrompterPanel.ts:109"
+    condition: "Webview sends ready"
+    behavior: "Restore last project, send host theme, and flush any pending review."
+    must_preserve: true
+  - source_loc: "app/src/extension/WireFramePrompterPanel.ts:143"
+    condition: "Selected JSON is a project or a proposal"
+    behavior: "Open the project or show the parsed proposal for review."
+    must_preserve: true
+  - source_loc: "app/src/extension/WireFramePrompterPanel.ts:139"
+    condition: "Autosave fails versus explicit save fails"
+    behavior: "Ignore autosave failure; surface explicit save failure through a Webview error notice."
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/extension/WireFramePrompterPanel.ts:36"
+    trigger: "Webview message handler rejects"
+    outcome: "Send an error notice to the Webview."
+    contract: "No error is silently represented as a successful explicit save."
+    must_preserve: true
+concurrency:
+  model: event-loop

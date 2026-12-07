@@ -1,0 +1,13 @@
+unit: vscode-insert-chat
+side_effects:
+  - source_loc: "app/src/extension/extension.ts:78"
+    effect: "Open VS Code Chat with the generated prompt as a partial query; do not send automatically."
+    must_preserve: true
+branches:
+  - source_loc: "app/src/extension/extension.ts:80"
+    condition: "No active document is available"
+    behavior: "Return without opening chat."
+    must_preserve: true
+error_paths: []
+concurrency:
+  model: event-loop

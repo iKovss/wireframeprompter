@@ -1,0 +1,9 @@
+unit: vscode-new
+side_effects:
+  - source_loc: "app/src/extension/extension.ts:61"
+    effect: "Create a new empty layout and open it in the Webview."
+    must_preserve: true
+branches: []
+error_paths: []
+concurrency:
+  model: event-loop

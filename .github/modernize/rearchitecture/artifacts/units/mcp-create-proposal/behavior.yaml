@@ -1,0 +1,18 @@
+unit: mcp-create-proposal
+side_effects:
+  - source_loc: "app/src/mcp/proposalTools.ts:30"
+    effect: "Create a versioned proposal, persist it in the workspace, and return preview plus structured proposal data."
+    must_preserve: true
+branches:
+  - source_loc: "app/src/mcp/proposalTools.ts:10"
+    condition: "Input passes title/summary/rationale/groupId/document schema"
+    behavior: "Normalize draft, create proposal in draft status, then save."
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/mcp/proposalTools.ts:30"
+    trigger: "Validation, normalization, or persistence fails"
+    outcome: "Return an MCP error result."
+    contract: "Do not return success-shaped structured proposal data."
+    must_preserve: true
+concurrency:
+  model: event-loop

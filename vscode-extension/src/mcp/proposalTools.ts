@@ -1,6 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/server'
 import * as z from 'zod/v4'
-import { createProposal, generateScheme, reviseProposal, type ProposalStatus } from '../core'
+import { createProposal, generateScheme, reviseProposal, type ProposalStatus } from '@wireframeprompter/core'
 import { errorResult, previewText, proposalData, proposalSummary } from './presentation'
 import { densitySchema, layoutDraftSchema, normalizeDraft, proposalIdSchema, styleSchema } from './schemas'
 import type { ProposalStore } from './store'

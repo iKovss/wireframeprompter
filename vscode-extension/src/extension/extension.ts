@@ -1,5 +1,5 @@
 import * as vscode from 'vscode'
-import { createDocument, generatePrompt, serializeDocument } from '../core'
+import { createDocument, generatePrompt, serializeDocument } from '@wireframeprompter/core'
 import { ProposalStore } from '../mcp/store'
 import { insertIntoChat, insertIntoEditor, trackTextEditor } from './editor'
 import { WireFramePrompterPanel } from './WireFramePrompterPanel'

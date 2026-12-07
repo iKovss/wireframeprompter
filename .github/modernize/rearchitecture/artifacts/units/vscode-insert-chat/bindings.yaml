@@ -1,0 +1,9 @@
+unit: vscode-insert-chat
+bindings:
+  - type: convention
+    name: "VS Code command wfp.insertChat"
+    source_loc: "app/src/extension/extension.ts:78"
+    target: "generatePrompt -> workbench.action.chat.open"
+    must_appear_in_target: true
+    notes: "Chat is opened with isPartialQuery true; no automatic submission."
+runtime_config: []

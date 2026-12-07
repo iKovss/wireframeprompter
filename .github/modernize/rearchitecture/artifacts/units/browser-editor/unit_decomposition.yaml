@@ -1,0 +1,10 @@
+unit: browser-editor
+commit: false
+candidate_splits:
+  - id: "app/src/App.tsx:24"
+    drivers: [concern_split, lifecycle_split]
+    rationale: >
+      App composition includes editor state, persistence lifecycle, proposal review,
+      host-specific messaging, and UI selection; independent products need a clear
+      presentation-to-host boundary.
+    source_slice: {file: app/src/App.tsx, lines: [24, 242]}

@@ -1,0 +1,209 @@
+contracts:
+  - name: "Layout project JSON"
+    unit: global
+    type: file
+    stability: frozen
+    source_loc: "app/src/core/types.ts:1"
+    contract:
+      method: "JSON document"
+      path: "*.wireframeprompter.json"
+      request: "LayoutDocument; format wireframeprompter-layout; version 1; elements[] and settings"
+      response: "Same serialized LayoutDocument"
+      error: "Unsupported format/version or invalid required fields raises DocumentValidationError"
+      auth: "Local user-controlled file"
+    target_contract:
+      method: "parseDocument(source: string) -> LayoutDocument"
+      notes: "Preserve format/version, field names, validation behavior, and legacy karkas-layout import compatibility."
+    semantic_divergence: []
+  - name: "Layout proposal JSON"
+    unit: global
+    type: file
+    stability: frozen
+    source_loc: "app/src/core/proposal.ts:13"
+    contract:
+      method: "JSON document"
+      path: ".wireframeprompter/proposals/<id>.wireframeprompter-proposal.json"
+      request: "LayoutProposal v1, containing a LayoutDocument and proposal lifecycle/feedback"
+      response: "Same serialized LayoutProposal"
+      error: "Invalid JSON, format/version, required fields, status, or nested document rejected"
+      auth: "Local workspace file"
+    target_contract:
+      method: "parseProposal(source: string) -> LayoutProposal"
+      notes: "Preserve status values, revision behavior, nested document, and legacy karkas-layout-proposal import compatibility."
+    semantic_divergence: []
+  - name: "Review request file"
+    unit: mcp-present-proposals
+    type: file
+    stability: frozen
+    source_loc: "app/src/mcp/store.ts:74"
+    contract:
+      method: "JSON file write/read"
+      path: ".wireframeprompter/review-request.json"
+      request: "ReviewRequest v1 with proposalIds[], note, createdAt"
+      response: "Extension watcher reads request and opens review for referenced proposals"
+      error: "Invalid/missing file returns no valid request; no review auto-opens"
+      auth: "Local workspace file"
+    target_contract:
+      method: "requestReview(proposalIds: string[], note?: string) -> ReviewRequest"
+      notes: "Keep format identifier, version, path, and field names stable across the MCP and extension packages."
+    semantic_divergence: []
+  - name: "MCP tool create_layout_proposal"
+    unit: mcp-create-proposal
+    type: sdk
+    stability: frozen
+    source_loc: "app/src/mcp/proposalTools.ts:9"
+    contract:
+      method: "MCP tools/call"
+      path: "create_layout_proposal"
+      request: "title; optional summary/rationale/groupId; document layout draft"
+      response: "Text preview and structured proposal data after save"
+      error: "Schema or storage errors returned as MCP tool error result"
+      auth: "MCP client configured for local stdio process"
+    target_contract:
+      method: "MCP tool create_layout_proposal(input) -> CallToolResult"
+      notes: "Preserve tool name, input keys, defaults, structured result, and saved proposal format."
+    semantic_divergence: []
+  - name: "MCP tool update_layout_proposal"
+    unit: mcp-update-proposal
+    type: sdk
+    stability: frozen
+    source_loc: "app/src/mcp/proposalTools.ts:35"
+    contract:
+      method: "MCP tools/call"
+      path: "update_layout_proposal"
+      request: "proposalId; optional expectedRevision, title, summary, rationale, groupId, document"
+      response: "Text preview and updated structured proposal data"
+      error: "Missing proposal, revision conflict, invalid input, or storage error returned as MCP tool error result"
+      auth: "MCP client configured for local stdio process"
+    target_contract:
+      method: "MCP tool update_layout_proposal(input) -> CallToolResult"
+      notes: "Preserve optional fields; document replacement increments revision and resets prior decision/feedback."
+    semantic_divergence: []
+  - name: "MCP tool list_layout_proposals"
+    unit: mcp-list-proposals
+    type: sdk
+    stability: frozen
+    source_loc: "app/src/mcp/proposalTools.ts:70"
+    contract:
+      method: "MCP tools/call"
+      path: "list_layout_proposals"
+      request: "Optional groupId and status filters"
+      response: "Proposal summaries and count; no full document"
+      error: "Storage/parsing error returned as MCP tool error result"
+      auth: "MCP client configured for local stdio process"
+    target_contract:
+      method: "MCP tool list_layout_proposals(input) -> CallToolResult"
+      notes: "Preserve filters, status values, and summary-only output."
+    semantic_divergence: []
+  - name: "MCP tool get_layout_proposal"
+    unit: mcp-get-proposal
+    type: sdk
+    stability: frozen
+    source_loc: "app/src/mcp/proposalTools.ts:96"
+    contract:
+      method: "MCP tools/call"
+      path: "get_layout_proposal"
+      request: "proposalId; optional style and density"
+      response: "Full proposal data, document, scheme, and JSON geometry"
+      error: "Missing proposal or invalid input returned as MCP tool error result"
+      auth: "MCP client configured for local stdio process"
+    target_contract:
+      method: "MCP tool get_layout_proposal(input) -> CallToolResult"
+      notes: "Preserve style/density override behavior and structured output shape."
+    semantic_divergence: []
+  - name: "MCP tool compare_layout_proposals"
+    unit: mcp-compare-proposals
+    type: sdk
+    stability: frozen
+    source_loc: "app/src/mcp/proposalTools.ts:121"
+    contract:
+      method: "MCP tools/call"
+      path: "compare_layout_proposals"
+      request: "2–4 unique proposalIds; style defaults to unicode; density defaults to 50"
+      response: "Text comparison and structured proposal/difference arrays"
+      error: "Duplicate IDs, missing proposals, invalid input, or storage error returned as MCP tool error result"
+      auth: "MCP client configured for local stdio process"
+    target_contract:
+      method: "MCP tool compare_layout_proposals(input) -> CallToolResult"
+      notes: "Preserve 2–4 limit, duplicate-ID rejection, defaults, and returned comparisons."
+    semantic_divergence: []
+  - name: "MCP tool present_layout_proposals"
+    unit: mcp-present-proposals
+    type: sdk
+    stability: frozen
+    source_loc: "app/src/mcp/reviewTools.ts:16"
+    contract:
+      method: "MCP tools/call"
+      path: "present_layout_proposals"
+      request: "1–4 unique proposalIds; optional note"
+      response: "Sets proposals in_review, writes review request, returns review command and wait-for-human-review action"
+      error: "Archived proposal, missing proposal, invalid input, or file error returned as MCP tool error result"
+      auth: "MCP client configured for local stdio process"
+    target_contract:
+      method: "MCP tool present_layout_proposals(input) -> CallToolResult"
+      notes: "Preserve human-review gate and review-request file contract."
+    semantic_divergence: []
+  - name: "MCP tool get_layout_review"
+    unit: mcp-get-review
+    type: sdk
+    stability: frozen
+    source_loc: "app/src/mcp/reviewTools.ts:52"
+    contract:
+      method: "MCP tools/call"
+      path: "get_layout_review"
+      request: "proposalId"
+      response: "status, revision, feedback, canImplement, updatedAt"
+      error: "Missing proposal or storage error returned as MCP tool error result"
+      auth: "MCP client configured for local stdio process"
+    target_contract:
+      method: "MCP tool get_layout_review(input) -> CallToolResult"
+      notes: "Preserve status semantics and accepted-only implementation guard."
+    semantic_divergence: []
+  - name: "MCP tool prepare_layout_implementation"
+    unit: mcp-prepare-implementation
+    type: sdk
+    stability: frozen
+    source_loc: "app/src/mcp/reviewTools.ts:85"
+    contract:
+      method: "MCP tools/call"
+      path: "prepare_layout_implementation"
+      request: "proposalId; optional instructions"
+      response: "Final prompt, scheme, wfp-layout JSON, and document for accepted revision"
+      error: "Any proposal status other than accepted blocks implementation with an explicit error"
+      auth: "MCP client configured for local stdio process"
+    target_contract:
+      method: "MCP tool prepare_layout_implementation(input) -> CallToolResult"
+      notes: "Never remove or weaken the explicit accepted-status gate."
+    semantic_divergence: []
+  - name: "MCP resource wireframeprompter://proposals"
+    unit: mcp-list-proposals-resource
+    type: sdk
+    stability: frozen
+    source_loc: "app/src/mcp/server.ts:23"
+    contract:
+      method: "MCP resources/read"
+      path: "wireframeprompter://proposals"
+      request: "No parameters"
+      response: "application/json containing compact proposal summaries"
+      error: "Store/parsing error propagated by resource handler"
+      auth: "MCP client configured for local stdio process"
+    target_contract:
+      method: "MCP resource wireframeprompter://proposals -> application/json"
+      notes: "Preserve URI, MIME type, and JSON object shape."
+    semantic_divergence: []
+  - name: "MCP stdio process startup"
+    unit: mcp-stdio-runtime
+    type: sdk
+    stability: must_preserve
+    source_loc: "app/src/mcp/index.ts:6"
+    contract:
+      method: "MCP stdio process"
+      path: "Node process launched with WIREFRAMEPROMPTER_WORKSPACE"
+      request: "Absolute workspace path in WIREFRAMEPROMPTER_WORKSPACE; legacy <legacy-env-var> is also read"
+      response: "MCP server exposing the declared tools and resource over stdio"
+      error: "Missing workspace or server startup failure logs to stderr and exits with status 1"
+      auth: "Local process; no network endpoint"
+    target_contract:
+      method: "serveStdio(() => createWireFramePrompterMcpServer(new ProposalStore(resolve(workspace))))"
+      notes: "Keep stdio dedicated to MCP protocol; preserve required workspace env and non-zero startup failure."
+    semantic_divergence: []

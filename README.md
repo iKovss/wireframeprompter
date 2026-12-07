@@ -1,42 +1,39 @@
 # WireFramePrompter
 
-Визуальный конструктор wireframe-макетов для браузера и VS Code. Преобразует макеты в Unicode/ASCII-схемы, JSON с точной геометрией и промпты для LLM. Через локальный MCP-сервер ИИ может предлагать варианты макетов, а пользователь — сравнивать и согласовывать их до начала реализации.
+Визуальный конструктор wireframe-макетов для браузера и VS Code. Преобразует макеты в Unicode/ASCII-схемы, JSON с точной геометрией и промпты для LLM. Локальный MCP-сервер позволяет ИИ предлагать варианты, которые пользователь сравнивает и согласовывает.
 
-## Клонирование
+## Структура
 
-```bash
-git clone <private-gitlab-repo>
-cd wireframeprompter
-```
+- [`web/`](./web/) — браузерное приложение/PWA, отдельная версия и самостоятельная production-сборка.
+- [`vscode-extension/`](./vscode-extension/) — VS Code extension, отдельная версия, Webview и MCP-сервер.
+- [`packages/core/`](./packages/core/) и [`packages/editor-ui/`](./packages/editor-ui/) — общий код workspace; продуктовые версии от него не зависят.
 
 ## Разработка
 
-Исходный проект находится в каталоге `app/`. Требуются Node.js 24+ и pnpm 11; версия Node.js указана в `app/.nvmrc`, а pnpm закреплена полем `packageManager`. Если pnpm недоступен, сначала выполните `corepack enable`.
+Нужны Node.js 24+ и pnpm 11. Установите зависимости из корня репозитория:
 
 ```bash
-cd app
 pnpm install --frozen-lockfile
-pnpm run dev
 ```
 
-## Сборка расширения VS Code
-
-Из корня репозитория выполните:
+Для разработки и сборки продуктов используйте независимые команды:
 
 ```bash
-cd app
-pnpm install --frozen-lockfile
+pnpm --filter @wireframeprompter/web dev
+pnpm build:web
+
+pnpm --filter wireframeprompter dev
+pnpm build:extension
+pnpm package:extension
+```
+
+Web build создаёт статические файлы в `web/dist/`; их можно публиковать на любом static hosting независимо от расширения. Сборка VS Code находится в `vscode-extension/dist/` и `vscode-extension/dist-extension/`; `pnpm package:extension` создаёт VSIX. Версия веб-приложения задаётся в `web/package.json`, версия расширения — в `vscode-extension/package.json`.
+
+Общие проверки:
+
+```bash
 pnpm test
-pnpm run lint
-pnpm run package
+pnpm lint
 ```
 
-Установка с флагом `--frozen-lockfile` использует зависимости строго по `pnpm-lock.yaml`. Команда `pnpm run package` автоматически выполняет полную сборку браузерного UI/Webview, Extension Host и MCP-сервера, после чего создаёт установочный пакет `app/wireframeprompter-2.0.0.vsix`. Отдельно устанавливать `vsce` глобально не нужно.
-
-Если нужны только файлы сборки без VSIX, используйте `pnpm run build`. Для установки пакета из каталога `app/` выполните:
-
-```bash
-code --install-extension wireframeprompter-2.0.0.vsix
-```
-
-Также пакет можно установить через **Extensions → … → Install from VSIX…**. Подробное описание этапов сборки, установки, форматов проекта и MCP находится в [«Установка и формат проекта.md»](./Установка%20и%20формат%20проекта.md) и [app/README.md](./app/README.md).
+Подробности по сценариям и MCP: [`vscode-extension/README.md`](./vscode-extension/README.md). Исторический архитектурный анализ до разделения сохранён в [architecture artifacts](./.github/modernize/rearchitecture/artifacts/architecture_index.md).

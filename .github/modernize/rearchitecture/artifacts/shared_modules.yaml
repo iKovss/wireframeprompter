@@ -1,0 +1,295 @@
+modules:
+  - name: web-ui-runtime
+    kind: mixin
+    source_loc: "app/src/main.tsx:1"
+    used_by_units: [browser-editor, vscode-webview]
+    fields:
+      - name: main
+        type: "React entrypoint; renders App into #root and conditionally registers PWA service worker"
+      - name: App
+        type: "React application composition and user-interaction state"
+    god_class: false
+    split_candidate: true
+    migration_strategy: split
+    notes: "One built UI currently serves browser and Webview; host-specific persistence and actions are runtime-selected."
+  - name: host-adapter
+    kind: mixin
+    source_loc: "app/src/platform/host.ts:1"
+    used_by_units: [browser-editor, vscode-webview]
+    fields:
+      - name: HostAdapter
+        type: "TypeScript interface for load/save/import/export/review/copy/insert/message operations"
+      - name: createBrowserHost
+        type: "(onPick: (document: LayoutDocument) => void) => HostAdapter"
+      - name: createVsCodeHost
+        type: "() => HostAdapter"
+    god_class: false
+    split_candidate: true
+    migration_strategy: split
+    notes: "The runtime bridge is a key package boundary; browser implementation uses DOM/localStorage while VS Code implementation uses acquireVsCodeApi/postMessage."
+  - name: layout-domain
+    kind: utility
+    source_loc: "app/src/core/types.ts:1"
+    used_by_units:
+      - browser-editor
+      - vscode-webview
+      - vscode-new
+      - vscode-export-project
+      - mcp-create-proposal
+      - mcp-update-proposal
+      - mcp-get-proposal
+      - mcp-compare-proposals
+      - mcp-present-proposals
+      - mcp-prepare-implementation
+    fields:
+      - name: LayoutDocument
+        type: "Wireframe project model, format wireframeprompter-layout v1"
+      - name: LayoutElement
+        type: "Canvas geometry item with optional line endpoint, label/comment/role"
+      - name: ExportSettings
+        type: "Scheme, language, target, responsive and instruction settings"
+      - name: GeneratedLayout
+        type: "Generated wfp-layout v1 payload"
+      - name: createDocument
+        type: "(name?: string) => LayoutDocument"
+      - name: touchDocument
+        type: "(doc: LayoutDocument) => LayoutDocument"
+      - name: parseDocument
+        type: "(source: string) => LayoutDocument"
+    god_class: false
+    split_candidate: false
+    migration_strategy: extract
+    notes: "Pure domain and file-format contract imported by browser, extension, and MCP."
+  - name: layout-generators
+    kind: utility
+    source_loc: "app/src/core/generatePrompt.ts:1"
+    used_by_units:
+      - browser-editor
+      - vscode-webview
+      - vscode-copy-prompt
+      - vscode-insert-prompt
+      - vscode-insert-chat
+      - mcp-create-proposal
+      - mcp-get-proposal
+      - mcp-compare-proposals
+      - mcp-prepare-implementation
+    fields:
+      - name: generatePrompt
+        type: "(doc: LayoutDocument, schemeOverride?: string, jsonOverride?: string) => string"
+      - name: generateScheme
+        type: "(doc: LayoutDocument, style?: SchemeStyle, density?: Density) => string"
+      - name: generateLayoutJson
+        type: "(doc: LayoutDocument, includeDimensions?: boolean) => string"
+    god_class: false
+    split_candidate: false
+    migration_strategy: extract
+    notes: "Deterministic output functions used across products and MCP."
+  - name: proposal-domain
+    kind: utility
+    source_loc: "app/src/core/proposal.ts:1"
+    used_by_units:
+      - browser-editor
+      - vscode-webview
+      - mcp-create-proposal
+      - mcp-update-proposal
+      - mcp-present-proposals
+    fields:
+      - name: LayoutProposal
+        type: "Versioned proposal containing a layout document and review status"
+      - name: createProposal
+        type: "(input) => LayoutProposal"
+      - name: reviseProposal
+        type: "(proposal, changes, expectedRevision?) => LayoutProposal"
+      - name: presentProposals
+        type: "(proposal: LayoutProposal) => LayoutProposal"
+      - name: decideProposal
+        type: "(proposal, decision, comment?) => LayoutProposal"
+      - name: parseProposal
+        type: "(source: string) => LayoutProposal"
+    god_class: false
+    split_candidate: false
+    migration_strategy: extract
+    notes: "Shared lifecycle and serialized proposal contract."
+  - name: proposal-store
+    kind: store
+    source_loc: "app/src/mcp/store.ts:1"
+    used_by_units:
+      - vscode-review-proposals
+      - vscode-review-request-watch
+      - mcp-create-proposal
+      - mcp-update-proposal
+      - mcp-list-proposals
+      - mcp-get-proposal
+      - mcp-compare-proposals
+      - mcp-present-proposals
+      - mcp-get-review
+      - mcp-prepare-implementation
+      - mcp-list-proposals-resource
+      - mcp-stdio-runtime
+    fields:
+      - name: save
+        type: "(proposal: LayoutProposal) => Promise<void>"
+      - name: get
+        type: "(id: string) => Promise<LayoutProposal>"
+      - name: list
+        type: "() => Promise<LayoutProposal[]>"
+      - name: requestReview
+        type: "(proposalIds: string[], note?: string) => Promise<ReviewRequest>"
+      - name: readReviewRequest
+        type: "() => Promise<ReviewRequest | null>"
+      - name: filePath
+        type: "(id: string) => string"
+      - name: constructor
+        type: "(workspaceRoot: string) => ProposalStore"
+    god_class: false
+    split_candidate: true
+    migration_strategy: wrap
+    notes: "Node filesystem store is imported by MCP and VS Code host code; browser persistence is a separate localStorage implementation."
+  - name: extension-command-registry
+    kind: config
+    source_loc: "app/src/extension/extension.ts:37"
+    used_by_units:
+      - vscode-extension-activation
+      - vscode-open
+      - vscode-new
+      - vscode-copy-prompt
+      - vscode-insert-prompt
+      - vscode-insert-chat
+      - vscode-export-project
+      - vscode-review-proposals
+      - vscode-mcp-provider
+      - vscode-review-request-watch
+    fields:
+      - name: activate
+        type: "(context: vscode.ExtensionContext) => void; registers commands, watcher, and MCP provider"
+      - name: wfp.open
+        type: "VS Code command callback"
+      - name: wfp.new
+        type: "VS Code command callback"
+      - name: wfp.copyPrompt
+        type: "VS Code command callback"
+      - name: wfp.insertPrompt
+        type: "VS Code command callback"
+      - name: wfp.insertChat
+        type: "VS Code command callback"
+      - name: wfp.exportProject
+        type: "VS Code command callback"
+      - name: wfp.reviewProposals
+        type: "VS Code command callback"
+      - name: reviewWatcher
+        type: "FileSystemWatcher handler for review-request create/change"
+      - name: mcpDefinitionProvider
+        type: "VS Code MCP server definition provider that launches the bundled stdio process"
+    god_class: true
+    split_candidate: true
+    migration_strategy: split
+    notes: "One activation module owns command registrations, editor tracking, review watcher, and MCP provider registration."
+  - name: extension-webview
+    kind: mixin
+    source_loc: "app/src/extension/WireFramePrompterPanel.ts:1"
+    used_by_units:
+      - vscode-webview
+      - vscode-open
+      - vscode-new
+      - vscode-copy-prompt
+      - vscode-insert-prompt
+      - vscode-insert-chat
+      - vscode-export-project
+      - vscode-review-proposals
+      - vscode-review-request-watch
+    fields:
+      - name: createOrShow
+        type: "(context, document?) => WireFramePrompterPanel"
+      - name: activeDocument
+        type: "() => LayoutDocument | undefined"
+      - name: showProposals
+        type: "(context, proposalIds?, note?) => Promise<void>"
+      - name: handleMessage
+        type: "Webview message dispatcher for project, proposal, copy, save, and insertion operations"
+    god_class: true
+    split_candidate: true
+    migration_strategy: split
+    notes: "Panel lifecycle and many message operations are concentrated in a single class."
+  - name: mcp-proposal-tool-registration
+    kind: config
+    source_loc: "app/src/mcp/proposalTools.ts:1"
+    used_by_units: [mcp-create-proposal, mcp-update-proposal, mcp-list-proposals, mcp-get-proposal, mcp-compare-proposals]
+    fields:
+      - name: create_layout_proposal
+        type: "MCP tool"
+      - name: update_layout_proposal
+        type: "MCP tool"
+      - name: list_layout_proposals
+        type: "MCP tool"
+      - name: get_layout_proposal
+        type: "MCP tool"
+      - name: compare_layout_proposals
+        type: "MCP tool"
+    god_class: false
+    split_candidate: false
+    migration_strategy: extract
+    notes: "Five public MCP API registrations share one source module."
+  - name: mcp-review-tool-registration
+    kind: config
+    source_loc: "app/src/mcp/reviewTools.ts:1"
+    used_by_units: [mcp-present-proposals, mcp-get-review, mcp-prepare-implementation]
+    fields:
+      - name: present_layout_proposals
+        type: "MCP tool"
+      - name: get_layout_review
+        type: "MCP tool"
+      - name: prepare_layout_implementation
+        type: "MCP tool"
+    god_class: false
+    split_candidate: false
+    migration_strategy: extract
+    notes: "Three review lifecycle API registrations share one source module."
+  - name: mcp-server-registration
+    kind: config
+    source_loc: "app/src/mcp/server.ts:1"
+    used_by_units:
+      - mcp-create-proposal
+      - mcp-update-proposal
+      - mcp-list-proposals
+      - mcp-get-proposal
+      - mcp-compare-proposals
+      - mcp-present-proposals
+      - mcp-get-review
+      - mcp-prepare-implementation
+      - mcp-list-proposals-resource
+      - mcp-stdio-runtime
+    fields:
+      - name: createWireFramePrompterMcpServer
+        type: "(store: ProposalStore) => McpServer"
+      - name: wireframeprompter://proposals
+        type: "MCP resource returning application/json"
+    god_class: false
+    split_candidate: false
+    migration_strategy: extract
+    notes: "Registers all tool modules and the proposal-list resource."
+  - name: proposal-presentation
+    kind: utility
+    source_loc: "app/src/mcp/presentation.ts:1"
+    used_by_units:
+      - mcp-create-proposal
+      - mcp-update-proposal
+      - mcp-list-proposals
+      - mcp-get-proposal
+      - mcp-compare-proposals
+      - mcp-present-proposals
+      - mcp-get-review
+      - mcp-prepare-implementation
+      - mcp-list-proposals-resource
+    fields:
+      - name: proposalSummary
+        type: "(proposal: LayoutProposal) => summary"
+      - name: proposalData
+        type: "(store, proposal) => structured MCP response data"
+      - name: previewText
+        type: "(proposal: LayoutProposal) => text preview"
+      - name: errorResult
+        type: "(error: unknown) => MCP tool error result"
+    god_class: false
+    split_candidate: false
+    migration_strategy: extract
+    notes: "Shared conversion of domain results to MCP text and structured content."

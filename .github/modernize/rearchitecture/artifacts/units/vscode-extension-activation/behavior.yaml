@@ -1,0 +1,13 @@
+unit: vscode-extension-activation
+side_effects:
+  - source_loc: "app/src/extension/extension.ts:38"
+    effect: "Register MCP definition provider, workspace watcher, command handlers, editor tracking, and disposables with VS Code."
+    must_preserve: true
+branches:
+  - source_loc: "app/package.json:28"
+    condition: "VS Code activates on startup completion or a contributed command"
+    behavior: "Run activate and register the extension's runtime integrations."
+    must_preserve: true
+error_paths: []
+concurrency:
+  model: event-loop

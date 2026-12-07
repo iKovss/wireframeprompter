@@ -1,0 +1,9 @@
+unit: mcp-prepare-implementation
+bindings:
+  - type: route-declaration
+    name: "MCP tool prepare_layout_implementation"
+    source_loc: "app/src/mcp/reviewTools.ts:85"
+    target: "McpServer.registerTool"
+    must_appear_in_target: true
+    notes: "Read-only tool; must check accepted status before generating final materials."
+runtime_config: []

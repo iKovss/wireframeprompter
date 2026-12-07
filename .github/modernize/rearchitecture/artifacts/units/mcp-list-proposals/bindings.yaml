@@ -1,0 +1,9 @@
+unit: mcp-list-proposals
+bindings:
+  - type: route-declaration
+    name: "MCP tool list_layout_proposals"
+    source_loc: "app/src/mcp/proposalTools.ts:70"
+    target: "McpServer.registerTool"
+    must_appear_in_target: true
+    notes: "Read-only; filters by optional groupId and status; response contains summaries and count."
+runtime_config: []

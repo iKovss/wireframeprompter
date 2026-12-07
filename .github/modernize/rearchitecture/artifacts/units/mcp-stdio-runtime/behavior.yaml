@@ -1,0 +1,21 @@
+unit: mcp-stdio-runtime
+side_effects:
+  - source_loc: "app/src/mcp/index.ts:14"
+    effect: "Start the MCP server over standard input/output for a selected workspace."
+    must_preserve: true
+  - source_loc: "app/src/mcp/index.ts:8"
+    effect: "Write startup diagnostics to stderr and exit with status 1 when workspace configuration is missing."
+    must_preserve: true
+branches:
+  - source_loc: "app/src/mcp/index.ts:6"
+    condition: "WIREFRAMEPROMPTER_WORKSPACE is set, otherwise <legacy-env-var> may be used"
+    behavior: "Trim and resolve the selected workspace path before creating ProposalStore."
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/mcp/index.ts:16"
+    trigger: "MCP server startup throws"
+    outcome: "Log error to stderr and exit with status 1."
+    contract: "Do not write diagnostics to protocol stdout."
+    must_preserve: true
+concurrency:
+  model: event-loop

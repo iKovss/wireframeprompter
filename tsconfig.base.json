@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["packages/editor-ui/src/*"],
+      "@/core": ["packages/core/src/index.ts"],
+      "@wireframeprompter/core": ["packages/core/src/index.ts"],
+      "@wireframeprompter/editor-ui": ["packages/editor-ui/src/index.ts"],
+      "@wireframeprompter/editor-ui/styles.css": ["packages/editor-ui/src/index.css"]
+    },
+    "strict": true,
+    "skipLibCheck": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "verbatimModuleSyntax": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  }
+}

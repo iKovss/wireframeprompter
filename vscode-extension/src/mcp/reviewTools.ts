@@ -7,7 +7,7 @@ import {
   presentProposals,
   touchDocument,
   type ProposalStatus,
-} from '../core'
+} from '@wireframeprompter/core'
 import { errorResult, proposalData } from './presentation'
 import { proposalIdSchema } from './schemas'
 import type { ProposalStore } from './store'

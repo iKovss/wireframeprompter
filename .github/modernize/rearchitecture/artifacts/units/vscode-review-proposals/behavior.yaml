@@ -1,0 +1,22 @@
+unit: vscode-review-proposals
+side_effects:
+  - source_loc: "app/src/extension/extension.ts:54"
+    effect: "Read requested proposal IDs or the latest proposals and open them in the Webview review UI."
+    must_preserve: true
+branches:
+  - source_loc: "app/src/extension/extension.ts:9"
+    condition: "Workspace is unavailable"
+    behavior: "Return without reading proposal storage."
+    must_preserve: true
+  - source_loc: "app/src/extension/WireFramePrompterPanel.ts:62"
+    condition: "No proposals are available"
+    behavior: "Show an informational message and do not open a review panel."
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/extension/extension.ts:55"
+    trigger: "Proposal store or review panel operation fails"
+    outcome: "Command rejects; watcher path displays an explicit VS Code error message."
+    contract: "No false successful review state."
+    must_preserve: true
+concurrency:
+  model: event-loop

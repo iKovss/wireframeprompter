@@ -1,0 +1,9 @@
+unit: vscode-review-proposals
+bindings:
+  - type: convention
+    name: "VS Code command wfp.reviewProposals"
+    source_loc: "app/src/extension/extension.ts:54"
+    target: "openRequestedReview -> WireFramePrompterPanel.showProposals"
+    must_appear_in_target: true
+    notes: "Reads proposal IDs and note from the workspace review request when present."
+runtime_config: []

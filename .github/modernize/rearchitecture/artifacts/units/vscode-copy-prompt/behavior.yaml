@@ -1,0 +1,18 @@
+unit: vscode-copy-prompt
+side_effects:
+  - source_loc: "app/src/extension/extension.ts:64"
+    effect: "Write the active layout prompt to the VS Code system clipboard and show confirmation."
+    must_preserve: true
+branches:
+  - source_loc: "app/src/extension/extension.ts:66"
+    condition: "No active document is available"
+    behavior: "Return without copying."
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/extension/extension.ts:68"
+    trigger: "VS Code clipboard write fails"
+    outcome: "Command rejects; no success notification is shown."
+    contract: "Clipboard failure is not reported as success."
+    must_preserve: true
+concurrency:
+  model: event-loop

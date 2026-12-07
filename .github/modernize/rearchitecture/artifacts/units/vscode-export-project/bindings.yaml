@@ -1,0 +1,9 @@
+unit: vscode-export-project
+bindings:
+  - type: convention
+    name: "VS Code command wfp.exportProject"
+    source_loc: "app/src/extension/extension.ts:84"
+    target: "showSaveDialog + serializeDocument + workspace.fs.writeFile"
+    must_appear_in_target: true
+    notes: "Uses project name for suggested filename and JSON file filter."
+runtime_config: []

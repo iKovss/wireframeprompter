@@ -1,0 +1,9 @@
+unit: vscode-insert-prompt
+bindings:
+  - type: convention
+    name: "VS Code command wfp.insertPrompt"
+    source_loc: "app/src/extension/extension.ts:72"
+    target: "generatePrompt -> insertIntoEditor"
+    must_appear_in_target: true
+    notes: "Uses active editor, falling back to last tracked editor; replaces selection or inserts at cursor."
+runtime_config: []

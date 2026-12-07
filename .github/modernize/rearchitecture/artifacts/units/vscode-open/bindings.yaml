@@ -1,0 +1,9 @@
+unit: vscode-open
+bindings:
+  - type: convention
+    name: "VS Code command wfp.open"
+    source_loc: "app/src/extension/extension.ts:58"
+    target: "WireFramePrompterPanel.createOrShow"
+    must_appear_in_target: true
+    notes: "Command is also declared in package.json contributes.commands."
+runtime_config: []

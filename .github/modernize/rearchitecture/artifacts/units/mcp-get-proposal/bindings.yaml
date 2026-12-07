@@ -1,0 +1,9 @@
+unit: mcp-get-proposal
+bindings:
+  - type: route-declaration
+    name: "MCP tool get_layout_proposal"
+    source_loc: "app/src/mcp/proposalTools.ts:96"
+    target: "McpServer.registerTool"
+    must_appear_in_target: true
+    notes: "Read-only; returns complete proposal data and optionally overrides scheme style/density."
+runtime_config: []

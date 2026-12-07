@@ -1,0 +1,9 @@
+unit: vscode-copy-prompt
+bindings:
+  - type: convention
+    name: "VS Code command wfp.copyPrompt"
+    source_loc: "app/src/extension/extension.ts:64"
+    target: "generatePrompt + vscode.env.clipboard.writeText"
+    must_appear_in_target: true
+    notes: "Reads document from active Webview panel."
+runtime_config: []

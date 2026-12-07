@@ -1,0 +1,19 @@
+unit: mcp-get-review
+side_effects: []
+branches:
+  - source_loc: "app/src/mcp/reviewTools.ts:62"
+    condition: "Proposal status is accepted"
+    behavior: "Return canImplement true."
+    must_preserve: true
+  - source_loc: "app/src/mcp/reviewTools.ts:64"
+    condition: "Proposal status is draft, in_review, changes_requested, or archived"
+    behavior: "Return the corresponding status message and canImplement false."
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/mcp/reviewTools.ts:76"
+    trigger: "Proposal lookup or parsing fails"
+    outcome: "Return an MCP error result."
+    contract: "Do not infer acceptance if no valid proposal is available."
+    must_preserve: true
+concurrency:
+  model: event-loop

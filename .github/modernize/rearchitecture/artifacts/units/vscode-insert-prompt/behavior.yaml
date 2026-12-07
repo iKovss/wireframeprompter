@@ -1,0 +1,18 @@
+unit: vscode-insert-prompt
+side_effects:
+  - source_loc: "app/src/extension/extension.ts:72"
+    effect: "Insert generated prompt in the active or last tracked text editor."
+    must_preserve: true
+branches:
+  - source_loc: "app/src/extension/editor.ts:12"
+    condition: "No active or previously tracked text editor exists"
+    behavior: "Throw an explicit error instead of silently dropping insertion."
+    must_preserve: true
+error_paths:
+  - source_loc: "app/src/extension/editor.ts:12"
+    trigger: "No text editor is available"
+    outcome: "Reject with 'Нет активного текстового редактора для вставки.'"
+    contract: "No target editor means insertion fails explicitly."
+    must_preserve: true
+concurrency:
+  model: event-loop
