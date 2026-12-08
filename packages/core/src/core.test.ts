@@ -80,7 +80,7 @@ describe('генераторы', () => {
     doc.elements = [element]
     const json = JSON.parse(generateLayoutJson(doc))
     expect(json.format).toBe('wfp-layout')
-    expect(json.document.viewport).toEqual({ width: 960, height: 640 })
+    expect(json.document.viewport).toEqual({ width: 1920, height: 1080 })
     expect(json.elements[0]).toMatchObject({
       bounds: { x: 0, y: 0, width: 480, height: 320 },
       role: 'main',
