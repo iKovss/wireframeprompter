@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" style="color: #8b949e">
-  <rect x="2" y="4" width="20" height="16" stroke="currentColor" stroke-width="2"/>
-  <path d="M8 4V20" stroke="currentColor" stroke-width="2"/>
-  <path d="M3 5L7 19M7 5L3 19M9 5L21 19M21 5L9 19" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+  <rect x="2" y="4" width="20" height="16" rx="2" stroke="currentColor" stroke-width="2"/>
+  <path d="M3 5L21 19M21 5L3 19" stroke="#8a93a6" stroke-width="0.5" stroke-dasharray="0.8 0.8"/>
+  <path d="M4 4H8V20H4Q2 20 2 18V6Q2 4 4 4Z" fill="var(--vscode-activityBar-background, #f8f8f8)" stroke="currentColor" stroke-width="2"/>
+  <path d="M3 5L7 19M7 5L3 19" stroke="#8a93a6" stroke-width="0.5" stroke-dasharray="0.8 0.8"/>
 </svg>
