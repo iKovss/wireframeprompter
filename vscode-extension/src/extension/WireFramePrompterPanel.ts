@@ -56,6 +56,7 @@ export class WireFramePrompterPanel {
         localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'dist')],
       },
     )
+    panel.iconPath = vscode.Uri.joinPath(context.extensionUri, 'assets', 'icon.png')
     WireFramePrompterPanel.current = new WireFramePrompterPanel(panel, context, document)
     return WireFramePrompterPanel.current
   }
