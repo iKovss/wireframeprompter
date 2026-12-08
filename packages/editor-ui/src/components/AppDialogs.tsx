@@ -1,16 +1,18 @@
-import { CircleHelp, FilePlus2, X } from 'lucide-react'
+import { FilePlus2, X } from 'lucide-react'
+import { t, type StringKey } from '@/i18n'
 
-const shortcuts = [
-  ['V / R / L / T', 'Инструменты'],
-  ['Ctrl/Cmd + Z', 'Отменить'],
-  ['Ctrl/Cmd + Shift + Z', 'Повторить'],
-  ['Ctrl/Cmd + C / V / D', 'Копировать / вставить / дублировать'],
-  ['Стрелки', 'Переместить на шаг сетки'],
-  ['Shift + стрелки', 'Переместить на 5 шагов'],
-  ['Alt при рисовании', 'Квадрат без привязки'],
-  ['Shift при resize', 'Сохранить пропорции'],
-  ['Delete', 'Удалить выделение'],
-  ['Esc', 'Снять выделение'],
+const shortcuts: Array<[StringKey, StringKey]> = [
+  ['sc.keys', 'sc.tools'],
+  ['sc.spaceKey', 'sc.spacePan'],
+  ['sc.undoKey', 'sc.undo'],
+  ['sc.redoKey', 'sc.redo'],
+  ['sc.clipboardKey', 'sc.copyPasteDuplicate'],
+  ['sc.arrowsKey', 'sc.arrows'],
+  ['sc.shiftArrowsKey', 'sc.shiftArrows'],
+  ['sc.altKey', 'sc.altDraw'],
+  ['sc.shiftResizeKey', 'sc.shiftResize'],
+  ['sc.deleteKey', 'sc.delete'],
+  ['sc.escKey', 'sc.esc'],
 ]
 
 interface AppDialogsProps {
@@ -27,13 +29,13 @@ export function AppDialogs({ newDialogOpen, helpOpen, onNewDialogClose, onHelpCl
       {newDialogOpen && (
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onNewDialogClose() }}>
           <div className="modal" role="dialog" aria-modal="true" aria-labelledby="new-title">
-            <button className="icon-button modal-close" aria-label="Закрыть" onClick={onNewDialogClose}><X size={18} /></button>
+            <button className="icon-button modal-close" aria-label={t('dialog.close')} onClick={onNewDialogClose}><X size={18} /></button>
             <span className="modal-icon"><FilePlus2 size={22} /></span>
-            <h2 id="new-title">Создать новый макет?</h2>
-            <p>Текущий проект будет заменён. Предварительно экспортируйте его, если хотите сохранить отдельной копией.</p>
+            <h2 id="new-title">{t('dialog.newTitle')}</h2>
+            <p>{t('dialog.newText')}</p>
             <div className="modal-actions">
-              <button className="button secondary" onClick={onNewDialogClose}>Отмена</button>
-              <button className="button primary" onClick={onNewProject}>Создать</button>
+              <button className="button secondary" onClick={onNewDialogClose}>{t('dialog.cancel')}</button>
+              <button className="button primary" onClick={onNewProject}>{t('dialog.create')}</button>
             </div>
           </div>
         </div>
@@ -41,13 +43,12 @@ export function AppDialogs({ newDialogOpen, helpOpen, onNewDialogClose, onHelpCl
       {helpOpen && (
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onHelpClose() }}>
           <div className="modal shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
-            <button className="icon-button modal-close" aria-label="Закрыть" onClick={onHelpClose}><X size={18} /></button>
-            <CircleHelp size={24} className="help-icon" />
-            <h2 id="help-title">Быстрая работа</h2>
+            <button className="icon-button modal-close" aria-label={t('dialog.close')} onClick={onHelpClose}><X size={18} /></button>
+            <h2 id="help-title">{t('header.shortcuts')}</h2>
             <div className="shortcut-list">
-              {shortcuts.map(([keys, description]) => <div key={keys}><kbd>{keys}</kbd><span>{description}</span></div>)}
+              {shortcuts.map(([keys, description]) => <div key={keys}><kbd>{t(keys)}</kbd><span>{t(description)}</span></div>)}
             </div>
-            <button className="button primary full-width" onClick={onHelpClose}>Понятно</button>
+            <button className="button primary full-width" onClick={onHelpClose}>{t('dialog.gotIt')}</button>
           </div>
         </div>
       )}

@@ -112,7 +112,7 @@
 .modal-close { position: absolute; top: 10px; right: 10px; }
 .modal h2 { margin: 12px 0 8px; font-size: 19px; letter-spacing: -0.02em; }
 .modal p { margin: 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.6; }
-.modal-icon, .help-icon { color: var(--accent); }
+.modal-icon { color: var(--accent); }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
 .shortcuts-modal { width: min(100%, 510px); }
 .shortcut-list { margin: 18px 0; }
