@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { moveElements, type LayoutDocument, type Tool } from '@/core'
 import { tools } from '@/components/tools'
+import { t } from '@/i18n'
 import type { HostAdapter } from '@/platform/host'
 import type { useDocumentHistory } from './useDocumentHistory'
 
@@ -53,7 +54,7 @@ export function useAppKeyboard({
       if (mod && event.key.toLowerCase() === 's') {
         event.preventDefault()
         host.save(document, true)
-        if (host.mode === 'browser') showNotice('Проект сохранён в этом браузере')
+        if (host.mode === 'browser') showNotice(t('app.savedBrowser'))
         return
       }
       if (editing || !hydrated) return

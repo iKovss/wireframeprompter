@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { createId, touchDocument, type LayoutDocument, type LayoutElement } from '@/core'
+import { t } from '@/i18n'
 
 export function useClipboard(
   document: LayoutDocument,
@@ -13,7 +14,7 @@ export function useClipboard(
   const copySelection = useCallback((selection: string[]) => {
     clipboardRef.current = document.elements.filter((element) => selection.includes(element.id))
     setClipboardCount(clipboardRef.current.length)
-    if (clipboardRef.current.length) showNotice(`Скопировано элементов: ${clipboardRef.current.length}`)
+    if (clipboardRef.current.length) showNotice(t('clip.copied', { count: clipboardRef.current.length }))
   }, [document, showNotice])
 
   const pasteSelection = useCallback(() => {

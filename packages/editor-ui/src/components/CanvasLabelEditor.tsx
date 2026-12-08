@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { t } from '@/i18n'
 import type { LayoutElement } from '@/core'
 
 interface CanvasLabelEditorProps {
@@ -37,7 +38,7 @@ export function CanvasLabelEditor({ element, onSave, onCancel }: CanvasLabelEdit
       <input
         ref={inputRef}
         className="canvas-inline-label"
-        aria-label="Подпись элемента на канвасе"
+        aria-label={t('canvas.labelAria')}
         value={value}
         onChange={(event) => setValue(event.target.value)}
         onBlur={() => finish(true)}

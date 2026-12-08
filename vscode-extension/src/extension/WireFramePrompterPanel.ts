@@ -13,6 +13,7 @@ import {
 } from '@wireframeprompter/core'
 import { ProposalStore } from '../mcp/store'
 import { insertIntoChat, insertIntoEditor } from './editor'
+import { l } from './locale'
 import { decoder, encoder, proposalStore, safeFilename, workspaceRoot, writeProject } from './workspace'
 
 export class WireFramePrompterPanel {
@@ -27,14 +28,14 @@ export class WireFramePrompterPanel {
     private readonly context: vscode.ExtensionContext,
     document?: LayoutDocument,
   ) {
-    this.document = document ?? createDocument()
+    this.document = document ?? createDocument(l('Новый макет', 'New layout'))
     this.panel.webview.html = this.getHtml()
     this.panel.onDidDispose(() => {
       if (WireFramePrompterPanel.current === this) WireFramePrompterPanel.current = undefined
     })
     this.panel.webview.onDidReceiveMessage((message) => {
       void this.handleMessage(message).catch((error: unknown) => {
-        this.notice(error instanceof Error ? error.message : 'Не удалось выполнить операцию.', 'error')
+        this.notice(error instanceof Error ? error.message : l('Не удалось выполнить операцию.', 'The operation failed.'), 'error')
       })
     })
   }
@@ -47,7 +48,7 @@ export class WireFramePrompterPanel {
     }
     const panel = vscode.window.createWebviewPanel(
       'wireframeprompterDesigner',
-      'WireFramePrompter · Конструктор',
+      'WireFramePrompter · ' + l('Конструктор', 'Designer'),
       vscode.ViewColumn.Active,
       {
         enableScripts: true,
@@ -69,7 +70,7 @@ export class WireFramePrompterPanel {
       ? await Promise.all(proposalIds.map((id) => store.get(id)))
       : (await store.list()).slice(0, 4)
     if (!proposals.length) {
-      void vscode.window.showInformationMessage('WireFramePrompter: в workspace пока нет предложений макетов.')
+      void vscode.window.showInformationMessage(l('WireFramePrompter: в workspace пока нет предложений макетов.', 'WireFramePrompter: there are no layout proposals in the workspace yet.'))
       return
     }
     const instance = WireFramePrompterPanel.createOrShow(context)
@@ -77,7 +78,7 @@ export class WireFramePrompterPanel {
   }
 
   setProposals(proposals: LayoutProposal[], note = ''): void {
-    this.panel.title = proposals.length > 1 ? 'WireFramePrompter · Сравнение предложений' : `WireFramePrompter · ${proposals[0].title}`
+    this.panel.title = proposals.length > 1 ? l('WireFramePrompter · Сравнение предложений', 'WireFramePrompter · Compare proposals') : `WireFramePrompter · ${proposals[0].title}`
     if (!this.webviewReady) {
       this.pendingReview = { proposals, note }
       return
@@ -144,8 +145,8 @@ export class WireFramePrompterPanel {
       const files = await vscode.window.showOpenDialog({
         canSelectMany: false,
         defaultUri: workspaceRoot(),
-        filters: { 'Проект WireFramePrompter': ['json'] },
-        title: 'Открыть проект WireFramePrompter',
+        filters: { [l('Проект WireFramePrompter', 'WireFramePrompter project')]: ['json'] },
+        title: l('Открыть проект WireFramePrompter', 'Open WireFramePrompter project'),
       })
       if (!files?.[0]) return
       const source = decoder.decode(await vscode.workspace.fs.readFile(files[0]))
@@ -164,24 +165,24 @@ export class WireFramePrompterPanel {
         defaultUri: root
           ? vscode.Uri.joinPath(root, `${safeFilename(message.document.name)}.wireframeprompter.json`)
           : undefined,
-        filters: { 'Проект WireFramePrompter': ['json'] },
-        title: 'Экспортировать проект',
+        filters: { [l('Проект WireFramePrompter', 'WireFramePrompter project')]: ['json'] },
+        title: l('Экспортировать проект', 'Export project'),
       })
       if (!target) return
       await vscode.workspace.fs.writeFile(target, encoder.encode(serializeDocument(message.document)))
-      this.notice('Проект экспортирован')
+      this.notice(l('Проект экспортирован', 'Project exported'))
       return
     }
     if (message.type === 'exportProposal' && message.proposal) {
       const root = workspaceRoot()
       const target = await vscode.window.showSaveDialog({
         defaultUri: root ? vscode.Uri.joinPath(root, `${safeFilename(message.proposal.title)}.wireframeprompter-proposal.json`) : undefined,
-        filters: { 'Предложение WireFramePrompter': ['json'] },
-        title: 'Экспортировать предложение макета',
+        filters: { [l('Предложение WireFramePrompter', 'WireFramePrompter proposal')]: ['json'] },
+        title: l('Экспортировать предложение макета', 'Export layout proposal'),
       })
       if (!target) return
       await vscode.workspace.fs.writeFile(target, encoder.encode(serializeProposal(message.proposal)))
-      this.notice('Предложение экспортировано')
+      this.notice(l('Предложение экспортировано', 'Proposal exported'))
       return
     }
     if (message.type === 'reviewProposal' && message.proposalId && message.decision) {
@@ -190,7 +191,7 @@ export class WireFramePrompterPanel {
       const updated = decideProposal(current, message.decision, message.comment ?? '')
       await store.save(updated)
       await this.panel.webview.postMessage({ type: 'proposalUpdated', proposal: updated })
-      this.notice(updated.status === 'accepted' ? 'Решение сохранено: макет принят' : 'Решение сохранено: нужны правки')
+      this.notice(updated.status === 'accepted' ? l('Решение сохранено: макет принят', 'Decision saved: layout accepted') : l('Решение сохранено: нужны правки', 'Decision saved: changes requested'))
       return
     }
     if (message.type === 'saveOutput' && typeof message.content === 'string') {
@@ -200,12 +201,12 @@ export class WireFramePrompterPanel {
         defaultUri: root
           ? vscode.Uri.joinPath(root, `${safeFilename(message.suggestedName ?? 'wireframeprompter-prompt')}.${extension}`)
           : undefined,
-        filters: { 'Текстовый файл': [extension] },
-        title: 'Сохранить результат',
+        filters: { [l('Текстовый файл', 'Text file')]: [extension] },
+        title: l('Сохранить результат', 'Save output'),
       })
       if (!target) return
       await vscode.workspace.fs.writeFile(target, encoder.encode(message.content))
-      this.notice(`Файл .${extension} сохранён`)
+      this.notice(l(`Файл .${extension} сохранён`, `The .${extension} file is saved`))
       return
     }
     if (message.type === 'copy' && typeof message.content === 'string') {
@@ -214,7 +215,7 @@ export class WireFramePrompterPanel {
     }
     if (message.type === 'insertChat' && typeof message.content === 'string') {
       await insertIntoChat(message.content)
-      this.notice('Макет вставлен в чат без отправки')
+      this.notice(l('Макет вставлен в чат без отправки', 'Layout inserted into the chat without sending'))
       return
     }
     if (message.type === 'insertPrompt' && typeof message.content === 'string') {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowDown, ArrowUp, Check, Clipboard, Download, Lock, MessageSquareText, RotateCcw, Unlock } from 'lucide-react'
 import type { HostAdapter } from '@/platform/host'
 import { elementBounds, generateScheme, reorderElements, touchDocument, type LayoutDocument, type LayoutElement } from '@/core'
+import { t } from '@/i18n'
 
 function selectedSchemeBounds(document: LayoutDocument, element: LayoutElement) {
   const bounds = elementBounds(element)
@@ -63,18 +64,18 @@ export function Inspector({ document, selection, view, focusLabelId, prompt, pro
   }
 
   const savePrompt = (extension: 'txt' | 'md') => {
-    host.saveOutput(prompt, extension, `${document.name || 'макет'}-prompt`)
-    if (host.mode === 'browser') onNotice(`Файл .${extension} подготовлен`)
+    host.saveOutput(prompt, extension, `${document.name || t('insp.defaultName')}-prompt`)
+    if (host.mode === 'browser') onNotice(t('insp.fileReady', { extension }))
   }
   const copyPrompt = async () => {
     const success = await host.copy(prompt)
     if (!success) {
-      onNotice('Автоматическое копирование недоступно. Выделите текст вручную.', 'error')
+      onNotice(t('insp.copyUnavailable'), 'error')
       return
     }
     setCopied(true)
     window.setTimeout(() => setCopied(false), 1600)
-    onNotice('Готовый промпт скопирован')
+    onNotice(t('insp.promptCopied'))
   }
 
   return (
@@ -82,70 +83,70 @@ export function Inspector({ document, selection, view, focusLabelId, prompt, pro
       {view === 'draw' && (
         <>
           <section className="inspector-section">
-            <div className="section-heading"><h2>Макет</h2><span>{document.elements.length} элем.</span></div>
+            <div className="section-heading"><h2>{t('insp.layout')}</h2><span>{t('insp.elementsCount', { count: document.elements.length })}</span></div>
             <label className="field-label">
-              <span>Название</span>
+              <span>{t('insp.name')}</span>
               <input value={document.name} onChange={(event) => patchDocument({ name: event.target.value })} />
             </label>
             <div className="field-grid">
-              <label className="field-label"><span>Ширина</span><input type="number" min="100" max="5000" step="20" value={document.width} onChange={(event) => patchDocument({ width: Math.max(100, Number(event.target.value)) })} /></label>
-              <label className="field-label"><span>Высота</span><input type="number" min="100" max="5000" step="20" value={document.height} onChange={(event) => patchDocument({ height: Math.max(100, Number(event.target.value)) })} /></label>
+              <label className="field-label"><span>{t('insp.width')}</span><input type="number" min="100" max="5000" step="20" value={document.width} onChange={(event) => patchDocument({ width: Math.max(100, Number(event.target.value)) })} /></label>
+              <label className="field-label"><span>{t('insp.height')}</span><input type="number" min="100" max="5000" step="20" value={document.height} onChange={(event) => patchDocument({ height: Math.max(100, Number(event.target.value)) })} /></label>
             </div>
             <div className="inline-fields">
               <label className="field-label compact-field">
-                <span>Сетка</span>
+                <span>{t('insp.grid')}</span>
                 <select value={document.gridSize} onChange={(event) => patchDocument({ gridSize: Number(event.target.value) })}>
                   {[5, 10, 20, 40].map((size) => <option key={size} value={size}>{size} pt</option>)}
                 </select>
               </label>
-              <label className="check-control"><input type="checkbox" checked={document.showGrid} onChange={(event) => patchDocument({ showGrid: event.target.checked })} /><span>Показывать</span></label>
+              <label className="check-control"><input type="checkbox" checked={document.showGrid} onChange={(event) => patchDocument({ showGrid: event.target.checked })} /><span>{t('insp.showGrid')}</span></label>
             </div>
           </section>
           <section className="inspector-section properties-section">
-            <div className="section-heading"><h2>Свойства</h2>{selected.length > 0 && <span>Выбрано: {selected.length}</span>}</div>
+            <div className="section-heading"><h2>{t('insp.properties')}</h2>{selected.length > 0 && <span>{t('insp.selected', { count: selected.length })}</span>}</div>
             {!element ? (
-              <p className="inspector-hint">{selected.length > 1 ? 'Перемещайте группу мышью или стрелками. Shift — ускорение.' : 'Выберите элемент на холсте или нарисуйте новый. Двойной клик открывает подпись.'}</p>
+              <p className="inspector-hint">{selected.length > 1 ? t('insp.hintGroup') : t('insp.hintEmpty')}</p>
             ) : (
               <>
-                <label className="field-label"><span>Подпись</span><input ref={labelRef} value={element.label} placeholder="Например, «Шапка»" onChange={(event) => patchElement({ label: event.target.value })} /></label>
-                <label className="field-label"><span>Комментарий</span><textarea rows={4} value={element.comment ?? ''} placeholder="Например: условия отображения, анимация и другое поведение…" onChange={(event) => patchElement({ comment: event.target.value })} /></label>
-                <label className="field-label"><span>Семантическая роль</span><input value={element.role ?? ''} placeholder="Например: header, navigation, main, dialog…" onChange={(event) => patchElement({ role: event.target.value || undefined })} /></label>
+                <label className="field-label"><span>{t('insp.label')}</span><input ref={labelRef} value={element.label} placeholder={t('insp.labelPlaceholder')} onChange={(event) => patchElement({ label: event.target.value })} /></label>
+                <label className="field-label"><span>{t('insp.comment')}</span><textarea rows={4} value={element.comment ?? ''} placeholder={t('insp.commentPlaceholder')} onChange={(event) => patchElement({ comment: event.target.value })} /></label>
+                <label className="field-label"><span>{t('insp.role')}</span><input value={element.role ?? ''} placeholder={t('insp.rolePlaceholder')} onChange={(event) => patchElement({ role: event.target.value || undefined })} /></label>
                 <div className="field-grid">
                   {(['x', 'y', 'width', 'height'] as const).map((key) => (
                     <label className="field-label" key={key}>
-                      <span>{{ x: 'X', y: 'Y', width: 'Ширина', height: 'Высота' }[key]}</span>
+                      <span>{{ x: 'X', y: 'Y', width: t('insp.width'), height: t('insp.height') }[key]}</span>
                       <input type="number" step={document.gridSize} min={key === 'width' || key === 'height' ? 0 : undefined} value={Math.round(element[key] * 100) / 100} onChange={(event) => patchElement({ [key]: Number(event.target.value) })} disabled={element.locked} />
                     </label>
                   ))}
                 </div>
                 {element.type === 'line' && (
                   <div className="field-grid">
-                    <label className="field-label"><span>Конец X</span><input type="number" value={element.x2 ?? element.x} onChange={(event) => patchElement({ x2: Number(event.target.value) })} /></label>
-                    <label className="field-label"><span>Конец Y</span><input type="number" value={element.y2 ?? element.y} onChange={(event) => patchElement({ y2: Number(event.target.value) })} /></label>
+                    <label className="field-label"><span>{t('insp.endX')}</span><input type="number" value={element.x2 ?? element.x} onChange={(event) => patchElement({ x2: Number(event.target.value) })} /></label>
+                    <label className="field-label"><span>{t('insp.endY')}</span><input type="number" value={element.y2 ?? element.y} onChange={(event) => patchElement({ y2: Number(event.target.value) })} /></label>
                   </div>
                 )}
                 <div className="property-actions">
-                  <button className="button secondary" onClick={() => patchElement({ locked: !element.locked })}>{element.locked ? <Unlock size={16} /> : <Lock size={16} />}{element.locked ? 'Разблокировать' : 'Заблокировать'}</button>
+                  <button className="button secondary" onClick={() => patchElement({ locked: !element.locked })}>{element.locked ? <Unlock size={16} /> : <Lock size={16} />}{element.locked ? t('insp.unlock') : t('insp.lock')}</button>
                 </div>
               </>
             )}
             {selected.length > 0 && (
               <>
-                <div className="layer-actions" aria-label="Порядок слоёв">
-                  <button className="button subtle" onClick={() => onChange(reorderElements(document, selection, 'front'))}><ArrowUp size={16} />На передний план</button>
-                  <button className="button subtle" onClick={() => onChange(reorderElements(document, selection, 'back'))}><ArrowDown size={16} />На задний план</button>
+                <div className="layer-actions" aria-label={t('insp.layers')}>
+                  <button className="button subtle" onClick={() => onChange(reorderElements(document, selection, 'front'))}><ArrowUp size={16} />{t('insp.toFront')}</button>
+                  <button className="button subtle" onClick={() => onChange(reorderElements(document, selection, 'back'))}><ArrowDown size={16} />{t('insp.toBack')}</button>
                 </div>
-                <button className="button danger-outline full-width" onClick={onDelete}>Удалить выбранное</button>
+                <button className="button danger-outline full-width" onClick={onDelete}>{t('insp.deleteSelected')}</button>
               </>
             )}
           </section>
         </>
       )}
       <section className="inspector-section export-settings">
-        <div className="section-heading"><h2>Вывод для ИИ</h2>{promptEdited && <button className="icon-button" title="Сбросить ручные правки" aria-label="Сбросить ручные правки" onClick={onPromptReset}><RotateCcw size={15} /></button>}</div>
+        <div className="section-heading"><h2>{t('insp.output')}</h2>{promptEdited && <button className="icon-button" title={t('insp.resetEdits')} aria-label={t('insp.resetEdits')} onClick={onPromptReset}><RotateCcw size={15} /></button>}</div>
         {view === 'draw' && (
           <>
-            <div className="segmented-control" aria-label="Стиль схемы">
+            <div className="segmented-control" aria-label={t('insp.schemeStyle')}>
               <button className={document.settings.style === 'unicode' ? 'active' : ''} onClick={() => patchSettings({ style: 'unicode' })}>Unicode</button>
               <button className={document.settings.style === 'ascii' ? 'active' : ''} onClick={() => patchSettings({ style: 'ascii' })}>ASCII</button>
             </div>
@@ -163,16 +164,16 @@ export function Inspector({ document, selection, view, focusLabelId, prompt, pro
         )}
         {view === 'prompt' && (
           <>
-            <label className="check-control standalone-check"><input type="checkbox" checked={document.settings.includeDimensions === false} onChange={(event) => patchSettings({ includeDimensions: !event.target.checked })} /><span>Не включать размеры в промпт</span></label>
+            <label className="check-control standalone-check"><input type="checkbox" checked={document.settings.includeDimensions === false} onChange={(event) => patchSettings({ includeDimensions: !event.target.checked })} /><span>{t('insp.noDimensions')}</span></label>
             <div className="prompt-export-actions">
               <button className="button secondary compact" onClick={() => savePrompt('txt')}><Download size={14} />.txt</button>
               <button className="button secondary compact" onClick={() => savePrompt('md')}><Download size={14} />.md</button>
-              <button className="button secondary compact" onClick={copyPrompt}>{copied ? <Check size={14} /> : <Clipboard size={14} />}{copied ? 'Скопировано' : 'Копировать'}</button>
+              <button className="button secondary compact" onClick={copyPrompt}>{copied ? <Check size={14} /> : <Clipboard size={14} />}{copied ? t('insp.copied') : t('insp.copy')}</button>
             </div>
-            {host.mode === 'vscode' && <button className="button secondary full-width chat-action" onClick={() => host.insertChat(prompt)}><MessageSquareText size={16} />Вставить в чат</button>}
+            {host.mode === 'vscode' && <button className="button secondary full-width chat-action" onClick={() => host.insertChat(prompt)}><MessageSquareText size={16} />{t('insp.insertChat')}</button>}
           </>
         )}
-        <label className="check-control standalone-check"><input type="checkbox" checked={document.settings.responsive} onChange={(event) => patchSettings({ responsive: event.target.checked })} /><span>Требовать адаптивную вёрстку</span></label>
+        <label className="check-control standalone-check"><input type="checkbox" checked={document.settings.responsive} onChange={(event) => patchSettings({ responsive: event.target.checked })} /><span>{t('insp.responsive')}</span></label>
       </section>
     </div>
   )

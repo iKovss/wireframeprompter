@@ -7,6 +7,7 @@ import { useAppKeyboard } from '@/hooks/useAppKeyboard'
 import { useClipboard } from '@/hooks/useClipboard'
 import { useDocumentHistory } from '@/hooks/useDocumentHistory'
 import type { HostAdapter, HostMessage } from '@/platform/host'
+import { t, uiLanguage } from '@/i18n'
 import {
   createDocument,
   createExample,
@@ -22,14 +23,14 @@ import {
 } from '@/core'
 
 export default function App({ host }: { host: HostAdapter }) {
-  const history = useDocumentHistory(createExample())
+  const history = useDocumentHistory(createExample(uiLanguage))
   const storedDocument = history.document
   const document = useMemo<LayoutDocument>(() => ({
     ...storedDocument,
     settings: {
       ...storedDocument.settings,
       density: 100,
-      language: navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en',
+      language: uiLanguage,
     },
   }), [storedDocument])
   const resetDocument = history.reset
@@ -63,7 +64,7 @@ export default function App({ host }: { host: HostAdapter }) {
     resetDocument(next)
     setSelection([])
     setCanvasKey((key) => key + 1)
-    showNotice(`Проект «${next.name}» открыт`)
+    showNotice(t('app.projectOpened', { name: next.name }))
   }, [resetDocument, showNotice])
 
   useEffect(() => {
@@ -77,18 +78,18 @@ export default function App({ host }: { host: HostAdapter }) {
         setHydrated(true)
       } else if (message.type === 'saved') {
         setSaveStatus('saved')
-        if (message.filePath) showNotice('Проект сохранён в workspace')
+        if (message.filePath) showNotice(t('app.savedToWorkspace'))
       } else if (message.type === 'notice') {
         showNotice(message.message, message.tone)
       } else if (message.type === 'insertDone') {
-        showNotice('Промпт вставлен в активный редактор')
+        showNotice(t('app.promptInserted'))
       } else if (message.type === 'theme') {
         setTheme(message.theme)
       } else if (message.type === 'proposalsLoaded') {
         setProposals(message.proposals)
         setReviewNote(message.note ?? '')
         if (message.proposals.length) setReviewOpen(true)
-        else showNotice('В workspace пока нет предложений макетов')
+        else showNotice(t('app.noProposals'))
       } else if (message.type === 'proposalUpdated') {
         setProposals((current) => current.map((proposal) => proposal.id === message.proposal.id ? message.proposal : proposal))
       }
@@ -175,7 +176,7 @@ export default function App({ host }: { host: HostAdapter }) {
   })
 
   const newProject = () => {
-    history.reset(createDocument())
+    history.reset(createDocument(t('doc.newName')))
     setSelection([])
     setTool('rectangle')
     setNewDialogOpen(false)
@@ -183,10 +184,10 @@ export default function App({ host }: { host: HostAdapter }) {
   }
 
   const openExample = () => {
-    history.reset(createExample())
+    history.reset(createExample(uiLanguage))
     setSelection([])
     setCanvasKey((key) => key + 1)
-    showNotice('Пример загружен')
+    showNotice(t('app.exampleLoaded'))
   }
 
   const editLabel = (id: string) => {
@@ -200,12 +201,12 @@ export default function App({ host }: { host: HostAdapter }) {
     const updated = decideProposal(proposal, decision, comment)
     setProposals((current) => current.map((item) => item.id === updated.id ? updated : item))
     host.reviewProposal(proposal.id, decision, comment)
-    showNotice(decision === 'accepted' ? 'Макет принят. Решение доступно ИИ-агенту.' : 'Замечания переданы ИИ-агенту.')
+    showNotice(decision === 'accepted' ? t('app.accepted') : t('app.changesSent'))
   }
 
   const copyProposalPrompt = (proposal: LayoutProposal) => {
     void host.copy(generatePrompt(proposal.document)).then((success) => {
-      showNotice(success ? 'Промпт принятого макета скопирован' : 'Не удалось скопировать промпт', success ? 'info' : 'error')
+      showNotice(success ? t('app.proposalPromptCopied') : t('app.copyFailed'), success ? 'info' : 'error')
     })
   }
 
@@ -216,7 +217,7 @@ export default function App({ host }: { host: HostAdapter }) {
 
   const saveProject = () => {
     host.save(document, true)
-    if (host.mode === 'browser') showNotice('Проект сохранён в этом браузере')
+    if (host.mode === 'browser') showNotice(t('app.savedBrowser'))
   }
 
   return (
@@ -238,7 +239,7 @@ export default function App({ host }: { host: HostAdapter }) {
         onToolChange={setTool}
         onThemeToggle={() => setTheme((value) => value === 'light' ? 'dark' : 'light')}
         onSave={saveProject}
-        onEmptyReview={() => showNotice('Предложения появятся здесь после вызова MCP-инструмента present_layout_proposals')}
+        onEmptyReview={() => showNotice(t('app.emptyReview'))}
       />
       {reviewOpen && proposals.length ? (
         <ProposalReview

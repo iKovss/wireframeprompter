@@ -1,4 +1,5 @@
 import { ChevronDown, type LucideIcon } from 'lucide-react'
+import { t } from '@/i18n'
 import type { Tool } from '@/core'
 
 interface ToolOption {
@@ -22,7 +23,7 @@ export function HeaderToolSelect({ label, value, active, options, onChange }: He
     <div className={`header-tool-select ${active ? 'active' : ''}`}>
       <button className="icon-button" title={current.label} aria-label={current.label} aria-pressed={active} onClick={() => onChange(current.value)}><CurrentIcon size={17} /></button>
       <details>
-        <summary aria-label={`${label}: открыть список`}><ChevronDown size={12} /></summary>
+        <summary aria-label={t('toolSelect.openList', { label })}><ChevronDown size={12} /></summary>
         <div className="menu-popover tool-select-menu">
           {options.map((option) => {
             const Icon = option.icon

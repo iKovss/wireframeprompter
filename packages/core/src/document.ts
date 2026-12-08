@@ -5,6 +5,7 @@ import {
   type LayoutElement,
   type ElementType,
   type Point,
+  type PromptLanguage,
 } from './types'
 
 let sequence = 0
@@ -98,18 +99,32 @@ export function createElement(
   }
 }
 
-export function createExample(): LayoutDocument {
-  const doc = createDocument('Новостной портал')
-  const blocks: Array<[ElementType, number, number, number, number, string]> = [
-    ['rectangle', 0, 0, 960, 80, 'Шапка · логотип и навигация'],
-    ['rectangle', 0, 80, 220, 480, 'Боковое меню'],
-    ['rectangle', 220, 80, 740, 480, 'Центральная область · список новостей'],
-    ['rectangle', 0, 560, 960, 80, 'Подвал · копирайт'],
-    ['text', 260, 120, 280, 40, 'Заголовок страницы'],
-    ['rectangle', 260, 180, 660, 100, 'Карточка новости'],
-    ['rectangle', 260, 300, 660, 100, 'Карточка новости'],
-    ['rectangle', 260, 420, 660, 100, 'Карточка новости'],
-  ]
+export function createExample(language: PromptLanguage = 'ru'): LayoutDocument {
+  const ru = language === 'ru'
+  const doc = createDocument(ru ? 'Новостной портал' : 'News portal')
+  doc.width = 960
+  doc.height = 640
+  const blocks: Array<[ElementType, number, number, number, number, string]> = ru
+    ? [
+        ['rectangle', 0, 0, 960, 80, 'Шапка · логотип и навигация'],
+        ['rectangle', 0, 80, 220, 480, 'Боковое меню'],
+        ['rectangle', 220, 80, 740, 480, 'Центральная область · список новостей'],
+        ['rectangle', 0, 560, 960, 80, 'Подвал · копирайт'],
+        ['text', 260, 120, 280, 40, 'Заголовок страницы'],
+        ['rectangle', 260, 180, 660, 100, 'Карточка новости'],
+        ['rectangle', 260, 300, 660, 100, 'Карточка новости'],
+        ['rectangle', 260, 420, 660, 100, 'Карточка новости'],
+      ]
+    : [
+        ['rectangle', 0, 0, 960, 80, 'Header · logo and navigation'],
+        ['rectangle', 0, 80, 220, 480, 'Sidebar menu'],
+        ['rectangle', 220, 80, 740, 480, 'Main area · news list'],
+        ['rectangle', 0, 560, 960, 80, 'Footer · copyright'],
+        ['text', 260, 120, 280, 40, 'Page heading'],
+        ['rectangle', 260, 180, 660, 100, 'News card'],
+        ['rectangle', 260, 300, 660, 100, 'News card'],
+        ['rectangle', 260, 420, 660, 100, 'News card'],
+      ]
   doc.elements = blocks.map(([type, x, y, width, height, label], index) => ({
     id: `example-${index + 1}`,
     type,

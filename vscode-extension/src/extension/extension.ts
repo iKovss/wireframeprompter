@@ -2,6 +2,7 @@ import * as vscode from 'vscode'
 import { createDocument, generatePrompt, serializeDocument } from '@wireframeprompter/core'
 import { ProposalStore } from '../mcp/store'
 import { insertIntoChat, insertIntoEditor, trackTextEditor } from './editor'
+import { l } from './locale'
 import { WireFramePrompterPanel } from './WireFramePrompterPanel'
 import { encoder, safeFilename, workspaceRoot } from './workspace'
 
@@ -19,7 +20,7 @@ function registerMcpProvider(context: vscode.ExtensionContext): void {
       const root = workspaceRoot()
       if (!root) return []
       const definition = new vscode.McpStdioServerDefinition(
-        'WireFramePrompter: предложения макетов',
+        l('WireFramePrompter: предложения макетов', 'WireFramePrompter: layout proposals'),
         process.execPath,
         [context.asAbsolutePath('dist-extension/mcp-server.cjs')],
         {
@@ -42,7 +43,7 @@ export function activate(context: vscode.ExtensionContext): void {
     if (reviewTimer) clearTimeout(reviewTimer)
     reviewTimer = setTimeout(() => {
       void openRequestedReview(context).catch((error: unknown) => {
-        void vscode.window.showErrorMessage(`WireFramePrompter: ${error instanceof Error ? error.message : 'не удалось открыть ревью'}`)
+        void vscode.window.showErrorMessage(`WireFramePrompter: ${error instanceof Error ? error.message : l('не удалось открыть ревью', 'failed to open the review')}`)
       })
     }, 120)
   }
@@ -66,7 +67,7 @@ export function activate(context: vscode.ExtensionContext): void {
       const document = WireFramePrompterPanel.activeDocument()
       if (!document) return
       await vscode.env.clipboard.writeText(generatePrompt(document))
-      void vscode.window.showInformationMessage('WireFramePrompter: готовый промпт скопирован.')
+      void vscode.window.showInformationMessage(l('WireFramePrompter: готовый промпт скопирован.', 'WireFramePrompter: the prompt has been copied.'))
       return panel
     }),
     vscode.commands.registerCommand('wfp.insertPrompt', async () => {
@@ -86,7 +87,7 @@ export function activate(context: vscode.ExtensionContext): void {
       const root = workspaceRoot()
       const target = await vscode.window.showSaveDialog({
         defaultUri: root ? vscode.Uri.joinPath(root, `${safeFilename(document.name)}.wireframeprompter.json`) : undefined,
-        filters: { 'Проект WireFramePrompter': ['json'] },
+        filters: { [l('Проект WireFramePrompter', 'WireFramePrompter project')]: ['json'] },
       })
       if (target) await vscode.workspace.fs.writeFile(target, encoder.encode(serializeDocument(document)))
     }),

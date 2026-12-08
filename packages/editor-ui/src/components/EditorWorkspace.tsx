@@ -4,6 +4,7 @@ import { EditorCanvas } from '@/components/EditorCanvas'
 import { Inspector } from '@/components/Inspector'
 import { OutputPanel } from '@/components/OutputPanel'
 import { generateLayoutJson, generatePrompt, type LayoutDocument, type Point, type Tool } from '@/core'
+import { t } from '@/i18n'
 import type { HostAdapter } from '@/platform/host'
 
 interface EditorWorkspaceProps {
@@ -58,7 +59,7 @@ export function EditorWorkspace({
   const prompt = promptDraft ?? generatedPrompt
   return (
     <main className="workbench">
-      <section className="editor-area" aria-label="Редактор макета">
+      <section className="editor-area" aria-label={t('ws.editorAria')}>
         <div className="canvas-view" hidden={view !== 'draw'}>
           <EditorCanvas
             key={canvasKey}
@@ -78,7 +79,7 @@ export function EditorWorkspace({
           <OutputPanel value={prompt} onChange={setPromptDraft} />
         </div>
         <div className="canvas-overlays">
-          <div className="canvas-view-switch" role="tablist" aria-label="Режим просмотра">
+          <div className="canvas-view-switch" role="tablist" aria-label={t('ws.viewMode')}>
             <button role="tab" aria-selected={view === 'draw'} className={view === 'draw' ? 'active' : ''} onClick={() => onViewChange('draw')}>draw</button>
             <button role="tab" aria-selected={view === 'prompt'} className={view === 'prompt' ? 'active' : ''} onClick={() => onViewChange('prompt')}>prompt</button>
           </div>
@@ -86,9 +87,9 @@ export function EditorWorkspace({
             <>
               <div className="editor-toolbar">
                 <div className="zoom-controls">
-                  <button className="icon-button" aria-label="Уменьшить масштаб" onClick={() => onZoomChange(Math.max(0.35, zoom - 0.1))}><Minus size={13} /></button>
-                  <button className="zoom-value" onClick={onResetZoom} title="Вписать макет">{Math.round(zoom * 100)}%</button>
-                  <button className="icon-button" aria-label="Увеличить масштаб" onClick={() => onZoomChange(Math.min(3, zoom + 0.1))}><Plus size={13} /></button>
+                  <button className="icon-button" aria-label={t('ws.zoomOut')} onClick={() => onZoomChange(Math.max(0.35, zoom - 0.1))}><Minus size={13} /></button>
+                  <button className="zoom-value" onClick={onResetZoom} title={t('ws.fitLayout')}>{Math.round(zoom * 100)}%</button>
+                  <button className="icon-button" aria-label={t('ws.zoomIn')} onClick={() => onZoomChange(Math.min(3, zoom + 0.1))}><Plus size={13} /></button>
                 </div>
               </div>
               <div className="canvas-status" aria-hidden="true">
@@ -99,10 +100,10 @@ export function EditorWorkspace({
           )}
         </div>
       </section>
-      <aside className={`inspector ${inspectorOpen ? 'is-open' : ''}`} aria-label="Инспектор свойств">
+      <aside className={`inspector ${inspectorOpen ? 'is-open' : ''}`} aria-label={t('ws.inspectorAria')}>
         <div className="drawer-header">
-          <strong>Настройки</strong>
-          <button className="icon-button" aria-label="Закрыть настройки" onClick={() => onInspectorOpen(false)}><X size={18} /></button>
+          <strong>{t('ws.settings')}</strong>
+          <button className="icon-button" aria-label={t('ws.closeSettings')} onClick={() => onInspectorOpen(false)}><X size={18} /></button>
         </div>
         <Inspector
           document={document}
@@ -118,7 +119,7 @@ export function EditorWorkspace({
           onNotice={onNotice}
         />
       </aside>
-      {inspectorOpen && <button className="drawer-backdrop" aria-label="Закрыть настройки" onClick={() => onInspectorOpen(false)} />}
+      {inspectorOpen && <button className="drawer-backdrop" aria-label={t('ws.closeSettings')} onClick={() => onInspectorOpen(false)} />}
     </main>
   )
 }

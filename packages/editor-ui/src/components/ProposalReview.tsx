@@ -15,11 +15,16 @@ import {
 import {
   generateLayoutJson,
   generateScheme,
-  proposalStatusLabel,
   type LayoutDocument,
   type LayoutProposal,
   type ProposalDecision,
+  type ProposalStatus,
 } from '@/core'
+import { plural, t, type StringKey } from '@/i18n'
+
+function statusLabel(status: ProposalStatus): string {
+  return t(`status.${status}` as StringKey)
+}
 
 function ProposalPreview({ document }: { document: LayoutDocument }) {
   const elements = [...document.elements].sort((a, b) => a.z - b.z)
@@ -29,7 +34,7 @@ function ProposalPreview({ document }: { document: LayoutDocument }) {
         className="proposal-canvas"
         viewBox={`0 0 ${document.width} ${document.height}`}
         role="img"
-        aria-label={`Визуальное превью макета ${document.name}`}
+        aria-label={t('review.previewAria', { name: document.name })}
       >
         <rect width={document.width} height={document.height} className="proposal-canvas-bg" />
         {elements.map((element) => {
@@ -54,7 +59,7 @@ function ProposalPreview({ document }: { document: LayoutDocument }) {
           )
         })}
       </svg>
-      <span className="canvas-dimensions">{document.width} × {document.height} · {document.elements.length} элем.</span>
+      <span className="canvas-dimensions">{document.width} × {document.height} · {t('insp.elementsCount', { count: document.elements.length })}</span>
     </div>
   )
 }
@@ -82,17 +87,17 @@ function ProposalDetail({
 
   return (
     <>
-      <section className="review-stage" aria-label="Просмотр предложения">
+      <section className="review-stage" aria-label={t('review.viewAria')}>
         <div className="review-stage-heading">
           <div>
-            <span className="eyebrow">Ревизия {proposal.revision}</span>
+            <span className="eyebrow">{t('review.revision', { revision: proposal.revision })}</span>
             <h2>{proposal.title}</h2>
           </div>
-          <span className={`proposal-status status-${proposal.status}`}>{proposalStatusLabel(proposal.status)}</span>
+          <span className={`proposal-status status-${proposal.status}`}>{statusLabel(proposal.status)}</span>
         </div>
         {proposal.summary && <p className="proposal-summary">{proposal.summary}</p>}
-        <div className="review-tabs" role="tablist" aria-label="Представление макета">
-          <button role="tab" aria-selected={tab === 'visual'} className={tab === 'visual' ? 'active' : ''} onClick={() => setTab('visual')}><Eye size={15} />Макет</button>
+        <div className="review-tabs" role="tablist" aria-label={t('review.tabsAria')}>
+          <button role="tab" aria-selected={tab === 'visual'} className={tab === 'visual' ? 'active' : ''} onClick={() => setTab('visual')}><Eye size={15} />{t('review.tabLayout')}</button>
           <button role="tab" aria-selected={tab === 'scheme'} className={tab === 'scheme' ? 'active' : ''} onClick={() => setTab('scheme')}><Code2 size={15} />Unicode</button>
           <button role="tab" aria-selected={tab === 'json'} className={tab === 'json' ? 'active' : ''} onClick={() => setTab('json')}><Braces size={15} />JSON</button>
         </div>
@@ -101,39 +106,39 @@ function ProposalDetail({
         </div>
         {proposal.rationale && (
           <details className="proposal-rationale">
-            <summary>Обоснование ИИ</summary>
+            <summary>{t('review.aiRationale')}</summary>
             <p>{proposal.rationale}</p>
           </details>
         )}
       </section>
 
-      <aside className="review-decision" aria-label="Решение по предложению">
+      <aside className="review-decision" aria-label={t('review.decisionAria')}>
         <div className="decision-heading">
           <MessageSquareText size={19} />
-          <div><span className="eyebrow">Контрольная точка</span><h3>Ваше решение</h3></div>
+          <div><span className="eyebrow">{t('review.checkpoint')}</span><h3>{t('review.yourDecision')}</h3></div>
         </div>
         {note && <blockquote className="agent-note">{note}</blockquote>}
-        <p className="decision-copy">ИИ получит статус и комментарий через MCP. Генерация кода разблокируется только после принятия.</p>
+        <p className="decision-copy">{t('review.decisionCopy')}</p>
         <label className="review-comment">
-          <span>Комментарий для агента</span>
-          <textarea value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Например: увеличить боковую панель и убрать второй ряд карточек…" rows={6} />
+          <span>{t('review.commentForAgent')}</span>
+          <textarea value={comment} onChange={(event) => setComment(event.target.value)} placeholder={t('review.commentPlaceholder')} rows={6} />
         </label>
         <div className="decision-actions">
-          <button className="button primary full-width" onClick={() => onDecision('accepted', comment)}><Check size={17} />Принять макет</button>
-          <button className="button secondary full-width" onClick={() => onDecision('changes_requested', comment)}><RotateCcw size={16} />Вернуть на доработку</button>
+          <button className="button primary full-width" onClick={() => onDecision('accepted', comment)}><Check size={17} />{t('review.accept')}</button>
+          <button className="button secondary full-width" onClick={() => onDecision('changes_requested', comment)}><RotateCcw size={16} />{t('review.requestChanges')}</button>
         </div>
         {proposal.status === 'accepted' && (
           <div className="accepted-next">
             <CheckCircle2 size={18} />
-            <p>Вариант согласован. Агент может получить финальный промпт инструментом <code>prepare_layout_implementation</code>.</p>
-            <button className="button secondary full-width" onClick={onCopyPrompt}><Clipboard size={16} />Копировать промпт</button>
-            <button className="button subtle full-width" onClick={onOpenEditor}>Открыть в редакторе</button>
+            <p>{t('review.acceptedBefore')}<code>prepare_layout_implementation</code>{t('review.acceptedAfter')}</p>
+            <button className="button secondary full-width" onClick={onCopyPrompt}><Clipboard size={16} />{t('review.copyPrompt')}</button>
+            <button className="button subtle full-width" onClick={onOpenEditor}>{t('review.openEditor')}</button>
           </div>
         )}
         {proposal.status === 'changes_requested' && (
-          <div className="review-saved-note"><RotateCcw size={16} />Замечания сохранены. Ожидайте новую ревизию от агента.</div>
+          <div className="review-saved-note"><RotateCcw size={16} />{t('review.changesSaved')}</div>
         )}
-        <button className="button subtle full-width export-proposal" onClick={onExport}><Download size={16} />Экспортировать предложение</button>
+        <button className="button subtle full-width export-proposal" onClick={onExport}><Download size={16} />{t('review.export')}</button>
       </aside>
     </>
   )
@@ -163,17 +168,17 @@ export function ProposalReview({
   return (
     <main className="review-shell">
       <div className="review-topbar">
-        <button className="button subtle" onClick={onClose}><ArrowLeft size={16} />Конструктор</button>
-        <div><span className="eyebrow">ИИ → макет → согласование</span><h1>Предложения макетов</h1></div>
-        <span className="review-count">{proposals.length} {proposals.length === 1 ? 'вариант' : 'варианта'}</span>
+        <button className="button subtle" onClick={onClose}><ArrowLeft size={16} />{t('review.back')}</button>
+        <div><span className="eyebrow">{t('review.eyebrow')}</span><h1>{t('review.title')}</h1></div>
+        <span className="review-count">{proposals.length} {plural(proposals.length, ['вариант', 'варианта', 'вариантов'], ['variant', 'variants'])}</span>
       </div>
       <div className="review-layout">
-        <nav className="proposal-list" aria-label="Варианты макета">
-          <span className="proposal-list-title">Варианты от ИИ</span>
+        <nav className="proposal-list" aria-label={t('review.listAria')}>
+          <span className="proposal-list-title">{t('review.listTitle')}</span>
           {proposals.map((proposal, index) => (
             <button key={proposal.id} className={`proposal-list-item ${selected.id === proposal.id ? 'active' : ''}`} onClick={() => setSelectedId(proposal.id)} aria-pressed={selected.id === proposal.id}>
               <span className="variant-letter">{String.fromCharCode(65 + index)}</span>
-              <span className="variant-copy"><strong>{proposal.title}</strong><small>Ревизия {proposal.revision} · {proposalStatusLabel(proposal.status)}</small></span>
+              <span className="variant-copy"><strong>{proposal.title}</strong><small>{t('review.revision', { revision: proposal.revision })} · {statusLabel(proposal.status)}</small></span>
             </button>
           ))}
         </nav>
