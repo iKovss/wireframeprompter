@@ -1,0 +1,14 @@
+.git
+.github
+.ci
+node_modules
+**/node_modules
+web/dist
+vscode-extension/dist
+vscode-extension/dist-extension
+*.vsix
+.cache
+.docker
+.playwright-mcp
+*.log
+.DS_Store

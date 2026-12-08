@@ -1,0 +1,36 @@
+# Прод-деплой wireframeprompter на хосте с traefik (используется .ci/.gitlab-ci.yml).
+#
+#   - образ берётся из registry (CI_REGISTRY_IMAGE/frontend:DOCKER_TAG), сборка на
+#     хосте не выполняется;
+#   - настройки читаются из $BASE_DIR/shared/.env на хосте;
+#   - наружу ничего не публикуется: nginx доступен через traefik по $DOMAIN_NAME;
+#   - loopback-порт нужен для healthcheck и отладки с хоста.
+
+services:
+  frontend:
+    image: ${CI_REGISTRY_IMAGE:?Set CI_REGISTRY_IMAGE}/frontend:${DOCKER_TAG:?Set DOCKER_TAG}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-<web-port>}:80"
+    networks:
+      - traefik
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${TRAEFIK_NETWORK:?Set TRAEFIK_NETWORK in shared/.env}
+      traefik.http.routers.wireframeprompter.rule: "Host(`${DOMAIN_NAME:?Set DOMAIN_NAME}`)"
+      traefik.http.routers.wireframeprompter.entrypoints: ${TRAEFIK_ENTRYPOINT:-websecure}
+      traefik.http.routers.wireframeprompter.tls: "true"
+      traefik.http.routers.wireframeprompter.tls.certresolver: ${TRAEFIK_CERT_RESOLVER:-letsencrypt}
+      traefik.http.routers.wireframeprompter.service: wireframeprompter
+      traefik.http.services.wireframeprompter.loadbalancer.server.port: "80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:80/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+networks:
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:?Set TRAEFIK_NETWORK in shared/.env}

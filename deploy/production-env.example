@@ -1,0 +1,13 @@
+# Copy to $BASE_DIR/shared/.env on the deploy host; do not commit real secrets.
+# Example: /opt/apps/wireframeprompter/shared/.env on <deploy-host>.
+
+# Имя внешней docker-сети, в которой работает traefik (обязательно).
+TRAEFIK_NETWORK=traefik
+
+# Порт UI на loopback хоста (по умолчанию <web-port>; можно переопределить и через
+# переменную GitLab CI/CD WEB_PORT).
+WEB_PORT=<web-port>
+
+# Необязательные переопределения traefik:
+#TRAEFIK_ENTRYPOINT=websecure
+#TRAEFIK_CERT_RESOLVER=letsencrypt
