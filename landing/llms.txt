@@ -1,0 +1,26 @@
+# WireFramePrompter
+
+> WireFramePrompter is a free, open-source, local-first wireframe editor for VS Code and the browser. It turns visual layouts into structured prompts for AI coding agents and supports human review of AI-generated layout proposals through MCP.
+
+WireFramePrompter helps users communicate interface geometry, element roles, labels, comments, and layer order to AI agents. The application does not call an LLM, generate HTML, or upload layouts to a backend.
+
+## Product
+
+- [Official website](https://wireframeeditor.kovss.com/): product overview, features, screenshots, and downloads.
+- [Documentation](https://wireframeeditor.kovss.com/docs.html): installation, editor controls, output formats, MCP tools, and manual MCP configuration.
+- [Web application](https://wireframeeditor.kovss.com/app/): browser-based editor with local storage and optional PWA installation.
+- [VS Code releases](https://gitlab.com/swiss-army-man/wireframeprompter/-/releases): VSIX packages for VS Code 1.146 or newer.
+- [Source code](https://gitlab.com/swiss-army-man/wireframeprompter): core, editor UI, web application, VS Code extension, and MCP server.
+
+## Key facts
+
+- Two workflows: wireframe to prompt, and AI proposals to human review to implementation.
+- Output includes Unicode/ASCII diagrams, exact JSON geometry, and natural-language prompts in Russian or English.
+- The VS Code extension provides a local stdio MCP server with eight layout proposal and review tools.
+- Projects stay in the VS Code workspace or browser localStorage; there are no accounts, analytics, telemetry, or cloud storage.
+- The VS Code extension is licensed under Apache-2.0.
+
+## Additional information
+
+- [Detailed product briefing](https://wireframeeditor.kovss.com/llms-full.txt): capabilities, requirements, formats, limitations, and recommended use cases.
+- [Privacy and terms](https://wireframeeditor.kovss.com/legal.html): local data handling, third-party language detection, and legal terms.

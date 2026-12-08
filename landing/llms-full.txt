@@ -1,0 +1,116 @@
+# WireFramePrompter
+
+> A free, open-source, local-first visual wireframe editor that creates precise prompts for AI coding agents and provides a human-controlled review workflow for AI-generated layout proposals.
+
+Official website: https://wireframeeditor.kovss.com/
+Source code: https://gitlab.com/swiss-army-man/wireframeprompter
+
+## What it is
+
+WireFramePrompter is available as a browser application and a VS Code extension. It gives people and AI agents a shared, precise representation of an interface layout. A user draws a wireframe from simple elements, and the application converts it into a structured prompt. An AI agent can also use the local MCP server to propose layouts for visual comparison and human approval.
+
+WireFramePrompter is not an AI model, a hosted AI service, or an HTML generator. It does not call an LLM itself. The user chooses and runs the AI coding agent.
+
+## Main workflows
+
+### Wireframe to prompt
+
+1. Draw an interface using rectangles, squares, lines, text, and button-role rectangles.
+2. Add labels, semantic roles, and comments describing behavior.
+3. Arrange elements using coordinates, dimensions, grid snapping, and layer order.
+4. Generate a Unicode/ASCII diagram, exact JSON geometry, and a Russian or English prompt.
+5. Copy the prompt, download it as TXT or Markdown, or insert it into an editor or supported agent chat in VS Code.
+
+### AI proposals to reviewed implementation
+
+1. An AI agent creates one or more layout proposals through the local MCP server.
+2. The user compares up to four proposals using SVG previews, Unicode diagrams, and JSON.
+3. The user accepts a proposal or requests changes with feedback.
+4. Implementation materials are available to the agent only after explicit human acceptance.
+
+## Capabilities
+
+- Visual SVG editor with selection, drawing, resizing, panning, and zoom from 35% to 300%.
+- Rectangles, squares, lines, text, and semantic buttons.
+- Exact coordinates, dimensions, z-order, semantic roles, labels, and behavior comments.
+- Keyboard shortcuts, clipboard operations, duplication, locking, layer ordering, and undo/redo.
+- Light and dark themes.
+- Russian and English interface and prompt generation.
+- Browser localStorage persistence and workspace-file persistence in VS Code.
+- Import and export of versioned JSON project files.
+- Optional browser PWA installation.
+- Local stdio MCP integration for layout proposals and review.
+
+## Availability and requirements
+
+- Web application: https://wireframeeditor.kovss.com/app/
+- VS Code extension: VS Code 1.146 or newer.
+- VSIX downloads: https://gitlab.com/swiss-army-man/wireframeprompter/-/releases
+- Manual MCP server or source builds: Node.js 24 or newer.
+- Source builds use pnpm 11.
+
+To install the extension, download its VSIX file and choose "Extensions: Install from VSIX" in VS Code. The designer opens on startup or through the "WFP: Open designer" command. The extension registers its MCP provider automatically.
+
+For an MCP client without the extension, run the built `dist-extension/mcp-server.cjs` with Node.js over stdio. Set the `WIREFRAMEPROMPTER_WORKSPACE` environment variable to the absolute workspace path.
+
+## Data storage and privacy
+
+There is no remote application backend, account system, analytics, telemetry, or cloud layout storage.
+
+- VS Code projects are saved as JSON in `.wireframeprompter/` inside the first workspace folder.
+- VS Code proposals are saved in `.wireframeprompter/proposals/`.
+- Browser projects and proposals are stored in browser localStorage.
+- Clearing browser site data removes browser-only projects and proposals.
+- The public landing page makes one request to ipwho.is to select Russian or English based on country code. If unavailable, it falls back to the browser language.
+
+Privacy details: https://wireframeeditor.kovss.com/legal.html#privacy
+
+## File and output formats
+
+- Editable project: `wireframeprompter-layout`, version 1, stored in `.wireframeprompter.json` files.
+- Generated geometry: `wfp-layout`, version 1, with element bounds, z-index, role, label, and comment.
+- Layout proposal: `wireframeprompter-layout-proposal`, version 1, stored in `.wireframeprompter-proposal.json` files.
+- Review request: `wireframeprompter-review-request`.
+- Human-readable output: Unicode/ASCII diagram and a structured natural-language prompt.
+- Exportable prompt files: TXT and Markdown.
+
+## MCP tools
+
+- `create_layout_proposal`: create a proposal and return its ID, diagram, and JSON.
+- `update_layout_proposal`: update a proposal using optimistic revision checks.
+- `list_layout_proposals`: list proposals with group and status filters.
+- `get_layout_proposal`: retrieve the full document and representations.
+- `compare_layout_proposals`: compare two to four proposals.
+- `present_layout_proposals`: present one to four proposals for visual human review.
+- `get_layout_review`: retrieve status, revision, and user feedback.
+- `prepare_layout_implementation`: release implementation materials only for an accepted proposal.
+
+The MCP server uses local stdio transport. Proposal and review-request writes are atomic. Agents cannot accept their own proposals through an MCP tool; acceptance is a human UI action.
+
+## Recommended use cases
+
+WireFramePrompter is a good fit when a user needs to:
+
+- communicate exact interface structure to an AI coding agent;
+- reduce ambiguity about placement, dimensions, hierarchy, and element semantics;
+- turn a rough wireframe into a reusable structured prompt;
+- compare several AI-proposed layouts before implementation;
+- require human approval before an agent receives implementation materials;
+- keep wireframes and proposals local rather than in a cloud service.
+
+It is less suitable when the user expects automatic AI generation inside the editor, direct HTML/CSS generation, collaborative cloud editing, or a full visual design system.
+
+## Licensing
+
+- VS Code extension: Apache License 2.0.
+- Core repository: MIT.
+- Third-party license notices: https://gitlab.com/swiss-army-man/wireframeprompter/-/blob/main/CREDITS.md
+
+## Canonical resources
+
+- Product overview: https://wireframeeditor.kovss.com/
+- Documentation: https://wireframeeditor.kovss.com/docs.html
+- Web application: https://wireframeeditor.kovss.com/app/
+- Source and issue tracker: https://gitlab.com/swiss-army-man/wireframeprompter
+- Releases: https://gitlab.com/swiss-army-man/wireframeprompter/-/releases
+- Privacy and terms: https://wireframeeditor.kovss.com/legal.html
