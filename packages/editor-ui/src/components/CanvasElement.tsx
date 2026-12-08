@@ -3,6 +3,7 @@ import { MessageSquareText } from 'lucide-react'
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react'
 import { CanvasLabelEditor } from '@/components/CanvasLabelEditor'
 import { ClosedShapeDiagonals } from '@/components/ClosedShapeDiagonals'
+import { t } from '@/i18n'
 import { elementBounds, type LayoutElement, type ResizeHandle } from '@/core'
 
 const handles: Array<{ handle: ResizeHandle; x: number; y: number }> = [
@@ -61,7 +62,21 @@ export function CanvasElement({
       ) : element.type === 'text' ? (
         <g {...common} className="canvas-text-element">
           <rect x={element.x} y={element.y} width={Math.max(element.width, 80)} height={Math.max(element.height, 32)} />
-          <text x={element.x} y={element.y + 24}>{element.label || 'Текст'}</text>
+          <text x={element.x} y={element.y + 24}>{element.label || t('tool.text')}</text>
+        </g>
+      ) : element.role === 'button' ? (
+        <g {...common}>
+          <rect
+            x={element.x}
+            y={element.y}
+            width={element.width}
+            height={element.height}
+            rx={6}
+            className="canvas-block canvas-button"
+          />
+          <text className="canvas-button-label" x={element.x + element.width / 2} y={element.y + element.height / 2 + 5}>
+            {element.label || t('tool.button')}
+          </text>
         </g>
       ) : (
         <g {...common}>

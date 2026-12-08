@@ -14,7 +14,7 @@ export interface EditorCanvasProps {
 }
 
 export type CanvasAction =
-  | { kind: 'draw'; start: Point; original: LayoutDocument; id: string }
+  | { kind: 'draw'; start: Point; original: LayoutDocument; id: string; square: boolean }
   | { kind: 'move'; start: Point; original: LayoutDocument; ids: string[] }
   | { kind: 'resize'; original: LayoutDocument; id: string; handle: ResizeHandle }
   | { kind: 'marquee'; start: Point; original: LayoutDocument }

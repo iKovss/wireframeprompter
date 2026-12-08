@@ -2,7 +2,7 @@ export const DOCUMENT_FORMAT = 'wireframeprompter-layout' as const
 export const DOCUMENT_VERSION = 1 as const
 
 export type ElementType = 'rectangle' | 'square' | 'line' | 'text'
-export type Tool = 'select' | 'rectangle' | 'square' | 'line' | 'text' | 'pan'
+export type Tool = 'select' | 'rectangle' | 'square' | 'line' | 'text' | 'button' | 'pan'
 export type SchemeStyle = 'unicode' | 'ascii'
 export type Density = 100 | 75 | 50 | 35 | 25
 export type PromptLanguage = 'ru' | 'en'

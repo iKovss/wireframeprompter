@@ -29,6 +29,8 @@
 .canvas-element { cursor: move; }
 .canvas-element.is-locked { cursor: not-allowed; }
 .canvas-block { fill: var(--element); stroke: var(--element-stroke); stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+.canvas-button { fill: var(--accent-soft); stroke: var(--accent); }
+.canvas-button-label { fill: var(--accent); font-family: var(--font-ui); font-size: 13px; font-weight: 600; text-anchor: middle; pointer-events: none; user-select: none; }
 .canvas-diagonal, .proposal-diagonal { fill: none; stroke: var(--element-stroke); stroke-width: 1; stroke-dasharray: 6 5; opacity: 0.65; vector-effect: non-scaling-stroke; pointer-events: none; }
 .canvas-line { stroke: var(--element-stroke); stroke-width: 5; vector-effect: non-scaling-stroke; stroke-linecap: square; }
 .canvas-label, .canvas-text-element text { fill: var(--ink); font-family: var(--font-ui); font-size: 14px; pointer-events: none; user-select: none; }

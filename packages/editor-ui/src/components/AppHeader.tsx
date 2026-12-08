@@ -8,6 +8,7 @@ import {
   LayoutTemplate,
   Moon,
   MousePointer2,
+  RectangleHorizontal,
   Save,
   Slash,
   Square,
@@ -16,16 +17,18 @@ import {
 } from 'lucide-react'
 import { HeaderToolSelect } from '@/components/HeaderToolSelect'
 import { WireFrameLogo } from '@/components/WireFrameLogo'
+import { t } from '@/i18n'
 import type { LayoutDocument, Tool } from '@/core'
 import type { HostAdapter } from '@/platform/host'
 
 const cursorTools = [
-  { value: 'select' as Tool, label: 'Выделение', icon: MousePointer2 },
-  { value: 'pan' as Tool, label: 'Панорамирование', icon: Hand },
+  { value: 'select' as Tool, label: t('tool.select'), icon: MousePointer2 },
+  { value: 'pan' as Tool, label: t('tool.pan'), icon: Hand },
 ]
 const drawingTools = [
-  { value: 'line' as Tool, label: 'Линия', icon: Slash },
-  { value: 'text' as Tool, label: 'Текстовый блок', icon: Type },
+  { value: 'text' as Tool, label: t('tool.textBlock'), icon: Type },
+  { value: 'button' as Tool, label: t('tool.button'), icon: RectangleHorizontal },
+  { value: 'line' as Tool, label: t('tool.line'), icon: Slash },
 ]
 
 interface AppHeaderProps {
@@ -83,33 +86,33 @@ export function AppHeader({
     <header ref={headerRef} className="app-header">
       <div className="brand" aria-label="WireFramePrompter"><span className="brand-mark"><WireFrameLogo /></span></div>
       {!reviewOpen && (
-        <div className="header-leading" role="toolbar" aria-label="Файл и инструменты">
+        <div className="header-leading" role="toolbar" aria-label={t('header.fileTools')}>
           <details className="project-menu open-menu">
-            <summary className="icon-button" title="Открыть" aria-label="Открыть"><FolderOpen size={17} /></summary>
+            <summary className="icon-button" title={t('header.open')} aria-label={t('header.open')}><FolderOpen size={17} /></summary>
             <div className="menu-popover">
-              <button onClick={(event) => { host.pickProject(); event.currentTarget.closest('details')?.removeAttribute('open') }}><FolderOpen size={16} />Макет</button>
-              <button onClick={(event) => { onOpenExample(); event.currentTarget.closest('details')?.removeAttribute('open') }}><LayoutTemplate size={16} />Шаблон</button>
+              <button onClick={(event) => { host.pickProject(); event.currentTarget.closest('details')?.removeAttribute('open') }}><FolderOpen size={16} />{t('header.openLayout')}</button>
+              <button onClick={(event) => { onOpenExample(); event.currentTarget.closest('details')?.removeAttribute('open') }}><LayoutTemplate size={16} />{t('header.template')}</button>
             </div>
           </details>
-          <button className="icon-button" title="Новый проект" aria-label="Новый проект" onClick={onNew}><FilePlus2 size={17} /></button>
+          <button className="icon-button" title={t('header.newProject')} aria-label={t('header.newProject')} onClick={onNew}><FilePlus2 size={17} /></button>
           <span className="header-divider" />
-          <HeaderToolSelect label="Режим курсора" value={tool === 'pan' ? 'pan' : 'select'} active={tool === 'select' || tool === 'pan'} options={cursorTools} onChange={onToolChange} />
-          <button className={`icon-button ${tool === 'rectangle' ? 'active' : ''}`} title="Прямоугольник (R)" aria-label="Прямоугольник" aria-pressed={tool === 'rectangle'} onClick={() => onToolChange('rectangle')}><Square size={17} /></button>
-          <HeaderToolSelect label="Тип элемента" value={tool === 'text' ? 'text' : 'line'} active={tool === 'line' || tool === 'text'} options={drawingTools} onChange={onToolChange} />
+          <HeaderToolSelect label={t('header.cursorMode')} value={tool === 'pan' ? 'pan' : 'select'} active={tool === 'select' || tool === 'pan'} options={cursorTools} onChange={onToolChange} />
+          <button className={`icon-button ${tool === 'rectangle' ? 'active' : ''}`} title={t('header.rectangleShortcut')} aria-label={t('tool.rectangle')} aria-pressed={tool === 'rectangle'} onClick={() => onToolChange('rectangle')}><Square size={17} /></button>
+          <HeaderToolSelect label={t('header.elementType')} value={tool} active={['line', 'text', 'button'].includes(tool)} options={drawingTools} onChange={onToolChange} />
         </div>
       )}
       <div className="header-project">
-        <input aria-label="Название проекта" value={document.name} onChange={(event) => onNameChange(event.target.value)} />
+        <input aria-label={t('header.projectName')} value={document.name} onChange={(event) => onNameChange(event.target.value)} />
         <span className={`save-state ${saveStatus}`}>
           {saveStatus === 'saving' && <span className="saving-dot" />}
-          {saveStatus === 'saved' ? (host.mode === 'browser' ? '' : 'В workspace') : 'Сохранение'}
+          {saveStatus === 'saving' ? t('header.saving') : ''}
         </span>
       </div>
       <div className="header-actions">
-        {view === 'draw' && <button aria-label="Предложения макетов" className={`button subtle proposals-button ${proposalsCount ? 'has-proposals' : ''}`} onClick={proposalsCount ? onReviewOpen : onEmptyReview}><GitCompareArrows size={16} /><span>Предложения</span>{proposalsCount > 0 && <b>{proposalsCount}</b>}</button>}
-        <button className="icon-button help-button" title="Горячие клавиши" aria-label="Горячие клавиши" onClick={onHelpOpen}><Keyboard size={17} /></button>
-        <button className="icon-button theme-button" title="Переключить тему" aria-label="Переключить тему" onClick={onThemeToggle}>{theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}</button>
-        <button className="icon-button save-button" aria-label="Сохранить проект" title="Сохранить проект" onClick={onSave}><Save size={16} /></button>
+        {view === 'draw' && <button aria-label={t('header.proposalsAria')} className={`button subtle proposals-button ${proposalsCount ? 'has-proposals' : ''}`} onClick={proposalsCount ? onReviewOpen : onEmptyReview}><GitCompareArrows size={16} /><span>{t('header.proposals')}</span>{proposalsCount > 0 && <b>{proposalsCount}</b>}</button>}
+        <button className="icon-button help-button" title={t('header.shortcuts')} aria-label={t('header.shortcuts')} onClick={onHelpOpen}><Keyboard size={17} /></button>
+        <button className="icon-button theme-button" title={t('header.theme')} aria-label={t('header.theme')} onClick={onThemeToggle}>{theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}</button>
+        <button className="icon-button save-button" aria-label={t('header.save')} title={t('header.save')} onClick={onSave}><Save size={16} /></button>
       </div>
     </header>
   )

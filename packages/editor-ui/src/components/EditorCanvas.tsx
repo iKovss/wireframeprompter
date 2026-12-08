@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type P
 import { CanvasElement } from '@/components/CanvasElement'
 import type { CanvasAction, EditorCanvasProps } from '@/components/canvasTypes'
 import { drawingTool, updateElementLabel } from '@/components/canvasUtils'
+import { t } from '@/i18n'
 import {
   createElement,
   elementsInRect,
@@ -30,6 +31,31 @@ export function EditorCanvas({
   const lastClickRef = useRef<{ id: string; time: number } | null>(null)
   const [pan, setPan] = useState<Point>({ x: document.width / 2, y: document.height / 2 })
   const [marquee, setMarquee] = useState<{ start: Point; end: Point } | null>(null)
+  const [spacePan, setSpacePan] = useState(false)
+
+  useEffect(() => {
+    const isEditing = (target: EventTarget | null) => {
+      const element = target as HTMLElement | null
+      return !!element && (['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName) || element.isContentEditable)
+    }
+    const press = (event: KeyboardEvent) => {
+      if (event.code !== 'Space' || isEditing(event.target)) return
+      event.preventDefault()
+      setSpacePan(true)
+    }
+    const release = (event: KeyboardEvent) => {
+      if (event.code === 'Space') setSpacePan(false)
+    }
+    const reset = () => setSpacePan(false)
+    window.addEventListener('keydown', press)
+    window.addEventListener('keyup', release)
+    window.addEventListener('blur', reset)
+    return () => {
+      window.removeEventListener('keydown', press)
+      window.removeEventListener('keyup', release)
+      window.removeEventListener('blur', reset)
+    }
+  }, [])
 
   useEffect(() => {
     const cancel = (event: KeyboardEvent) => {
@@ -71,7 +97,7 @@ export function EditorCanvas({
       document.gridSize,
       !altKey,
     )
-    actionRef.current = { kind: 'draw', start: point, original: document, id: element.id }
+    actionRef.current = { kind: 'draw', start: point, original: document, id: element.id, square: tool === 'rectangle' && altKey }
     onChange({ ...document, elements: [...document.elements, element] }, true)
     onSelectionChange([element.id])
   }
@@ -82,8 +108,8 @@ export function EditorCanvas({
     svgRef.current?.setPointerCapture(event.pointerId)
     onCursorChange(point)
 
-    if (tool === 'pan' || event.button === 1 || event.shiftKey) {
-      if (tool === 'pan' || event.button === 1) {
+    if (tool === 'pan' || spacePan || event.button === 1 || event.shiftKey) {
+      if (tool === 'pan' || spacePan || event.button === 1) {
         actionRef.current = { kind: 'pan', start: point, pan }
         return
       }
@@ -94,10 +120,23 @@ export function EditorCanvas({
       return
     }
 
+    if (tool === 'button') {
+      const element = createElement('rectangle', point, point, document.elements.length, document.gridSize, !event.altKey)
+      element.width = 160
+      element.height = 40
+      element.label = t('tool.button')
+      element.role = 'button'
+      onChange({ ...document, elements: [...document.elements, element] })
+      onSelectionChange([element.id])
+      onEditLabel(element.id)
+      return
+    }
+
     if (tool === 'text') {
       const element = createElement('text', point, point, document.elements.length, document.gridSize, !event.altKey)
       element.width = 240
       element.height = 40
+      element.label = t('element.newLabel')
       onChange({ ...document, elements: [...document.elements, element] })
       onSelectionChange([element.id])
       onEditLabel(element.id)
@@ -113,7 +152,7 @@ export function EditorCanvas({
     event: ReactPointerEvent<SVGElement>,
     element: LayoutElement,
   ) => {
-    if (tool !== 'select' || (event.button !== 0 && event.pointerType === 'mouse')) return
+    if (tool !== 'select' || spacePan || (event.button !== 0 && event.pointerType === 'mouse')) return
     event.stopPropagation()
     const lastClick = lastClickRef.current
     if (lastClick?.id === element.id && event.timeStamp - lastClick.time < 400) {
@@ -177,13 +216,15 @@ export function EditorCanvas({
       return
     }
     if (action.kind === 'draw') {
+      const square = action.square || (tool === 'rectangle' && event.altKey)
+      if (square && !action.square) action.square = true
       const created = createElement(
-        drawingTool(tool, event.altKey),
+        drawingTool(tool, square),
         action.start,
         point,
         action.original.elements.length,
         document.gridSize,
-        !event.altKey,
+        !square,
       )
       created.id = action.id
       onChange({ ...action.original, elements: [...action.original.elements, created] }, true)
@@ -239,7 +280,7 @@ export function EditorCanvas({
     <div className="canvas-shell">
       <svg
         ref={svgRef}
-        className={`editor-canvas tool-${tool}`}
+        className={`editor-canvas tool-${spacePan ? 'pan' : tool}`}
         viewBox={viewBox}
         preserveAspectRatio="xMidYMid meet"
         onPointerDown={handlePointerDown}
@@ -248,7 +289,7 @@ export function EditorCanvas({
         onPointerCancel={handlePointerUp}
         onWheel={handleWheel}
         role="application"
-        aria-label="Холст макета. Выберите инструмент и рисуйте элементы."
+        aria-label={t('canvas.aria')}
       >
         <defs>
           <pattern id="minor-grid" width={document.gridSize} height={document.gridSize} patternUnits="userSpaceOnUse">
@@ -288,8 +329,8 @@ export function EditorCanvas({
       </svg>
       {!document.elements.length && (
         <div className="canvas-empty" aria-live="polite">
-          <strong>Начните с чистого листа</strong>
-          <span>Выберите прямоугольник и нарисуйте первый блок</span>
+          <strong>{t('canvas.emptyTitle')}</strong>
+          <span>{t('canvas.emptyHint')}</span>
         </div>
       )}
     </div>
