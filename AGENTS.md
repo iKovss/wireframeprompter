@@ -88,14 +88,14 @@ Web и VS Code extension версионируются и собираются н
 
 - `main.tsx` — React entry point, локальные шрифты Inter/Fira Code и регистрация service worker; в VS Code service worker не регистрируется;
 - `App.tsx` — композиция приложения, host-адаптер, загрузка, автосохранение, темы и переключение между редактором и ревью;
-- `components/AppHeader.tsx`, `AppDialogs.tsx`, `EditorWorkspace.tsx` и `tools.ts` — шапка, модальные диалоги, рабочая область и описание инструментов;
-- `components/EditorCanvas.tsx` — SVG-холст, pointer capture, жесты, pan/zoom и marquee selection; `CanvasElement.tsx` отвечает за отрисовку элемента и маркеров, `canvasTypes.ts` — за общие типы;
+- `components/AppHeader.tsx`, `AppDialogs.tsx`, `EditorWorkspace.tsx` и `tools.ts` — шапка, модальные диалоги, рабочая область и описание инструментов. Инструмент «Кнопка» (`B`) не вводит новый тип элемента: он создаёт `rectangle` с `role: 'button'`, который холст рисует скруглённым блоком с центрированной подписью, а JSON/промпт получают семантику через `role`;
+- `components/EditorCanvas.tsx` — SVG-холст, pointer capture, жесты, pan/zoom и marquee selection; удержание `Space` временно включает панорамирование, а режим квадрата по `Alt` фиксируется на весь жест рисования (отпускание `Alt` до отпускания мыши не превращает квадрат обратно в прямоугольник); `CanvasElement.tsx` отвечает за отрисовку элемента и маркеров, `canvasTypes.ts` — за общие типы;
 - `components/ClosedShapeDiagonals.tsx` — общие пунктирные диагонали прямоугольников и квадратов для холста и ревью;
 - `components/Inspector.tsx` — свойства документа и выбранных элементов, включая `comment`, слои, схема без подписей, исключение размеров и действия с промптом;
 - `components/OutputPanel.tsx` — textarea готового промпта в режиме `prompt`; действия и сброс ручных правок находятся в Inspector;
 - `components/ProposalReview.tsx` — выбор среди 1–4 предложений, SVG/Unicode/JSON-представления и решения человека;
 - `hooks/useDocumentHistory.ts` — undo/redo, максимум 80 прошлых состояний; `useAppKeyboard.ts` и `useClipboard.ts` — горячие клавиши и буфер обмена;
-- `index.css` — точка входа стилей; `styles/base.css`, `editor.css`, `responsive.css` и `review.css` содержат систему стилей, адаптивность и ревью.
+- `index.css` — точка входа стилей; `styles/base.css`, `editor.css`, `responsive.css` и `review.css` содержат систему стилей, адаптивность и ревью. В `base.css` у `body` сброшен `padding`: VS Code встраивает в каждый Webview `body { padding: 0 20px }`, без сброса приложение получает боковые отступы только внутри редактора.
 
 Во время жеста на холсте изменения передаются как `transient`; по завершении `finishTransient` добавляет одну запись истории. Обычные действия используют `commit`. Не смешивайте эти режимы, иначе undo/redo будет фиксировать промежуточные кадры жеста.
 
@@ -116,7 +116,7 @@ VS Code-адаптер находится в `vscode-extension/webview/src/vscod
 
 Панель читает собранный `dist/index.html`, переписывает локальные URL через `asWebviewUri` и добавляет CSP. `localResourceRoots` ограничен `dist/`. Не заменяйте локальные ресурсы удалёнными скриптами или шрифтами: это нарушит текущую модель CSP.
 
-Расширение реализует значок Activity Bar, команды открытия/создания/экспорта/ревью, автосохранение в `.wireframeprompter/` первой папки workspace и восстановление через `workspaceState`. Идентификаторы команд используют префикс `wfp` (`wfp.open`, `wfp.new`, `wfp.insertPrompt`, `wfp.insertChat`, `wfp.copyPrompt`, `wfp.exportProject`, `wfp.reviewProposals`), а отображаемые названия — `WFP: …`. Вставка в чат использует `workbench.action.chat.open` с `isPartialQuery: true`, без автоматической отправки. MCP provider `wireframeprompter.proposals` запускает собранный сервер через Electron/Node с `WIREFRAMEPROMPTER_WORKSPACE` и `ELECTRON_RUN_AS_NODE=1`.
+Расширение реализует значок Activity Bar, команды открытия/создания/экспорта/ревью, автосохранение в `.wireframeprompter/` первой папки workspace и восстановление через `workspaceState`. При активации (`onStartupFinished` и другие activation events) `activate` сразу открывает панель конструктора через `WireFramePrompterPanel.createOrShow`. Идентификаторы команд используют префикс `wfp` (`wfp.open`, `wfp.new`, `wfp.insertPrompt`, `wfp.insertChat`, `wfp.copyPrompt`, `wfp.exportProject`, `wfp.reviewProposals`), а отображаемые названия — `WFP: …`. Вставка в чат сначала пробует `workbench.action.openAgentsWindow` с черновиком `{ inputText, attachments: [] }` — промпт попадает в поле ввода Agents-окна (текущие агентные сессии); если команда недоступна или завершилась ошибкой, используется `workbench.action.chat.open` с `isPartialQuery: true`. Автоматической отправки нет. MCP provider `wireframeprompter.proposals` запускает собранный сервер через Electron/Node с `WIREFRAMEPROMPTER_WORKSPACE` и `ELECTRON_RUN_AS_NODE=1`.
 
 Без открытого workspace автосохранение и работа с предложениями недоступны; экспорт через диалог остаётся возможным.
 
@@ -146,10 +146,10 @@ VS Code-адаптер находится в `vscode-extension/webview/src/vscod
 - UI импортирует ядро через `@/core`; оба product host и Extension Host/MCP используют workspace-пакет `@wireframeprompter/core`. Aliases настроены для Vite и TypeScript.
 - React-компоненты — функциональные, состояние и побочные эффекты — через hooks. Соблюдайте правила `eslint-plugin-react-hooks` и `react-refresh`.
 - Иконки — `lucide-react`; шрифты уже поставляются пакетами `@fontsource`, не добавляйте внешние CDN.
-- Пользовательские строки, ошибки и основная документация — на русском. Генератор промпта дополнительно поддерживает английский; часть технических комментариев и названий тестов также на английском.
+- Пользовательские строки, ошибки и основная документация — на русском. Язык интерфейса и промпта выбирается по языку системы: `packages/editor-ui/src/i18n.ts` определяет `uiLanguage` из `navigator.language` (русский только для `ru*`, для всех остальных — английский) и хранит словарь `t(key)`; Extension Host использует `vscode.env.language` через `l(ru, en)` из `vscode-extension/src/extension/locale.ts`, а `package.json` локализован через `package.nls.json` (английский по умолчанию) и `package.nls.ru.json`. Новые строки UI добавляйте в словарь `i18n.ts`, а не литералами. Генератор промпта поддерживает русский и английский; часть технических комментариев и названий тестов — на английском.
 - Основной UI стилизован именованными классами из `styles/`, а не utility-first Tailwind-разметкой. Цвета берите из существующих CSS-переменных; тема переключается через `:root[data-theme='dark']`.
 - Основные адаптивные границы — 1500, 1100, 900, 767 и 430 px. Режимы `draw` и `prompt` переключаются в одной области, Inspector на мобильном становится drawer. Сохраняйте `:focus-visible`, touch-размеры и `prefers-reduced-motion`.
-- Лицензии сторонних ресурсов перечислены в `CREDITS.md`; проект распространяется под MIT (`LICENSE`).
+- Лицензии сторонних ресурсов перечислены в `CREDITS.md`; корневой проект распространяется под MIT (`LICENSE`), а расширение VS Code — под Apache License 2.0 (`vscode-extension/LICENSE`, поле `license` в `vscode-extension/package.json`).
 
 ## Тестирование и ручная проверка
 
@@ -187,7 +187,7 @@ pnpm build:extension
 `pnpm package:extension` создаёт `vscode-extension/wireframeprompter-<version>.vsix`; runtime-зависимости MCP включаются в bundle, поэтому `node_modules` в VSIX не нужен. Установка выполняется через **Install from VSIX…** или из корня репозитория:
 
 ```bash
-code --install-extension vscode-extension/wireframeprompter-2.0.0.vsix
+code --install-extension vscode-extension/wireframeprompter-0.1.0.vsix
 ```
 
 Браузерная production-сборка находится в `web/dist/` и использует относительный `base: './'`; её можно независимо разместить как статический сайт. PWA настроена на auto-update; навигационные запросы используют стратегию NetworkOnly. Service worker не должен регистрироваться внутри VS Code Webview.
