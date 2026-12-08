@@ -239,7 +239,6 @@ export default function App({ host }: { host: HostAdapter }) {
         onToolChange={setTool}
         onThemeToggle={() => setTheme((value) => value === 'light' ? 'dark' : 'light')}
         onSave={saveProject}
-        onEmptyReview={() => showNotice(t('app.emptyReview'))}
       />
       {reviewOpen && proposals.length ? (
         <ProposalReview

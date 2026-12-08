@@ -2,13 +2,13 @@ import { useEffect, useRef } from 'react'
 import {
   FilePlus2,
   FolderOpen,
-  GitCompareArrows,
   Hand,
   Keyboard,
   LayoutTemplate,
   Moon,
   MousePointer2,
   RectangleHorizontal,
+  RefreshCw,
   Save,
   Slash,
   Square,
@@ -48,7 +48,6 @@ interface AppHeaderProps {
   onToolChange: (tool: Tool) => void
   onThemeToggle: () => void
   onSave: () => void
-  onEmptyReview: () => void
 }
 
 export function AppHeader({
@@ -68,7 +67,6 @@ export function AppHeader({
   onToolChange,
   onThemeToggle,
   onSave,
-  onEmptyReview,
 }: AppHeaderProps) {
   const headerRef = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -109,7 +107,7 @@ export function AppHeader({
         </span>
       </div>
       <div className="header-actions">
-        {view === 'draw' && <button aria-label={t('header.proposalsAria')} className={`button subtle proposals-button ${proposalsCount ? 'has-proposals' : ''}`} onClick={proposalsCount ? onReviewOpen : onEmptyReview}><GitCompareArrows size={16} /><span>{t('header.proposals')}</span>{proposalsCount > 0 && <b>{proposalsCount}</b>}</button>}
+        {view === 'draw' && proposalsCount > 0 && <button className="icon-button proposals-button has-proposals" title={t('header.proposalsAria')} aria-label={t('header.proposalsAria')} onClick={onReviewOpen}><RefreshCw size={17} /><b>{proposalsCount}</b></button>}
         <button className="icon-button help-button" title={t('header.shortcuts')} aria-label={t('header.shortcuts')} onClick={onHelpOpen}><Keyboard size={17} /></button>
         <button className="icon-button theme-button" title={t('header.theme')} aria-label={t('header.theme')} onClick={onThemeToggle}>{theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}</button>
         <button className="icon-button save-button" aria-label={t('header.save')} title={t('header.save')} onClick={onSave}><Save size={16} /></button>
