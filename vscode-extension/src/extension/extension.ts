@@ -91,6 +91,7 @@ export function activate(context: vscode.ExtensionContext): void {
       if (target) await vscode.workspace.fs.writeFile(target, encoder.encode(serializeDocument(document)))
     }),
   )
+  WireFramePrompterPanel.createOrShow(context)
 }
 
 export function deactivate(): void {}
