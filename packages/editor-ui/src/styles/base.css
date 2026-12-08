@@ -27,6 +27,9 @@
   --radius: 7px;
   --font-ui: 'Inter Variable', 'Segoe UI', sans-serif;
   --font-mono: 'Fira Code', 'Cascadia Code', monospace;
+  --syntax-key: oklch(0.5 0.16 263);
+  --syntax-string: oklch(0.52 0.13 155);
+  --syntax-number: oklch(0.55 0.15 55);
 }
 
 :root[data-theme='dark'] {
@@ -50,11 +53,14 @@
   --sheet: oklch(0.245 0.017 275);
   --element: oklch(0.28 0.022 270 / 0.9);
   --element-stroke: oklch(0.75 0.025 270);
+  --syntax-key: oklch(0.75 0.12 245);
+  --syntax-string: oklch(0.76 0.13 155);
+  --syntax-number: oklch(0.78 0.13 75);
   --shadow: 0 14px 40px oklch(0.1 0.02 275 / 0.45);
 }
 
 * { box-sizing: border-box; }
-html, body, #root { width: 100%; height: 100%; margin: 0; }
+html, body, #root { width: 100%; height: 100%; margin: 0; padding: 0; }
 html { color-scheme: light; }
 html[data-theme='dark'] { color-scheme: dark; }
 body {
