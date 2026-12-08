@@ -6,7 +6,7 @@ import type { ProposalStore } from './store'
 
 export function createWireFramePrompterMcpServer(store: ProposalStore): McpServer {
   const server = new McpServer(
-    { name: 'wireframeprompter-layout-proposals', version: '2.0.0' },
+    { name: 'wireframeprompter-layout-proposals', version: '0.1.0' },
     {
       instructions: [
         'Создавайте один или несколько LayoutProposal до реализации интерфейса в коде.',

@@ -1,0 +1,15 @@
+{
+  "displayName": "WireFramePrompter — layouts and AI review",
+  "description": "Visual wireframe builder with MCP review: the AI proposes layout variants, the user approves them, then gets a precise prompt for implementation.",
+  "viewContainerTitle": "WireFramePrompter",
+  "viewHomeName": "Designer",
+  "welcomeContent": "Build wireframe layouts and turn them into prompts for AI.\n[Open the designer](command:wfp.open)\n[Create a layout](command:wfp.new)",
+  "mcpProposalsLabel": "WireFramePrompter: layout proposals",
+  "command.open": "WFP: Open designer",
+  "command.new": "WFP: Create layout",
+  "command.insertPrompt": "WFP: Insert prompt into the active editor",
+  "command.insertChat": "WFP: Insert layout into chat",
+  "command.copyPrompt": "WFP: Copy the ready prompt",
+  "command.exportProject": "WFP: Export project",
+  "command.reviewProposals": "WFP: Open layout proposals"
+}

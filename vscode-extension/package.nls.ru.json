@@ -1,0 +1,15 @@
+{
+  "displayName": "WireFramePrompter — макеты и ревью с ИИ",
+  "description": "Визуальный конструктор и MCP-ревью макетов: ИИ предлагает варианты, пользователь согласовывает, затем получает точный промпт для реализации.",
+  "viewContainerTitle": "WireFramePrompter",
+  "viewHomeName": "Конструктор",
+  "welcomeContent": "Создавайте wireframe-макеты и преобразуйте их в промпты для ИИ.\n[Открыть конструктор](command:wfp.open)\n[Создать макет](command:wfp.new)",
+  "mcpProposalsLabel": "WireFramePrompter: предложения макетов",
+  "command.open": "WFP: Открыть конструктор",
+  "command.new": "WFP: Создать макет",
+  "command.insertPrompt": "WFP: Вставить промпт в активный редактор",
+  "command.insertChat": "WFP: Вставить макет в чат",
+  "command.copyPrompt": "WFP: Скопировать готовый промпт",
+  "command.exportProject": "WFP: Экспортировать проект",
+  "command.reviewProposals": "WFP: Открыть предложения макетов"
+}

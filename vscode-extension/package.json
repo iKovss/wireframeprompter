@@ -1,14 +1,33 @@
 {
   "name": "wireframeprompter",
-  "displayName": "WireFramePrompter — макеты и ревью с ИИ",
-  "description": "Визуальный конструктор и MCP-ревью макетов: ИИ предлагает варианты, пользователь согласовывает, затем получает точный промпт для реализации.",
-  "version": "2.0.0",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "0.1.0",
   "packageManager": "pnpm@11.10.0",
   "publisher": "wireframeprompter-tools",
-  "license": "MIT",
+  "license": "Apache-2.0",
+  "homepage": "https://wireframeeditor.kovss.com",
   "repository": {
     "type": "git",
     "url": "git+ssh://git@gitlab.com/swiss-army-man/wireframeprompter.git"
+  },
+  "bugs": {
+    "url": "https://gitlab.com/swiss-army-man/wireframeprompter/-/issues"
+  },
+  "keywords": [
+    "wireframe",
+    "mockup",
+    "prototype",
+    "layout",
+    "prompt",
+    "llm",
+    "ai",
+    "mcp",
+    "design"
+  ],
+  "galleryBanner": {
+    "color": "#151B2C",
+    "theme": "dark"
   },
   "type": "module",
   "main": "./dist-extension/extension.cjs",
@@ -33,7 +52,7 @@
       "activitybar": [
         {
           "id": "wireframeprompter",
-          "title": "WireFramePrompter",
+          "title": "%viewContainerTitle%",
           "icon": "assets/activity-bar.svg"
         }
       ]
@@ -42,30 +61,30 @@
       "wireframeprompter": [
         {
           "id": "wireframeprompter.home",
-          "name": "Конструктор"
+          "name": "%viewHomeName%"
         }
       ]
     },
     "viewsWelcome": [
       {
         "view": "wireframeprompter.home",
-        "contents": "Создавайте wireframe-макеты и преобразуйте их в промпты для ИИ.\n[Открыть конструктор](command:wfp.open)\n[Создать макет](command:wfp.new)"
+        "contents": "%welcomeContent%"
       }
     ],
     "mcpServerDefinitionProviders": [
       {
         "id": "wireframeprompter.proposals",
-        "label": "WireFramePrompter: предложения макетов"
+        "label": "%mcpProposalsLabel%"
       }
     ],
     "commands": [
-      {"command": "wfp.open", "title": "WFP: Открыть конструктор", "category": "WFP"},
-      {"command": "wfp.new", "title": "WFP: Создать макет", "category": "WFP"},
-      {"command": "wfp.insertPrompt", "title": "WFP: Вставить промпт в активный редактор", "category": "WFP"},
-      {"command": "wfp.insertChat", "title": "WFP: Вставить макет в чат", "category": "WFP"},
-      {"command": "wfp.copyPrompt", "title": "WFP: Скопировать готовый промпт", "category": "WFP"},
-      {"command": "wfp.exportProject", "title": "WFP: Экспортировать проект", "category": "WFP"},
-      {"command": "wfp.reviewProposals", "title": "WFP: Открыть предложения макетов", "category": "WFP"}
+      {"command": "wfp.open", "title": "%command.open%", "category": "WFP"},
+      {"command": "wfp.new", "title": "%command.new%", "category": "WFP"},
+      {"command": "wfp.insertPrompt", "title": "%command.insertPrompt%", "category": "WFP"},
+      {"command": "wfp.insertChat", "title": "%command.insertChat%", "category": "WFP"},
+      {"command": "wfp.copyPrompt", "title": "%command.copyPrompt%", "category": "WFP"},
+      {"command": "wfp.exportProject", "title": "%command.exportProject%", "category": "WFP"},
+      {"command": "wfp.reviewProposals", "title": "%command.reviewProposals%", "category": "WFP"}
     ]
   },
   "scripts": {

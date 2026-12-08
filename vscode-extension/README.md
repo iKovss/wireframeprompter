@@ -1,98 +1,81 @@
-# WireFramePrompter — макеты и согласование с ИИ
+# WireFramePrompter — wireframes and AI review
 
-Расширение VS Code и самостоятельное браузерное приложение для визуального прототипирования интерфейсов. Работает в двух направлениях:
+[Русская версия описания](README.ru.md)
 
-- **макет → промпт:** нарисованный каркас преобразуется в Unicode/ASCII-схему, JSON с точной геометрией и готовый промпт для любой LLM;
-- **ИИ → предложения → ревью → реализация:** агент создаёт варианты через MCP, пользователь визуально сравнивает и согласовывает их, после чего агент получает финальную геометрию для реализации.
+Get the UI you expect from AI — without endless rounds of repeated explanations.
 
-Приложение само не вызывает ИИ, не генерирует HTML и не отправляет макеты во внешние сервисы. MCP работает как локальный stdio-процесс внутри текущего workspace.
+The extension automatically generates structured prompts for AI agents with a precise description of the page UI layout, based on simple wireframes you draw with primitives in the editor window. This lets you define the relative placement of page objects and the stacking order of layers. You can either sketch the mere arrangement of elements without binding them to sizes, or build a layout with exact dimensions (the precision depends on the selected grid step). The extension also gives the agent tools to visualize the layout variants it proposes, so you can visually evaluate them and agree on which one should be implemented in code.
 
-## Сборка расширения VS Code
+A visual wireframe builder for VS Code. It works in two directions:
 
-Для воспроизводимой сборки нужны Node.js 24+ и pnpm 11. Версия Node.js указана в `../.nvmrc`, а pnpm закреплена полем `packageManager`. Если pnpm недоступен, сначала выполните `corepack enable`. Команды выполняются из корня workspace:
+- **layout → prompt:** the drawn wireframe is turned into a Unicode/ASCII diagram, precise geometry JSON, and a ready-to-use prompt for any LLM;
+- **AI → proposals → review → implementation:** the agent creates layout variants via MCP, you visually compare and approve them, and only then the agent receives the final geometry for implementation.
 
-```bash
-pnpm install --frozen-lockfile
-pnpm test
-pnpm lint
-pnpm package:extension
-```
+Project website: [wireframeeditor.kovss.com](https://wireframeeditor.kovss.com)
 
-Флаг `--frozen-lockfile` сохраняет зависимости строго по корневому `pnpm-lock.yaml`. Глобально устанавливать `vsce` не требуется: пакет `@vscode/vsce` уже входит в dev-зависимости расширения. Разрешённые install-скрипты перечислены в корневом `pnpm-workspace.yaml`.
+The app itself never calls AI, generates no HTML, and sends no layouts to external services. MCP runs as a local stdio process inside the current workspace.
 
-Команда `pnpm package:extension` собирает и упаковывает только расширение:
+## Editor features
 
-1. Webview собирается отдельно в `vscode-extension/dist/` без PWA service worker.
-2. Extension Host собирается в `vscode-extension/dist-extension/extension.cjs`; VS Code API остаётся внешней зависимостью.
-3. Локальный MCP-сервер собирается в `vscode-extension/dist-extension/mcp-server.cjs` вместе с runtime-зависимостями.
-4. `vsce package --no-dependencies` — создание VSIX без каталога `node_modules`.
+- tools: select, rectangle (square with `Alt`), text, button, line, pan (including hold-`Space` panning);
+- 5/10/20/40 pt grid, snapping, and snap bypass with `Alt`;
+- single and multi selection, marquee selection;
+- moving, resizing via eight handles, proportions kept with `Shift`;
+- element label, multi-line comment, and semantic role — all included in the JSON for the agent;
+- element locking, layer ordering, copy, paste, duplicate;
+- undo/redo, 35–300% zoom, autosave to the workspace;
+- light and dark themes; UI and prompt language follow the system locale (Russian/English);
+- syntax highlighting in the ready prompt, `.txt`/`.md` download, copy, and insert into chat.
 
-Готовый файл создаётся в `vscode-extension/wireframeprompter-<версия>.vsix`; номер версии берётся из `vscode-extension/package.json`. Если VSIX не нужен, выполните `pnpm build:extension`. Упаковка выполняется локально и не публикует расширение в Marketplace.
+## Commands
 
-## Установка расширения VS Code
+- **WFP: Open designer** — open the editor in a separate tab (opens automatically on startup);
+- **WFP: Create layout** — start a new project;
+- **WFP: Copy the ready prompt** — put the result on the system clipboard;
+- **WFP: Insert prompt into the active editor** — insert the result into the last active text editor;
+- **WFP: Insert layout into chat** — pass the prompt to the current VS Code agent session without sending it;
+- **WFP: Export project** — save `.wireframeprompter.json` to a location of your choice;
+- **WFP: Open layout proposals** — show the latest MCP review request or up to four recent proposals.
 
-Требуется VS Code 1.146 или новее: в более ранних версиях нет используемого API регистрации MCP. Для сборки и отдельного запуска MCP вне расширения нужен Node.js 24+.
+Projects are autosaved to `.wireframeprompter/` inside the first workspace folder and restored when the designer is reopened. Autosave requires an open workspace; exporting via the dialog works without one.
 
-1. Соберите пакет по инструкции выше или возьмите готовый файл `wireframeprompter-2.0.0.vsix`.
-2. В VS Code откройте меню расширений → `…` → **Install from VSIX…** и выберите файл. Из корня репозитория можно также выполнить:
+## AI proposal review via MCP
 
-   ```bash
-   code --install-extension vscode-extension/wireframeprompter-2.0.0.vsix
-   ```
+The extension automatically registers the **"WireFramePrompter: layout proposals"** MCP server and passes it the first workspace folder path. No additional setup is required.
 
-3. Откройте папку workspace и нажмите значок **WireFramePrompter** на Activity Bar (боковой панели) VS Code, затем выберите **Открыть конструктор**. Также доступна команда **«WFP: Открыть конструктор»** через Command Palette (`Ctrl/Cmd+Shift+P`).
+A typical conversation with an agent:
 
-Доступные команды:
+> Create three page alternatives with `create_layout_proposal`, compare them with `compare_layout_proposals`, and show them to me with `present_layout_proposals`. Do not write any code until I accept one variant.
 
-- **Открыть конструктор** — открыть редактор отдельной вкладкой;
-- **Создать макет** — начать новый проект;
-- **Скопировать готовый промпт** — поместить результат в системный буфер;
-- **Вставить промпт в активный редактор** — вставить результат в последний активный текстовый редактор;
-- **Вставить макет в чат** — открыть чат VS Code с готовым промптом без автоматической отправки;
-- **Экспортировать проект** — сохранить `.wireframeprompter.json` в выбранное место;
-- **Открыть предложения макетов** — показать последний MCP-запрос ревью или до четырёх последних предложений.
+How it works:
 
-Проекты автоматически сохраняются в `.wireframeprompter/` внутри первой папки workspace. Последний проект восстанавливается при повторном открытии конструктора. Для сохранения необходимо открыть workspace; экспорт через диалог доступен и без него.
+1. The agent creates one or more coordinate-based variants; each is saved as `.wireframeprompter/proposals/<id>.wireframeprompter-proposal.json`.
+2. `present_layout_proposals` moves the selected variants to `in_review` and writes `.wireframeprompter/review-request.json`.
+3. The extension detects the request and opens the visual review.
+4. You compare the SVG preview, Unicode, and JSON, then choose **"Accept layout"** or **"Request changes"** and leave a comment.
+5. The agent reads the decision via `get_layout_review` and sends a new revision if needed.
+6. Only on `accepted` does the `prepare_layout_implementation` tool return the final prompt, diagram, and precise JSON. Until then, implementation is blocked.
 
-## Обратный сценарий: предложения ИИ через MCP
+Only a human can make the decision in the UI: there is no MCP tool for the agent to approve a variant on its own. The `expectedRevision` field protects against overwriting a newer revision.
 
-Расширение автоматически регистрирует MCP-сервер **«WireFramePrompter: предложения макетов»** и передаёт ему путь первой папки workspace. Дополнительная настройка в VS Code не требуется. Доступность конкретных инструментов и подтверждение их вызова управляются настройками MCP/агента в VS Code.
+### MCP tools
 
-Типовой диалог с агентом:
-
-> Создай три альтернативы страницы через `create_layout_proposal`, сравни их через `compare_layout_proposals` и покажи мне через `present_layout_proposals`. Не пиши код, пока я не приму один вариант.
-
-Порядок работы:
-
-1. Агент создаёт один или несколько документов с координатами. Каждый сохраняется как `.wireframeprompter/proposals/<id>.wireframeprompter-proposal.json`.
-2. `present_layout_proposals` переводит выбранные варианты в `in_review` и атомарно записывает `.wireframeprompter/review-request.json`.
-3. Расширение видит запрос и открывает визуальное ревью. Если вкладка не открылась, пользователь вызывает **«WFP: Открыть предложения макетов»**.
-4. Пользователь сравнивает SVG-превью, Unicode и JSON, затем выбирает **«Принять макет»** или **«Вернуть на доработку»** и оставляет комментарий.
-5. Агент читает решение через `get_layout_review`. При `changes_requested` он обновляет документ, получает новую ревизию и повторяет показ.
-6. Только при `accepted` инструмент `prepare_layout_implementation` возвращает финальный промпт, схему и точный JSON. До этого он возвращает ошибку с блокировкой реализации.
-
-Решение принимает только человек в UI: MCP-инструмента для самостоятельного одобрения варианта агентом нет. Поле `expectedRevision` защищает от перезаписи более новой ревизии при параллельной работе.
-
-### Инструменты MCP
-
-| Инструмент | Назначение |
+| Tool | Purpose |
 |---|---|
-| `create_layout_proposal` | Создать предложение, сохранить документ, получить id, схему и JSON. |
-| `update_layout_proposal` | Изменить описание или геометрию; новая геометрия сбрасывает прежнее решение. |
-| `list_layout_proposals` | Получить компактный список с фильтрами `groupId` и `status`. |
-| `get_layout_proposal` | Получить полный документ и представления выбранного варианта. |
-| `compare_layout_proposals` | Сравнить 2–4 варианта и их различия. |
-| `present_layout_proposals` | Отправить 1–4 варианта на визуальное ревью пользователю. |
-| `get_layout_review` | Проверить статус, ревизию и комментарий пользователя. |
-| `prepare_layout_implementation` | Получить материалы реализации только для принятого варианта. |
+| `create_layout_proposal` | Create a proposal, save the document, get its id, diagram, and JSON. |
+| `update_layout_proposal` | Change the description or geometry; new geometry resets the previous decision. |
+| `list_layout_proposals` | Get a compact list with `groupId` and `status` filters. |
+| `get_layout_proposal` | Get the full document and representations of the selected variant. |
+| `compare_layout_proposals` | Compare 2–4 variants and their differences. |
+| `present_layout_proposals` | Send 1–4 variants to the user's visual review. |
+| `get_layout_review` | Check the status, revision, and user comment. |
+| `prepare_layout_implementation` | Get implementation materials only for an accepted variant. |
 
-Все инструменты возвращают текстовый fallback и `structuredContent`. Ресурс `wireframeprompter://proposals` содержит JSON-список предложений для MCP-клиентов с поддержкой ресурсов.
+All tools return a text fallback and `structuredContent`. The `wireframeprompter://proposals` resource contains a JSON list of proposals.
 
-Статусы: `draft`, `in_review`, `accepted`, `changes_requested`, `archived`. Статус `archived` зарезервирован форматом; отдельный инструмент архивирования в текущей версии не предусмотрен.
+### Connecting MCP manually
 
-### Подключение собранного MCP вручную
-
-Для совместимого MCP-клиента без расширения используйте `dist-extension/mcp-server.cjs`. Пример portable-конфигурации VS Code/Copilot:
+For an MCP-compatible client without the extension, use `dist-extension/mcp-server.cjs` from the installed extension:
 
 ```json
 {
@@ -109,150 +92,25 @@ pnpm package:extension
 }
 ```
 
-`WIREFRAMEPROMPTER_WORKSPACE` обязателен и должен быть абсолютным путём. Это локальный процесс, а не сетевой сервер; регистрация, облако и внешние учётные данные не используются. Автоматическое открытие Webview по `review-request.json` доступно именно через расширение VS Code; другие клиенты получат путь к запросу и команду в текстовом результате.
+`WIREFRAMEPROMPTER_WORKSPACE` is required and must be an absolute path.
 
-## Браузерный режим
+## Output formats
 
-```bash
-pnpm --filter @wireframeprompter/web dev
-```
+- **Diagram:** Unicode (`┌`, `─`, `┼`) or ASCII (`+`, `-`, `|`).
+- **Geometry JSON:** `wfp-layout` v1 format — base viewport, elements with `bounds`, `zIndex`, `role`, `label`, and `comment`. The origin is the top-left corner; units are document points.
+- **Prompt:** requires implementation in the current project's stack and explains requirement priorities, `role`/`label`/`comment` semantics, and meaningful responsiveness. The language follows the system locale. The prompt can be edited manually before copying.
 
-Production-версия:
+Projects are saved as `.wireframeprompter.json` (`wireframeprompter-layout` v1 format), proposals as `.wireframeprompter-proposal.json` (`wireframeprompter-layout-proposal` v1 format). Element types: `rectangle`, `square`, `line`, `text`; a line has an end point `x2`/`y2`.
 
-```bash
-pnpm build:web
-pnpm --filter @wireframeprompter/web preview
-```
+## Requirements
 
-Браузерная версия сохраняет один текущий проект и импортированные предложения в `localStorage` конкретного браузера. Кнопка **«Открыть»** принимает как `.wireframeprompter.json`, так и `.wireframeprompter-proposal.json`: предложение открывается в том же интерфейсе ревью, решения сохраняются локально, а кнопка экспорта скачивает обновлённый файл. Браузерный режим не запускает MCP и не наблюдает за workspace; обмен с внешним агентом выполняется через экспорт/импорт файла.
+- VS Code 1.146 or newer — the MCP registration API is used;
+- an open workspace folder — for autosave and proposal handling.
 
-Для постоянного хранения нескольких проектов используйте экспорт `.wireframeprompter.json`. Данные не синхронизируются между устройствами; очистка данных браузера удаляет автосохранение и ревью. Приложение можно установить на домашний экран как PWA.
+## Privacy
 
-## Возможности редактора
+No cloud sync, no remote backend, no external credentials: layouts and proposals are stored locally in the workspace, and MCP is a local stdio process, not a network service.
 
-- линия, прямоугольник с построением квадрата через `Alt`, текст, выделение и панорамирование;
-- две пунктирные диагонали у каждого прямоугольника и квадрата на холсте и в превью;
-- сетка 5/10/20/40 pt, snap и отключение snap через `Alt`;
-- одиночное и множественное выделение, выделение рамкой;
-- перемещение, resize за восемь маркеров, сохранение пропорций через `Shift`;
-- числовое редактирование координат и размеров;
-- многострочный комментарий к элементу с сохранением в JSON для агента;
-- блокировка элементов и изменение порядка слоёв;
-- копирование, вставка, дублирование, удаление;
-- undo/redo, масштаб 35–300%, автосохранение;
-- светлая и тёмная темы, клавиатурное и сенсорное управление;
-- адаптивный интерфейс: на мобильном редактор и результат разделены, свойства открываются в drawer.
+## License
 
-## Форматы результата
-
-### Схема
-
-Unicode использует настоящие углы и соединения (`┌`, `─`, `┼`), ASCII — `+`, `-`, `|`. В редакторе используется плотность 100%; программный генератор также поддерживает 75/50/35/25% для MCP. Диагональные линии обозначаются точками `•` или звёздочками `*`.
-
-### JSON геометрии
-
-JSON реализации имеет формат `wfp-layout` v1 и содержит базовый viewport, элементы с `bounds`, `zIndex`, `role`, `label` и `comment`. Абсолютная геометрия основная; проценты, `gridSize` и редакторские диагонали не передаются в реализацию. Начало координат — левый верхний угол, единицы — документные пункты. Для линии сохраняется конечная точка `end`. Опция «Не включать размеры в промпт» удаляет viewport и размеры из `bounds`, сохраняя позиции.
-
-### Промпт
-
-Промпт требует реализации в стеке текущего проекта и объясняет приоритет требований, семантику `role`/`label`/`comment`, базовую геометрию и осмысленную адаптивность. Язык определяется системной локалью, технология не навязывается. JSON включён всегда, текстовая схема добавляется только при явном программном override. Готовый промпт можно вручную отредактировать; копирование, скачивание `.txt`/`.md`, сброс правок и вставка в чат выполняются из панели свойств.
-
-## Формат проекта `.wireframeprompter.json`
-
-```json
-{
-  "format": "wireframeprompter-layout",
-  "version": 1,
-  "id": "layout-…",
-  "name": "Новый макет",
-  "width": 960,
-  "height": 640,
-  "gridSize": 20,
-  "showGrid": true,
-  "elements": [
-    {
-      "id": "rectangle-…",
-      "type": "rectangle",
-      "x": 0,
-      "y": 0,
-      "width": 960,
-      "height": 80,
-      "label": "Шапка",
-      "comment": "Условия отображения, анимация и другое поведение",
-      "role": "header",
-      "z": 0,
-      "locked": false
-    }
-  ],
-  "settings": {
-    "style": "unicode",
-    "density": 75,
-    "language": "ru",
-    "target": "HTML + CSS",
-    "responsive": true,
-    "instructions": ""
-  },
-  "createdAt": "ISO-8601",
-  "updatedAt": "ISO-8601"
-}
-```
-
-Типы элементов: `rectangle`, `square`, `line`, `text`. У линии есть `x2` и `y2`. Импорт проверяет формат, версию, размеры и обязательные поля элементов. Прежние `.karkas.json` и `.karkas-proposal.json` также поддерживаются и после открытия нормализуются в формат WireFramePrompter.
-
-## Формат предложения `.wireframeprompter-proposal.json`
-
-Предложение версионируется отдельно от документа:
-
-```json
-{
-  "format": "wireframeprompter-layout-proposal",
-  "version": 1,
-  "id": "proposal-…",
-  "groupId": "review-…",
-  "title": "Компактная навигация",
-  "summary": "Чем вариант отличается",
-  "rationale": "Почему агент предлагает такую структуру",
-  "document": { "format": "wireframeprompter-layout", "version": 1 },
-  "status": "in_review",
-  "revision": 1,
-  "feedback": {
-    "comment": "Комментарий пользователя",
-    "updatedAt": "ISO-8601"
-  },
-  "createdAt": "ISO-8601",
-  "updatedAt": "ISO-8601"
-}
-```
-
-В реальном файле `document` содержит полный `.wireframeprompter.json`-документ, а не сокращение из примера. При изменении геометрии `revision` увеличивается, статус возвращается в `draft`, прежний `feedback` удаляется.
-
-## Архитектура
-
-- `../packages/core/src/` — независимое ядро: документ, предложения и ревизии, операции, геометрия, схема, JSON, промпт, валидация. Не импортирует DOM, React, localStorage, Node.js или VS Code API.
-- `../packages/editor-ui/src/` — общий React UI, компоненты, hooks, стили и типы host adapter; продукт передаёт собственный host через props.
-- `../web/src/` — browser entry point и localStorage/download adapter; PWA принадлежит только web-продукту.
-- `webview/src/` — VS Code Webview entry point и `acquireVsCodeApi` adapter; здесь нет регистрации service worker.
-- `src/mcp/` — MCP SDK v2, отдельные Zod-схемы, группы инструментов, формирование результатов, атомарное workspace-хранилище и протокольные тесты.
-- `src/extension/` — Extension Host entry point, Webview-панель, workspace-операции, команды, MCP provider и watcher запросов ревью.
-- `dist/` — Webview assets, собранные независимо от browser/PWA.
-- `dist-extension/extension.cjs` — Extension Host entry point; VS Code API остаётся external.
-- `dist-extension/mcp-server.cjs` — автономный stdio MCP-сервер со всеми runtime-зависимостями в bundle.
-
-## Сборка и проверка
-
-```bash
-pnpm test                # ядро + MCP protocol/client tests
-pnpm build:extension     # только VS Code Webview, Extension Host и MCP
-pnpm package:extension   # VSIX без node_modules
-```
-
-Проходят 14 модульных и протокольных тестов: ядро, создание и сравнение предложений, защита ревизий, запрос ревью, блокировка непринятой реализации и чтение MCP-ресурса. Отдельно проверен реальный запуск собранного `mcp-server.cjs` через `StdioClientTransport`: клиент получает 8 инструментов и успешно создаёт предложение.
-
-Браузерный сценарий включает создание и редактирование макета, схему, JSON, буфер, экспорт, восстановление, мобильный drawer, импорт предложения, переключение вариантов, Unicode/JSON-представления, возврат на доработку и принятие. Проверены ширины 375, 390, 430, 1024 и 1440 px; горизонтального переполнения страницы и ошибок консоли не обнаружено. `pnpm audit --prod` не сообщает об уязвимостях production-зависимостей.
-
-## Ограничения
-
-- Нет облачной синхронизации, совместного редактирования и удалённого backend. MCP — локальный stdio-процесс, а не постоянный сетевой сервис.
-- Браузерный режим обменивается предложениями файлами и не может автоматически читать `.wireframeprompter/proposals/` или уведомлять MCP-клиента.
-- Диагональные линии в текстовой схеме упрощаются до последовательности точек; точная геометрия сохраняется в JSON.
-- Автоматический запуск в настоящем VS Code Extension Host в среде сборки недоступен: проверены TypeScript-сборка, Extension Host bundle и содержимое VSIX, а общий UI — в Chromium.
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). See the `LICENSE` file.
