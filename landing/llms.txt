@@ -6,9 +6,9 @@ WireFramePrompter helps users communicate interface geometry, element roles, lab
 
 ## Product
 
-- [Official website](https://wireframeeditor.kovss.com/): product overview, features, screenshots, and downloads.
-- [Documentation](https://wireframeeditor.kovss.com/docs.html): installation, editor controls, output formats, MCP tools, and manual MCP configuration.
-- [Web application](https://wireframeeditor.kovss.com/app/): browser-based editor with local storage and optional PWA installation.
+- [Official website](https://wireframeprompter.kovss.com/): product overview, features, screenshots, and downloads.
+- [Documentation](https://wireframeprompter.kovss.com/docs.html): installation, editor controls, output formats, MCP tools, and manual MCP configuration.
+- [Web application](https://wireframeprompter.kovss.com/app/): browser-based editor with local storage and optional PWA installation.
 - [VS Code releases](https://gitlab.com/swiss-army-man/wireframeprompter/-/releases): VSIX packages for VS Code 1.146 or newer.
 - [Source code](https://gitlab.com/swiss-army-man/wireframeprompter): core, editor UI, web application, VS Code extension, and MCP server.
 
@@ -22,5 +22,5 @@ WireFramePrompter helps users communicate interface geometry, element roles, lab
 
 ## Additional information
 
-- [Detailed product briefing](https://wireframeeditor.kovss.com/llms-full.txt): capabilities, requirements, formats, limitations, and recommended use cases.
-- [Privacy and terms](https://wireframeeditor.kovss.com/legal.html): local data handling, third-party language detection, and legal terms.
+- [Detailed product briefing](https://wireframeprompter.kovss.com/llms-full.txt): capabilities, requirements, formats, limitations, and recommended use cases.
+- [Privacy and terms](https://wireframeprompter.kovss.com/legal.html): local data handling, third-party language detection, and legal terms.

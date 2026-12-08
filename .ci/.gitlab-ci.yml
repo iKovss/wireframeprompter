@@ -11,7 +11,7 @@
 #   - теги ранера: docker (по умолчанию) и docker, deploy (для джобы deploy);
 #   - переменные GitLab CI/CD (Settings → CI/CD → Variables):
 #       BASE_DIR    — корень приложения на хосте (/opt/apps/wireframeprompter)
-#       DOMAIN_NAME — публичный домен (wireframeeditor.kovss.com)
+#       DOMAIN_NAME — публичный домен (wireframeprompter.kovss.com)
 #       HOST        — адрес прод-хоста (<deploy-host>)
 #       WEB_PORT    — порт UI на loopback хоста (<web-port>)
 #   - настройки лежат на хосте в $BASE_DIR/shared/.env; имя docker-сети traefik

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://wireframeeditor.kovss.com/sitemap.xml
+Sitemap: https://wireframeprompter.kovss.com/sitemap.xml

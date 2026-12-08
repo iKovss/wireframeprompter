@@ -4,9 +4,9 @@
   "description": "%description%",
   "version": "0.1.0",
   "packageManager": "pnpm@11.10.0",
-  "publisher": "wireframeprompter-tools",
+  "publisher": "KOVSS",
   "license": "Apache-2.0",
-  "homepage": "https://wireframeeditor.kovss.com",
+  "homepage": "https://wireframeprompter.kovss.com",
   "repository": {
     "type": "git",
     "url": "git+ssh://git@gitlab.com/swiss-army-man/wireframeprompter.git"

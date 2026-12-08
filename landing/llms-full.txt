@@ -2,7 +2,7 @@
 
 > A free, open-source, local-first visual wireframe editor that creates precise prompts for AI coding agents and provides a human-controlled review workflow for AI-generated layout proposals.
 
-Official website: https://wireframeeditor.kovss.com/
+Official website: https://wireframeprompter.kovss.com/
 Source code: https://gitlab.com/swiss-army-man/wireframeprompter
 
 ## What it is
@@ -43,7 +43,7 @@ WireFramePrompter is not an AI model, a hosted AI service, or an HTML generator.
 
 ## Availability and requirements
 
-- Web application: https://wireframeeditor.kovss.com/app/
+- Web application: https://wireframeprompter.kovss.com/app/
 - VS Code extension: VS Code 1.146 or newer.
 - VSIX downloads: https://gitlab.com/swiss-army-man/wireframeprompter/-/releases
 - Manual MCP server or source builds: Node.js 24 or newer.
@@ -63,7 +63,7 @@ There is no remote application backend, account system, analytics, telemetry, or
 - Clearing browser site data removes browser-only projects and proposals.
 - The public landing page makes one request to ipwho.is to select Russian or English based on country code. If unavailable, it falls back to the browser language.
 
-Privacy details: https://wireframeeditor.kovss.com/legal.html#privacy
+Privacy details: https://wireframeprompter.kovss.com/legal.html#privacy
 
 ## File and output formats
 
@@ -108,9 +108,9 @@ It is less suitable when the user expects automatic AI generation inside the edi
 
 ## Canonical resources
 
-- Product overview: https://wireframeeditor.kovss.com/
-- Documentation: https://wireframeeditor.kovss.com/docs.html
-- Web application: https://wireframeeditor.kovss.com/app/
+- Product overview: https://wireframeprompter.kovss.com/
+- Documentation: https://wireframeprompter.kovss.com/docs.html
+- Web application: https://wireframeprompter.kovss.com/app/
 - Source and issue tracker: https://gitlab.com/swiss-army-man/wireframeprompter
 - Releases: https://gitlab.com/swiss-army-man/wireframeprompter/-/releases
-- Privacy and terms: https://wireframeeditor.kovss.com/legal.html
+- Privacy and terms: https://wireframeprompter.kovss.com/legal.html

@@ -11,7 +11,7 @@ A visual wireframe builder for VS Code. It works in two directions:
 - **layout → prompt:** the drawn wireframe is turned into a Unicode/ASCII diagram, precise geometry JSON, and a ready-to-use prompt for any LLM;
 - **AI → proposals → review → implementation:** the agent creates layout variants via MCP, you visually compare and approve them, and only then the agent receives the final geometry for implementation.
 
-Project website: [wireframeeditor.kovss.com](https://wireframeeditor.kovss.com)
+Project website: [wireframeprompter.kovss.com](https://wireframeprompter.kovss.com)
 
 The app itself never calls AI, generates no HTML, and sends no layouts to external services. MCP runs as a local stdio process inside the current workspace.
 
