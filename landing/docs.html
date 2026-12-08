@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru" data-doc-title="docs.title">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Документация — WireFramePrompter</title>
+  <meta name="description" content="Документация WireFramePrompter: установка, редактор, форматы результата, MCP-ревью предложений." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+  <script src="i18n.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html" aria-label="WireFramePrompter">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="2" stroke="currentColor" stroke-width="2" />
+        <path d="M3 5L21 19M21 5L3 19" stroke="#8a93a6" stroke-width="0.5" stroke-dasharray="0.8 0.8" />
+        <path d="M4 4H8V20H4Q2 20 2 18V6Q2 4 4 4Z" fill="var(--surface, #ffffff)" stroke="currentColor" stroke-width="2" />
+        <path d="M3 5L7 19M7 5L3 19" stroke="#8a93a6" stroke-width="0.5" stroke-dasharray="0.8 0.8" />
+      </svg>
+      WireFramePrompter
+    </a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <a href="docs.html" data-i18n="footer.docs">Документация</a>
+      <a href="index.html#download" data-i18n="nav.download">Скачать</a>
+      <a href="/app/" data-i18n="nav.useWeb">Использовать в вебе</a>
+      <button class="theme-toggle" type="button" onclick="toggleLandingTheme()" data-i18n-aria="theme.toggle" aria-label="Переключить тему">
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section>
+    <div class="container">
+      <h1 class="section-title" data-i18n="docs.title">Документация</h1>
+      <p class="section-sub"><a href="index.html" data-i18n="legal.home">Главная</a></p>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="container">
+      <h2 class="section-title" data-i18n="docs.install.title">Установка</h2>
+      <div class="legal-text">
+        <p data-i18n="docs.install.p1"></p>
+        <p data-i18n="docs.install.p2"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="editor">
+    <div class="container">
+      <h2 class="section-title" data-i18n="docs.editor.title">Редактор</h2>
+      <div class="legal-text">
+        <p data-i18n="docs.editor.p1"></p>
+        <p data-i18n="docs.editor.p2"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="output">
+    <div class="container">
+      <h2 class="section-title" data-i18n="docs.output.title">Форматы результата</h2>
+      <div class="legal-text">
+        <p data-i18n="docs.output.p1"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="mcp">
+    <div class="container">
+      <h2 class="section-title" data-i18n="docs.mcp.title">Ревью предложений через MCP</h2>
+      <div class="legal-text">
+        <p data-i18n="docs.mcp.p1"></p>
+      </div>
+      <table class="docs-table">
+        <thead>
+          <tr><th data-i18n="docs.mcp.tool">Инструмент</th><th data-i18n="docs.mcp.purpose">Назначение</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>create_layout_proposal</code></td><td data-i18n="docs.tool.create"></td></tr>
+          <tr><td><code>update_layout_proposal</code></td><td data-i18n="docs.tool.update"></td></tr>
+          <tr><td><code>list_layout_proposals</code></td><td data-i18n="docs.tool.list"></td></tr>
+          <tr><td><code>get_layout_proposal</code></td><td data-i18n="docs.tool.get"></td></tr>
+          <tr><td><code>compare_layout_proposals</code></td><td data-i18n="docs.tool.compare"></td></tr>
+          <tr><td><code>present_layout_proposals</code></td><td data-i18n="docs.tool.present"></td></tr>
+          <tr><td><code>get_layout_review</code></td><td data-i18n="docs.tool.review"></td></tr>
+          <tr><td><code>prepare_layout_implementation</code></td><td data-i18n="docs.tool.prepare"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="manual">
+    <div class="container">
+      <h2 class="section-title" data-i18n="docs.manual.title">Подключение MCP вручную</h2>
+      <div class="legal-text">
+        <p data-i18n="docs.manual.p1"></p>
+      </div>
+      <pre class="docs-code"><code>{
+  "mcpServers": {
+    "wireframeprompter": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/absolute/path/to/dist-extension/mcp-server.cjs"],
+      "env": {
+        "WIREFRAMEPROMPTER_WORKSPACE": "/absolute/path/to/workspace"
+      }
+    }
+  }
+}</code></pre>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span data-i18n="footer.rights">© 2026 WireFramePrompter</span>
+    <nav aria-label="Ссылки в подвале">
+      <a href="index.html" data-i18n="legal.home">Главная</a>
+      <a href="legal.html" data-i18n="legal.title">Правовая информация</a>
+      <a href="/app/" data-i18n="footer.web">Веб-версия</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru" data-doc-title="legal.title">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WireFramePrompter — ожидаемый UI от ИИ по вашему макету</title>
+  <meta name="description" content="Визуальный конструктор wireframe-макетов для VS Code и браузера: структурированные промпты для ИИ-агента с точной геометрией, ревью вариантов от ИИ через MCP." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+  <script src="i18n.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html" aria-label="WireFramePrompter">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="2" stroke="currentColor" stroke-width="2" />
+        <path d="M3 5L21 19M21 5L3 19" stroke="#8a93a6" stroke-width="0.5" stroke-dasharray="0.8 0.8" />
+        <path d="M4 4H8V20H4Q2 20 2 18V6Q2 4 4 4Z" fill="var(--surface, #ffffff)" stroke="currentColor" stroke-width="2" />
+        <path d="M3 5L7 19M7 5L3 19" stroke="#8a93a6" stroke-width="0.5" stroke-dasharray="0.8 0.8" />
+      </svg>
+      WireFramePrompter
+    </a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <a href="docs.html" data-i18n="footer.docs">Документация</a>
+      <a href="index.html#download" data-i18n="nav.download">Скачать</a>
+      <a href="/app/" data-i18n="nav.useWeb">Использовать в вебе</a>
+      <button class="theme-toggle" type="button" onclick="toggleLandingTheme()" data-i18n-aria="theme.toggle" aria-label="Переключить тему">
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<main id="top">
+  <section>
+    <div class="container">
+      <h1 class="section-title" data-i18n="legal.title">Правовая информация</h1>
+      <p class="section-sub"><a href="index.html" data-i18n="legal.home">Главная</a></p>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="container">
+      <h2 class="section-title" data-i18n="privacy.title">Политика конфиденциальности</h2>
+      <div class="legal-text">
+        <p data-i18n="privacy.p1">Мы не собираем персональные данные: на сайте и в приложении нет аккаунтов, аналитики и телеметрии. Макеты и предложения хранятся только локально — расширение VS Code сохраняет их в папку .wireframeprompter/ вашего workspace, веб-версия — в localStorage браузера; очистка данных браузера удаляет их безвозвратно.</p>
+        <p data-i18n="privacy.p2">Для выбора языка этой страницы (русский/английский) выполняется один запрос к сервису ipwho.is, который по IP-адресу возвращает только код страны; ответ не сохраняется и никуда дальше не передаётся. Если сервис недоступен, используется язык браузера.</p>
+        <p data-i18n="privacy.p3">Ссылки на GitLab и VS Code Marketplace ведут на внешние ресурсы с собственными политиками конфиденциальности. Вопросы о данных и приватности можно задать через issues в репозитории GitLab.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="terms">
+    <div class="container">
+      <h2 class="section-title" data-i18n="terms.title">Условия использования</h2>
+      <div class="legal-text">
+        <p data-i18n="terms.p1">WireFramePrompter предоставляется «как есть» (AS IS), без каких-либо гарантий, на условиях Apache License 2.0. Используя сайт или расширение, вы принимаете эти условия.</p>
+        <p data-i18n="terms.p2">Вы отвечаете за содержимое своих макетов и за использование ИИ-агентов с полученными промптами. Авторы не несут ответственности за убытки, возникшие в результате использования продукта, в объёме, допускаемом законом и лицензией.</p>
+        <p data-i18n="terms.p3">Проект не связан с Microsoft, GitHub и GitLab и не является их продуктом. Функциональность может изменяться в новых версиях без предварительного уведомления.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span data-i18n="footer.rights">© 2026 WireFramePrompter</span>
+    <nav aria-label="Ссылки в подвале">
+      <a href="index.html" data-i18n="legal.home">Главная</a>
+      <a href="docs.html" data-i18n="footer.docs">Документация</a>
+      <a href="/app/" data-i18n="footer.web">Веб-версия</a>
+    </nav>
+  </div>
+</footer>
+<script src="compare.js"></script>
+</body>
+</html>
