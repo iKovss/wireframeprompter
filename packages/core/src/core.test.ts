@@ -9,7 +9,10 @@ import {
   generatePrompt,
   generateScheme,
   moveElements,
+  nextColorKey,
   parseDocument,
+  pastelFill,
+  PASTEL_PALETTE,
   reorderElements,
   resizeElement,
   serializeDocument,
@@ -122,5 +125,39 @@ describe('сериализация', () => {
     expect(() => parseDocument('{')).toThrow('корректный JSON')
     expect(() => parseDocument('{"format":"other"}')).toThrow('не проект')
     expect(() => parseDocument('{"format":"wireframeprompter-layout","version":99}')).toThrow('не поддерживается')
+  })
+})
+
+describe('настройки редактора и цветовая идентификация', () => {
+  it('создаёт документ с размерами и сеткой по умолчанию', () => {
+    const custom = createDocument('Тест', { width: 1280, height: 800, gridSize: 10 })
+    expect(custom.width).toBe(1280)
+    expect(custom.height).toBe(800)
+    expect(custom.gridSize).toBe(10)
+    const fallback = createDocument()
+    expect(fallback.width).toBe(1920)
+    expect(fallback.gridSize).toBe(20)
+  })
+
+  it('назначает цветовые ключи по очереди и держит их в палитре', () => {
+    const doc = createDocument()
+    expect(nextColorKey(doc)).toBe(0)
+    const first = createElement('rectangle', { x: 0, y: 0 }, { x: 20, y: 20 }, 0, 20)
+    first.colorKey = nextColorKey(doc)
+    doc.elements.push(first)
+    expect(nextColorKey(doc)).toBe(1)
+    expect(pastelFill(0)).toBe(PASTEL_PALETTE[0])
+    expect(pastelFill(PASTEL_PALETTE.length)).toBe(PASTEL_PALETTE[0])
+    expect(pastelFill(-1)).toBe(PASTEL_PALETTE[PASTEL_PALETTE.length - 1])
+    expect(pastelFill(3)).toContain('oklch')
+  })
+
+  it('сохраняет colorKey элемента через сериализацию', () => {
+    const doc = createDocument()
+    const element = createElement('rectangle', { x: 0, y: 0 }, { x: 40, y: 40 }, 0, 20)
+    element.colorKey = 5
+    doc.elements.push(element)
+    const restored = parseDocument(serializeDocument(doc))
+    expect(restored.elements[0].colorKey).toBe(5)
   })
 })

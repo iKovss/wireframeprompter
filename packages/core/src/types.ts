@@ -24,9 +24,48 @@ export interface LayoutElement {
   role?: string
   z: number
   locked: boolean
+  /** Индекс пастельного цвета цветовой идентификации блоков. */
+  colorKey?: number
   /** Line end point. Other elements use x/y + width/height. */
   x2?: number
   y2?: number
+}
+
+/** Пастельная палитра цветовой идентификации (та же прозрачность, что у --element). */
+export const PASTEL_PALETTE = [
+  'oklch(0.9 0.07 25 / 0.88)',
+  'oklch(0.9 0.08 60 / 0.88)',
+  'oklch(0.9 0.08 110 / 0.88)',
+  'oklch(0.9 0.07 160 / 0.88)',
+  'oklch(0.9 0.07 200 / 0.88)',
+  'oklch(0.9 0.08 250 / 0.88)',
+  'oklch(0.9 0.07 290 / 0.88)',
+  'oklch(0.9 0.07 330 / 0.88)',
+] as const
+
+export function pastelFill(colorKey: number): string {
+  return PASTEL_PALETTE[((colorKey % PASTEL_PALETTE.length) + PASTEL_PALETTE.length) % PASTEL_PALETTE.length]
+}
+
+/** Прикладные настройки редактора: хранятся отдельно от документа. */
+export interface EditorPrefs {
+  canvasWidth: number
+  canvasHeight: number
+  gridSize: number
+  sheetBackground: 'theme' | 'light' | 'dark' | 'gray'
+  colorCoding: boolean
+  autoSelectTool: boolean
+  rmbRepeatTool: boolean
+}
+
+export const DEFAULT_EDITOR_PREFS: EditorPrefs = {
+  canvasWidth: 1920,
+  canvasHeight: 1080,
+  gridSize: 20,
+  sheetBackground: 'theme',
+  colorCoding: true,
+  autoSelectTool: true,
+  rmbRepeatTool: true,
 }
 
 export interface ExportSettings {

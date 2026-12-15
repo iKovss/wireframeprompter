@@ -1,6 +1,7 @@
 import {
   DOCUMENT_FORMAT,
   DOCUMENT_VERSION,
+  PASTEL_PALETTE,
   type LayoutDocument,
   type LayoutElement,
   type ElementType,
@@ -23,16 +24,22 @@ export function snap(value: number, gridSize: number, enabled = true): number {
   return enabled ? Math.round(value / gridSize) * gridSize : Math.round(value * 100) / 100
 }
 
-export function createDocument(name = 'Новый макет'): LayoutDocument {
+export interface DocumentOptions {
+  width?: number
+  height?: number
+  gridSize?: number
+}
+
+export function createDocument(name = 'Новый макет', options?: DocumentOptions): LayoutDocument {
   const now = new Date().toISOString()
   return {
     format: DOCUMENT_FORMAT,
     version: DOCUMENT_VERSION,
     id: createId('layout'),
     name,
-    width: 1920,
-    height: 1080,
-    gridSize: 20,
+    width: options?.width ?? 1920,
+    height: options?.height ?? 1080,
+    gridSize: options?.gridSize ?? 20,
     showGrid: true,
     elements: [],
     settings: {
@@ -47,6 +54,11 @@ export function createDocument(name = 'Новый макет'): LayoutDocument {
     createdAt: now,
     updatedAt: now,
   }
+}
+
+/** Следующий индекс пастельной палитры для цветовой идентификации блоков. */
+export function nextColorKey(document: LayoutDocument): number {
+  return document.elements.filter((element) => element.colorKey !== undefined).length % PASTEL_PALETTE.length
 }
 
 export function createElement(
