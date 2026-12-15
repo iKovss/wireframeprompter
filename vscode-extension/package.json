@@ -2,7 +2,7 @@
   "name": "wireframeprompter",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "packageManager": "pnpm@11.10.0",
   "publisher": "KOVSS",
   "license": "Apache-2.0",
@@ -36,7 +36,10 @@
     "node": ">=24.0.0",
     "vscode": "^1.146.0"
   },
-  "categories": ["Other", "Visualization"],
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
   "activationEvents": [
     "onCommand:wfp.open",
     "onCommand:wfp.new",
@@ -78,13 +81,41 @@
       }
     ],
     "commands": [
-      {"command": "wfp.open", "title": "%command.open%", "category": "WFP"},
-      {"command": "wfp.new", "title": "%command.new%", "category": "WFP"},
-      {"command": "wfp.insertPrompt", "title": "%command.insertPrompt%", "category": "WFP"},
-      {"command": "wfp.insertChat", "title": "%command.insertChat%", "category": "WFP"},
-      {"command": "wfp.copyPrompt", "title": "%command.copyPrompt%", "category": "WFP"},
-      {"command": "wfp.exportProject", "title": "%command.exportProject%", "category": "WFP"},
-      {"command": "wfp.reviewProposals", "title": "%command.reviewProposals%", "category": "WFP"}
+      {
+        "command": "wfp.open",
+        "title": "%command.open%",
+        "category": "WFP"
+      },
+      {
+        "command": "wfp.new",
+        "title": "%command.new%",
+        "category": "WFP"
+      },
+      {
+        "command": "wfp.insertPrompt",
+        "title": "%command.insertPrompt%",
+        "category": "WFP"
+      },
+      {
+        "command": "wfp.insertChat",
+        "title": "%command.insertChat%",
+        "category": "WFP"
+      },
+      {
+        "command": "wfp.copyPrompt",
+        "title": "%command.copyPrompt%",
+        "category": "WFP"
+      },
+      {
+        "command": "wfp.exportProject",
+        "title": "%command.exportProject%",
+        "category": "WFP"
+      },
+      {
+        "command": "wfp.reviewProposals",
+        "title": "%command.reviewProposals%",
+        "category": "WFP"
+      }
     ]
   },
   "scripts": {

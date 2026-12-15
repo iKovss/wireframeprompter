@@ -10,3 +10,6 @@ vscode-extension/dist/
 vscode-extension/dist-extension/
 **/*.tsbuildinfo
 coverage/
+
+# Локальные автосохранения редактора в workspace
+.wireframeprompter/
