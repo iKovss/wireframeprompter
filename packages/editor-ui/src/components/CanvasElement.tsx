@@ -22,6 +22,8 @@ interface CanvasElementProps {
   selected: boolean
   singleSelected: boolean
   zoom: number
+  /** Пастельная заливка цветовой идентификации; undefined — заливка по теме. */
+  colorFill?: string
   onPointerDown: (event: ReactPointerEvent<SVGElement>, element: LayoutElement) => void
   onDoubleClick: (event: ReactMouseEvent<SVGGElement>, id: string) => void
   onLabelChange: (label: string) => void
@@ -33,6 +35,7 @@ export function CanvasElement({
   selected,
   singleSelected,
   zoom,
+  colorFill,
   onPointerDown,
   onDoubleClick,
   onLabelChange,
@@ -73,6 +76,7 @@ export function CanvasElement({
             height={element.height}
             rx={6}
             className="canvas-block canvas-button"
+            style={colorFill ? { fill: colorFill } : undefined}
           />
           <text className="canvas-button-label" x={element.x + element.width / 2} y={element.y + element.height / 2 + 5}>
             {element.label || t('tool.button')}
@@ -86,6 +90,7 @@ export function CanvasElement({
             width={element.width}
             height={element.height}
             className="canvas-block"
+            style={colorFill ? { fill: colorFill } : undefined}
           />
           <ClosedShapeDiagonals element={element} className="canvas-diagonal" />
           {element.label && (

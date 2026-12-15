@@ -14,7 +14,7 @@ import {
 import { ProposalStore } from '../mcp/store'
 import { insertIntoChat, insertIntoEditor } from './editor'
 import { l } from './locale'
-import { decoder, encoder, proposalStore, safeFilename, workspaceRoot, writeProject } from './workspace'
+import { decoder, encoder, listProjects, proposalStore, safeFilename, workspaceRoot, writeProject } from './workspace'
 
 export class WireFramePrompterPanel {
   static current: WireFramePrompterPanel | undefined
@@ -91,10 +91,16 @@ export class WireFramePrompterPanel {
     this.document = document
     this.panel.title = `WireFramePrompter · ${document.name}`
     void this.panel.webview.postMessage({ type: 'projectLoaded', document })
+    void this.sendProjects()
   }
 
   private notice(message: string, tone: 'info' | 'error' = 'info'): void {
     void this.panel.webview.postMessage({ type: 'notice', message, tone })
+  }
+
+  private async sendProjects(): Promise<void> {
+    const { projects, currentFileName } = await listProjects(this.lastProjectUri)
+    await this.panel.webview.postMessage({ type: 'projectsListed', projects, currentFileName })
   }
 
   private async handleMessage(message: {
@@ -103,6 +109,7 @@ export class WireFramePrompterPanel {
     content?: string
     extension?: 'txt' | 'md'
     suggestedName?: string
+    fileName?: string
     proposalId?: string
     decision?: ProposalDecision
     comment?: string
@@ -115,10 +122,30 @@ export class WireFramePrompterPanel {
         type: 'theme',
         theme: vscode.window.activeColorTheme.kind === vscode.ColorThemeKind.Light ? 'light' : 'dark',
       })
+      await this.sendProjects()
       if (this.pendingReview) {
         const pending = this.pendingReview
         this.pendingReview = undefined
         this.setProposals(pending.proposals, pending.note)
+      }
+      return
+    }
+    if (message.type === 'listProjects') {
+      await this.sendProjects()
+      return
+    }
+    if (message.type === 'openProjectFile' && typeof message.fileName === 'string') {
+      const root = workspaceRoot()
+      if (!root) return
+      const target = vscode.Uri.joinPath(root, '.wireframeprompter', message.fileName)
+      try {
+        const source = decoder.decode(await vscode.workspace.fs.readFile(target))
+        this.setDocument(parseDocument(source))
+        this.lastProjectUri = target
+        await this.context.workspaceState.update('wireframeprompter.lastProject', target.toString())
+        await this.sendProjects()
+      } catch {
+        this.notice(l('Не удалось открыть документ.', 'Failed to open the document.'), 'error')
       }
       return
     }
@@ -134,6 +161,7 @@ export class WireFramePrompterPanel {
       try {
         this.lastProjectUri = await writeProject(message.document, message.type === 'saveProject')
         await this.context.workspaceState.update('wireframeprompter.lastProject', this.lastProjectUri.toString())
+        await this.sendProjects()
         if (message.type === 'saveProject') {
           await this.panel.webview.postMessage({ type: 'saved', filePath: this.lastProjectUri.fsPath })
         }

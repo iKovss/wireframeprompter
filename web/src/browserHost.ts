@@ -100,6 +100,8 @@ export function createBrowserHost(onPick: (document: LayoutDocument) => void): H
       })
       input.click()
     },
+    listProjects() {},
+    openProjectFile() {},
     exportProject(document) {
       download(serializeDocument(document), `${document.name || 'макет'}.wireframeprompter.json`)
     },

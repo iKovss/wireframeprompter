@@ -23,6 +23,9 @@
 .editor-canvas.tool-pan:active { cursor: grabbing; }
 .canvas-backdrop { fill: var(--canvas); }
 .document-sheet { fill: var(--sheet); filter: drop-shadow(0 3px 8px oklch(0.25 0.02 260 / 0.09)); }
+.document-sheet.sheet-light { fill: #f6f8fb; }
+.document-sheet.sheet-dark { fill: #151923; }
+.document-sheet.sheet-gray { fill: #e5e8ee; }
 .document-border { fill: none; stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .grid-line { fill: none; stroke: var(--grid); stroke-width: 0.65; vector-effect: non-scaling-stroke; }
 .grid-line-major { fill: none; stroke: var(--grid-major); stroke-width: 0.8; vector-effect: non-scaling-stroke; }

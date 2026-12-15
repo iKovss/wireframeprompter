@@ -4,8 +4,14 @@ import type {
   ProposalDecision,
 } from '@/core'
 
+export interface ProjectRef {
+  fileName: string
+  name: string
+}
+
 export type HostMessage =
   | { type: 'projectLoaded'; document: LayoutDocument; filePath?: string }
+  | { type: 'projectsListed'; projects: ProjectRef[]; currentFileName?: string }
   | { type: 'saved'; filePath?: string }
   | { type: 'insertDone' }
   | { type: 'notice'; message: string; tone?: 'info' | 'error' }
@@ -19,6 +25,8 @@ export interface HostAdapter {
   loadProposals: () => Promise<LayoutProposal[]>
   save: (document: LayoutDocument, explicit?: boolean) => void
   pickProject: () => void
+  listProjects: () => void
+  openProjectFile: (fileName: string) => void
   exportProject: (document: LayoutDocument) => void
   exportProposal: (proposal: LayoutProposal) => void
   reviewProposal: (proposalId: string, decision: ProposalDecision, comment: string) => void

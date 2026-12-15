@@ -1,16 +1,19 @@
-import type { LayoutDocument, Point, ResizeHandle, Tool } from '@/core'
+import type { EditorPrefs, LayoutDocument, Point, ResizeHandle, Tool } from '@/core'
 
 export interface EditorCanvasProps {
   document: LayoutDocument
   selection: string[]
   tool: Tool
   zoom: number
+  prefs: EditorPrefs
+  lastDrawingTool: Tool
   onSelectionChange: (ids: string[]) => void
   onChange: (document: LayoutDocument, transient?: boolean) => void
   onFinishTransient: (original: LayoutDocument) => void
   onZoomChange: (zoom: number) => void
   onCursorChange: (point: Point) => void
   onEditLabel: (id: string) => void
+  onToolChange: (tool: Tool) => void
 }
 
 export type CanvasAction =

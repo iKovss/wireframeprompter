@@ -31,3 +31,32 @@ export async function writeProject(document: LayoutDocument, explicit: boolean):
   if (explicit) void vscode.window.setStatusBarMessage(`WireFramePrompter: ${target.fsPath}`, 3000)
   return target
 }
+
+export interface ProjectRef {
+  fileName: string
+  name: string
+}
+
+/** Документы из `.wireframeprompter/` workspace для боковой панели webview. */
+export async function listProjects(current?: vscode.Uri): Promise<{ projects: ProjectRef[]; currentFileName?: string }> {
+  const root = workspaceRoot()
+  if (!root) return { projects: [] }
+  const directory = vscode.Uri.joinPath(root, '.wireframeprompter')
+  let entries: [string, vscode.FileType][]
+  try {
+    entries = await vscode.workspace.fs.readDirectory(directory)
+  } catch {
+    return { projects: [] }
+  }
+  const files = entries.filter(([name, type]) => type === vscode.FileType.File && name.endsWith('.wireframeprompter.json'))
+  const projects = await Promise.all(files.map(async ([fileName]): Promise<ProjectRef> => {
+    try {
+      const parsed = JSON.parse(decoder.decode(await vscode.workspace.fs.readFile(vscode.Uri.joinPath(directory, fileName)))) as { name?: unknown }
+      return { fileName, name: typeof parsed.name === 'string' && parsed.name ? parsed.name : fileName }
+    } catch {
+      return { fileName, name: fileName }
+    }
+  }))
+  const currentFileName = current && current.fsPath.startsWith(directory.fsPath) ? current.path.split('/').pop() : undefined
+  return { projects: projects.slice(0, 50), currentFileName }
+}

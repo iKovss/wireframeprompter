@@ -3,7 +3,7 @@ import { Minus, Plus, X } from 'lucide-react'
 import { EditorCanvas } from '@/components/EditorCanvas'
 import { Inspector } from '@/components/Inspector'
 import { OutputPanel } from '@/components/OutputPanel'
-import { generateLayoutJson, generatePrompt, type LayoutDocument, type Point, type Tool } from '@/core'
+import { generateLayoutJson, generatePrompt, type EditorPrefs, type LayoutDocument, type Point, type Tool } from '@/core'
 import { t } from '@/i18n'
 import type { HostAdapter } from '@/platform/host'
 
@@ -17,6 +17,8 @@ interface EditorWorkspaceProps {
   view: 'draw' | 'prompt'
   inspectorOpen: boolean
   focusLabelId: string | null
+  prefs: EditorPrefs
+  lastDrawingTool: Tool
   onViewChange: (view: 'draw' | 'prompt') => void
   onInspectorOpen: (open: boolean) => void
   onSelectionChange: (ids: string[]) => void
@@ -28,6 +30,7 @@ interface EditorWorkspaceProps {
   onEditLabel: (id: string) => void
   onDelete: () => void
   onNotice: (message: string, tone?: 'info' | 'error') => void
+  onToolChange: (tool: Tool) => void
 }
 
 export function EditorWorkspace({
@@ -40,6 +43,8 @@ export function EditorWorkspace({
   view,
   inspectorOpen,
   focusLabelId,
+  prefs,
+  lastDrawingTool,
   onViewChange,
   onInspectorOpen,
   onSelectionChange,
@@ -51,6 +56,7 @@ export function EditorWorkspace({
   onEditLabel,
   onDelete,
   onNotice,
+  onToolChange,
 }: EditorWorkspaceProps) {
   const [cursor, setCursor] = useState<Point>({ x: 0, y: 0 })
   const [promptDraft, setPromptDraft] = useState<string | null>(null)
@@ -67,12 +73,15 @@ export function EditorWorkspace({
             selection={selection}
             tool={tool}
             zoom={zoom}
+            prefs={prefs}
+            lastDrawingTool={lastDrawingTool}
             onSelectionChange={onSelectionChange}
             onChange={onChange}
             onFinishTransient={onFinishTransient}
             onZoomChange={onZoomChange}
             onCursorChange={setCursor}
             onEditLabel={onEditLabel}
+            onToolChange={onToolChange}
           />
         </div>
         <div className="prompt-view" hidden={view !== 'prompt'}>

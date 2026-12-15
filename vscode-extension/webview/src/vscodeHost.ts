@@ -34,6 +34,12 @@ export function createVsCodeHost(): HostAdapter {
     pickProject() {
       api.postMessage({ type: 'openProject' })
     },
+    listProjects() {
+      api.postMessage({ type: 'listProjects' })
+    },
+    openProjectFile(fileName: string) {
+      api.postMessage({ type: 'openProjectFile', fileName })
+    },
     exportProject(document) {
       api.postMessage({ type: 'exportProject', document })
     },

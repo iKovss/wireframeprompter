@@ -2,23 +2,23 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AppDialogs } from '@/components/AppDialogs'
 import { AppHeader } from '@/components/AppHeader'
 import { EditorWorkspace } from '@/components/EditorWorkspace'
+import { ProjectsSidebar } from '@/components/ProjectsSidebar'
 import { ProposalReview } from '@/components/ProposalReview'
 import { useAppKeyboard } from '@/hooks/useAppKeyboard'
 import { useClipboard } from '@/hooks/useClipboard'
 import { useDocumentHistory } from '@/hooks/useDocumentHistory'
-import type { HostAdapter, HostMessage } from '@/platform/host'
+import { useEditorPrefs } from '@/hooks/useEditorPrefs'
+import { useProposalActions } from '@/hooks/useProposalActions'
+import type { HostAdapter, HostMessage, ProjectRef } from '@/platform/host'
 import { t, uiLanguage } from '@/i18n'
 import {
   createDocument,
   createExample,
-  decideProposal,
   deleteElements,
   duplicateElements,
-  generatePrompt,
   touchDocument,
   type LayoutDocument,
   type LayoutProposal,
-  type ProposalDecision,
   type Tool,
 } from '@/core'
 
@@ -36,7 +36,13 @@ export default function App({ host }: { host: HostAdapter }) {
   const resetDocument = history.reset
   const commitDocument = history.commit
   const transientDocument = history.transient
-  const [tool, setTool] = useState<Tool>('select')
+  const [tool, setToolState] = useState<Tool>('select')
+  const [lastDrawingTool, setLastDrawingTool] = useState<Tool>('rectangle')
+  const changeTool = useCallback((next: Tool) => {
+    if (['rectangle', 'square', 'line', 'text', 'button'].includes(next)) setLastDrawingTool(next)
+    setToolState(next)
+  }, [])
+  const [prefs, setPrefs] = useEditorPrefs()
   const [selection, setSelection] = useState<string[]>([])
   const [zoom, setZoom] = useState(() => window.innerWidth < 768 ? 1.8 : 1)
   const [canvasKey, setCanvasKey] = useState(0)
@@ -52,6 +58,7 @@ export default function App({ host }: { host: HostAdapter }) {
     (localStorage.getItem('wireframeprompter.theme') ?? localStorage.getItem('karkas.theme')) === 'dark' ? 'dark' : 'light',
   )
   const [proposals, setProposals] = useState<LayoutProposal[]>([])
+  const [projectsPanel, setProjectsPanel] = useState<{ projects: ProjectRef[]; currentFileName?: string }>({ projects: [] })
   const [reviewOpen, setReviewOpen] = useState(false)
   const [reviewNote, setReviewNote] = useState('')
 
@@ -90,7 +97,8 @@ export default function App({ host }: { host: HostAdapter }) {
         setReviewNote(message.note ?? '')
         if (message.proposals.length) setReviewOpen(true)
         else showNotice(t('app.noProposals'))
-      } else if (message.type === 'proposalUpdated') {
+      } else if (message.type === 'projectsListed') setProjectsPanel({ projects: message.projects, currentFileName: message.currentFileName })
+      else if (message.type === 'proposalUpdated') {
         setProposals((current) => current.map((proposal) => proposal.id === message.proposal.id ? message.proposal : proposal))
       }
     })
@@ -167,7 +175,7 @@ export default function App({ host }: { host: HostAdapter }) {
     pasteSelection,
     duplicateSelection,
     removeSelection,
-    setTool,
+    setTool: changeTool,
     setSelection,
     setInspectorOpen,
     setHelpOpen,
@@ -176,9 +184,13 @@ export default function App({ host }: { host: HostAdapter }) {
   })
 
   const newProject = () => {
-    history.reset(createDocument(t('doc.newName')))
+    history.reset(createDocument(t('doc.newName'), {
+      width: prefs.canvasWidth,
+      height: prefs.canvasHeight,
+      gridSize: prefs.gridSize,
+    }))
     setSelection([])
-    setTool('rectangle')
+    changeTool('rectangle')
     setNewDialogOpen(false)
     setCanvasKey((key) => key + 1)
   }
@@ -197,23 +209,13 @@ export default function App({ host }: { host: HostAdapter }) {
     window.setTimeout(() => setFocusLabelId(null), 100)
   }
 
-  const reviewProposal = (proposal: LayoutProposal, decision: ProposalDecision, comment: string) => {
-    const updated = decideProposal(proposal, decision, comment)
-    setProposals((current) => current.map((item) => item.id === updated.id ? updated : item))
-    host.reviewProposal(proposal.id, decision, comment)
-    showNotice(decision === 'accepted' ? t('app.accepted') : t('app.changesSent'))
-  }
-
-  const copyProposalPrompt = (proposal: LayoutProposal) => {
-    void host.copy(generatePrompt(proposal.document)).then((success) => {
-      showNotice(success ? t('app.proposalPromptCopied') : t('app.copyFailed'), success ? 'info' : 'error')
-    })
-  }
-
-  const openProposalInEditor = (proposal: LayoutProposal) => {
-    importDocument(proposal.document)
-    setReviewOpen(false)
-  }
+  const { reviewProposal, copyProposalPrompt, openProposalInEditor } = useProposalActions({
+    host,
+    importDocument: (proposal) => importDocument(proposal.document),
+    showNotice,
+    setProposals,
+    setReviewOpen,
+  })
 
   const saveProject = () => {
     host.save(document, true)
@@ -231,49 +233,57 @@ export default function App({ host }: { host: HostAdapter }) {
         theme={theme}
         view={view}
         tool={tool}
+        prefs={prefs}
         onNameChange={(name) => history.commit(touchDocument({ ...document, name }))}
         onReviewOpen={() => setReviewOpen(true)}
         onNew={() => document.elements.length ? setNewDialogOpen(true) : newProject()}
         onOpenExample={openExample}
         onHelpOpen={() => setHelpOpen(true)}
-        onToolChange={setTool}
+        onToolChange={changeTool}
         onThemeToggle={() => setTheme((value) => value === 'light' ? 'dark' : 'light')}
         onSave={saveProject}
+        onPrefsChange={setPrefs}
       />
-      {reviewOpen && proposals.length ? (
-        <ProposalReview
-          proposals={proposals}
-          note={reviewNote}
-          onClose={() => setReviewOpen(false)}
-          onDecision={reviewProposal}
-          onExport={host.exportProposal}
-          onCopyPrompt={copyProposalPrompt}
-          onOpenEditor={openProposalInEditor}
-        />
-      ) : (
-        <EditorWorkspace
-          document={document}
-          host={host}
-          selection={selection}
-          tool={tool}
-          zoom={zoom}
-          canvasKey={canvasKey}
-          view={view}
-          inspectorOpen={inspectorOpen}
-          focusLabelId={focusLabelId}
-          onViewChange={setView}
-          onInspectorOpen={setInspectorOpen}
-          onSelectionChange={setSelection}
-          onChange={updateDocument}
-          onCommit={history.commit}
-          onFinishTransient={history.finishTransient}
-          onZoomChange={setZoom}
-          onResetZoom={() => { setZoom(window.innerWidth < 768 ? 1.8 : 1); setCanvasKey((key) => key + 1) }}
-          onEditLabel={editLabel}
-          onDelete={removeSelection}
-          onNotice={showNotice}
-        />
-      )}
+      <div className="app-body">
+        {host.mode === 'vscode' && <ProjectsSidebar projects={projectsPanel.projects} currentFileName={projectsPanel.currentFileName} onOpen={host.openProjectFile} />}
+        {reviewOpen && proposals.length ? (
+          <ProposalReview
+            proposals={proposals}
+            note={reviewNote}
+            onClose={() => setReviewOpen(false)}
+            onDecision={reviewProposal}
+            onExport={host.exportProposal}
+            onCopyPrompt={copyProposalPrompt}
+            onOpenEditor={openProposalInEditor}
+          />
+        ) : (
+          <EditorWorkspace
+            document={document}
+            host={host}
+            selection={selection}
+            tool={tool}
+            zoom={zoom}
+            canvasKey={canvasKey}
+            view={view}
+            inspectorOpen={inspectorOpen}
+            focusLabelId={focusLabelId}
+            prefs={prefs}
+            lastDrawingTool={lastDrawingTool}
+            onViewChange={setView}
+            onInspectorOpen={setInspectorOpen}
+            onSelectionChange={setSelection}
+            onChange={updateDocument}
+            onCommit={history.commit}
+            onFinishTransient={history.finishTransient}
+            onZoomChange={setZoom}
+            onResetZoom={() => { setZoom(window.innerWidth < 768 ? 1.8 : 1); setCanvasKey((key) => key + 1) }}
+            onEditLabel={editLabel}
+            onDelete={removeSelection}
+            onNotice={showNotice}
+            onToolChange={changeTool}
+          />
+        )}
+      </div>
       {notice && <div className={`toast ${notice.tone}`} role="status">{notice.message}</div>}
       <AppDialogs
         newDialogOpen={newDialogOpen}

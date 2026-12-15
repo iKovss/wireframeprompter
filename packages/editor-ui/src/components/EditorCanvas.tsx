@@ -1,61 +1,61 @@
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type WheelEvent } from 'react'
 import { CanvasElement } from '@/components/CanvasElement'
 import type { CanvasAction, EditorCanvasProps } from '@/components/canvasTypes'
-import { drawingTool, updateElementLabel } from '@/components/canvasUtils'
+import { createToolElement, drawingTool, updateElementLabel } from '@/components/canvasUtils'
+import { useElementInteractions } from '@/hooks/useElementInteractions'
+import { useSpacePan } from '@/hooks/useSpacePan'
 import { t } from '@/i18n'
 import {
   createElement,
   elementsInRect,
   moveElements,
+  nextColorKey,
+  pastelFill,
   resizeDocumentElement,
   snap,
-  type LayoutElement,
   type Point,
-  type ResizeHandle,
+  type Tool,
 } from '@/core'
+
+const drawingTools: Tool[] = ['rectangle', 'square', 'line', 'text', 'button']
 
 export function EditorCanvas({
   document,
   selection,
   tool,
   zoom,
+  prefs,
+  lastDrawingTool,
   onSelectionChange,
   onChange,
   onFinishTransient,
   onZoomChange,
   onCursorChange,
   onEditLabel,
+  onToolChange,
 }: EditorCanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null)
   const actionRef = useRef<CanvasAction | null>(null)
   const lastClickRef = useRef<{ id: string; time: number } | null>(null)
   const [pan, setPan] = useState<Point>({ x: document.width / 2, y: document.height / 2 })
   const [marquee, setMarquee] = useState<{ start: Point; end: Point } | null>(null)
-  const [spacePan, setSpacePan] = useState(false)
-
-  useEffect(() => {
-    const isEditing = (target: EventTarget | null) => {
-      const element = target as HTMLElement | null
-      return !!element && (['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName) || element.isContentEditable)
-    }
-    const press = (event: KeyboardEvent) => {
-      if (event.code !== 'Space' || isEditing(event.target)) return
-      event.preventDefault()
-      setSpacePan(true)
-    }
-    const release = (event: KeyboardEvent) => {
-      if (event.code === 'Space') setSpacePan(false)
-    }
-    const reset = () => setSpacePan(false)
-    window.addEventListener('keydown', press)
-    window.addEventListener('keyup', release)
-    window.addEventListener('blur', reset)
-    return () => {
-      window.removeEventListener('keydown', press)
-      window.removeEventListener('keyup', release)
-      window.removeEventListener('blur', reset)
-    }
-  }, [])
+  const spacePan = useSpacePan()
+  const {
+    toPoint,
+    handleElementPointerDown,
+    handleElementDoubleClick,
+    handleResizeStart,
+  } = useElementInteractions({
+    tool,
+    spacePan,
+    selection,
+    document,
+    svgRef,
+    actionRef,
+    lastClickRef,
+    onSelectionChange,
+    onEditLabel,
+  })
 
   useEffect(() => {
     const cancel = (event: KeyboardEvent) => {
@@ -76,18 +76,6 @@ export function EditorCanvas({
   const viewHeight = document.height / zoom
   const viewBox = `${pan.x - viewWidth / 2} ${pan.y - viewHeight / 2} ${viewWidth} ${viewHeight}`
 
-  const toPoint = (event: { clientX: number; clientY: number }): Point => {
-    const svg = svgRef.current
-    if (!svg) return { x: 0, y: 0 }
-    const point = svg.createSVGPoint()
-    point.x = event.clientX
-    point.y = event.clientY
-    const matrix = svg.getScreenCTM()?.inverse()
-    if (!matrix) return { x: 0, y: 0 }
-    const transformed = point.matrixTransform(matrix)
-    return { x: transformed.x, y: transformed.y }
-  }
-
   const startDrawing = (point: Point, altKey: boolean) => {
     const element = createElement(
       drawingTool(tool, altKey),
@@ -97,12 +85,18 @@ export function EditorCanvas({
       document.gridSize,
       !altKey,
     )
+    element.colorKey = nextColorKey(document)
     actionRef.current = { kind: 'draw', start: point, original: document, id: element.id, square: tool === 'rectangle' && altKey }
     onChange({ ...document, elements: [...document.elements, element] }, true)
     onSelectionChange([element.id])
   }
 
   const handlePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (event.button === 2 && event.pointerType === 'mouse') {
+      event.preventDefault()
+      if (prefs.rmbRepeatTool && drawingTools.includes(lastDrawingTool)) onToolChange(lastDrawingTool)
+      return
+    }
     if (event.button !== 0 && event.pointerType === 'mouse') return
     const point = toPoint(event)
     svgRef.current?.setPointerCapture(event.pointerId)
@@ -120,82 +114,17 @@ export function EditorCanvas({
       return
     }
 
-    if (tool === 'button') {
-      const element = createElement('rectangle', point, point, document.elements.length, document.gridSize, !event.altKey)
-      element.width = 160
-      element.height = 40
-      element.label = t('tool.button')
-      element.role = 'button'
+    if (tool === 'button' || tool === 'text') {
+      const { element, editLabel } = createToolElement(tool, point, document, event.altKey)
       onChange({ ...document, elements: [...document.elements, element] })
       onSelectionChange([element.id])
-      onEditLabel(element.id)
-      return
-    }
-
-    if (tool === 'text') {
-      const element = createElement('text', point, point, document.elements.length, document.gridSize, !event.altKey)
-      element.width = 240
-      element.height = 40
-      element.label = t('element.newLabel')
-      onChange({ ...document, elements: [...document.elements, element] })
-      onSelectionChange([element.id])
-      onEditLabel(element.id)
+      if (editLabel) onEditLabel(element.id)
       return
     }
 
     actionRef.current = { kind: 'marquee', start: point, original: document }
     setMarquee({ start: point, end: point })
     if (!event.shiftKey) onSelectionChange([])
-  }
-
-  const handleElementPointerDown = (
-    event: ReactPointerEvent<SVGElement>,
-    element: LayoutElement,
-  ) => {
-    if (tool !== 'select' || spacePan || (event.button !== 0 && event.pointerType === 'mouse')) return
-    event.stopPropagation()
-    const lastClick = lastClickRef.current
-    if (lastClick?.id === element.id && event.timeStamp - lastClick.time < 400) {
-      lastClickRef.current = null
-      actionRef.current = null
-      event.preventDefault()
-      onSelectionChange([element.id])
-      onEditLabel(element.id)
-      return
-    }
-    lastClickRef.current = { id: element.id, time: event.timeStamp }
-    const point = toPoint(event)
-    let ids = selection
-    if (event.shiftKey) {
-      ids = selection.includes(element.id)
-        ? selection.filter((id) => id !== element.id)
-        : [...selection, element.id]
-    } else if (!selection.includes(element.id)) {
-      ids = [element.id]
-    }
-    onSelectionChange(ids)
-    svgRef.current?.setPointerCapture(event.pointerId)
-    if (!element.locked) {
-      actionRef.current = { kind: 'move', start: point, original: document, ids }
-    }
-  }
-
-  const handleElementDoubleClick = (event: ReactMouseEvent<SVGGElement>, id: string) => {
-    event.preventDefault()
-    event.stopPropagation()
-    actionRef.current = null
-    onSelectionChange([id])
-    onEditLabel(id)
-  }
-
-  const handleResizeStart = (
-    event: ReactPointerEvent<SVGRectElement>,
-    id: string,
-    handle: ResizeHandle,
-  ) => {
-    event.stopPropagation()
-    svgRef.current?.setPointerCapture(event.pointerId)
-    actionRef.current = { kind: 'resize', original: document, id, handle }
   }
 
   const handlePointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -227,6 +156,7 @@ export function EditorCanvas({
         !square,
       )
       created.id = action.id
+      created.colorKey = action.original.elements.find((item) => item.id === action.id)?.colorKey
       onChange({ ...action.original, elements: [...action.original.elements, created] }, true)
       return
     }
@@ -262,6 +192,8 @@ export function EditorCanvas({
       if (tooSmall) {
         onChange(action.original, true)
         onSelectionChange([])
+      } else if (prefs.autoSelectTool) {
+        onToolChange('select')
       }
       onFinishTransient(action.original)
     } else if (action.kind === 'move' || action.kind === 'resize') {
@@ -276,6 +208,8 @@ export function EditorCanvas({
     onZoomChange(Math.min(3, Math.max(0.35, zoom + (event.deltaY < 0 ? 0.1 : -0.1))))
   }
 
+  const sheetClass = prefs.sheetBackground !== 'theme' ? ` sheet-${prefs.sheetBackground}` : ''
+
   return (
     <div className="canvas-shell">
       <svg
@@ -288,6 +222,7 @@ export function EditorCanvas({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onWheel={handleWheel}
+        onContextMenu={(event) => event.preventDefault()}
         role="application"
         aria-label={t('canvas.aria')}
       >
@@ -301,16 +236,17 @@ export function EditorCanvas({
           </pattern>
         </defs>
         <rect x={-10000} y={-10000} width={20000} height={20000} className="canvas-backdrop" />
-        <rect x={0} y={0} width={document.width} height={document.height} className="document-sheet" />
+        <rect x={0} y={0} width={document.width} height={document.height} className={`document-sheet${sheetClass}`} />
         {document.showGrid && <rect x={0} y={0} width={document.width} height={document.height} fill="url(#major-grid)" />}
         <rect x={0} y={0} width={document.width} height={document.height} className="document-border" />
-        {document.elements.map((element) => (
+        {document.elements.map((element, index) => (
           <CanvasElement
             key={element.id}
             element={element}
             selected={selection.includes(element.id)}
             singleSelected={selection.length === 1}
             zoom={zoom}
+            colorFill={prefs.colorCoding ? pastelFill(element.colorKey ?? index) : undefined}
             onPointerDown={handleElementPointerDown}
             onDoubleClick={handleElementDoubleClick}
             onLabelChange={(label) => onChange(updateElementLabel(document, element.id, label))}

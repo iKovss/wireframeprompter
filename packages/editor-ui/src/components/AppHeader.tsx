@@ -10,6 +10,7 @@ import {
   RectangleHorizontal,
   RefreshCw,
   Save,
+  Settings,
   Slash,
   Square,
   Sun,
@@ -18,7 +19,7 @@ import {
 import { HeaderToolSelect } from '@/components/HeaderToolSelect'
 import { WireFrameLogo } from '@/components/WireFrameLogo'
 import { t } from '@/i18n'
-import type { LayoutDocument, Tool } from '@/core'
+import type { EditorPrefs, LayoutDocument, Tool } from '@/core'
 import type { HostAdapter } from '@/platform/host'
 
 const cursorTools = [
@@ -30,6 +31,13 @@ const drawingTools = [
   { value: 'button' as Tool, label: t('tool.button'), icon: RectangleHorizontal },
   { value: 'line' as Tool, label: t('tool.line'), icon: Slash },
 ]
+const canvasPresets: Array<[number, number]> = [[1920, 1080], [1440, 900], [1366, 768], [960, 640]]
+const sheetOptions = [
+  { value: 'theme', label: t('settings.sheetTheme') },
+  { value: 'light', label: t('settings.sheetLight') },
+  { value: 'dark', label: t('settings.sheetDark') },
+  { value: 'gray', label: t('settings.sheetGray') },
+] as const
 
 interface AppHeaderProps {
   document: LayoutDocument
@@ -40,6 +48,7 @@ interface AppHeaderProps {
   theme: 'light' | 'dark'
   view: 'draw' | 'prompt'
   tool: Tool
+  prefs: EditorPrefs
   onNameChange: (name: string) => void
   onReviewOpen: () => void
   onNew: () => void
@@ -48,6 +57,22 @@ interface AppHeaderProps {
   onToolChange: (tool: Tool) => void
   onThemeToggle: () => void
   onSave: () => void
+  onPrefsChange: (prefs: EditorPrefs) => void
+}
+
+function numberInput(value: number, min: number, onChange: (value: number) => void, ariaLabel: string) {
+  return (
+    <input
+      type="number"
+      aria-label={ariaLabel}
+      value={value}
+      min={min}
+      onChange={(event) => {
+        const next = Number.parseInt(event.target.value, 10)
+        if (Number.isFinite(next)) onChange(Math.max(min, next))
+      }}
+    />
+  )
 }
 
 export function AppHeader({
@@ -59,6 +84,7 @@ export function AppHeader({
   theme,
   view,
   tool,
+  prefs,
   onNameChange,
   onReviewOpen,
   onNew,
@@ -67,6 +93,7 @@ export function AppHeader({
   onToolChange,
   onThemeToggle,
   onSave,
+  onPrefsChange,
 }: AppHeaderProps) {
   const headerRef = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -80,9 +107,14 @@ export function AppHeader({
     return () => window.document.removeEventListener('pointerdown', closeMenus, true)
   }, [])
 
+  const setPref = <K extends keyof EditorPrefs>(key: K, value: EditorPrefs[K]) => onPrefsChange({ ...prefs, [key]: value })
+
   return (
     <header ref={headerRef} className="app-header">
-      <div className="brand" aria-label="WireFramePrompter"><span className="brand-mark"><WireFrameLogo /></span></div>
+      <div className="brand" aria-label="WireFramePrompter">
+        <span className="brand-mark"><WireFrameLogo /></span>
+        <span className="brand-name">WireFrame<span className="brand-accent">Prompter</span></span>
+      </div>
       {!reviewOpen && (
         <div className="header-leading" role="toolbar" aria-label={t('header.fileTools')}>
           <details className="project-menu open-menu">
@@ -108,6 +140,56 @@ export function AppHeader({
       </div>
       <div className="header-actions">
         {view === 'draw' && proposalsCount > 0 && <button className="icon-button proposals-button has-proposals" title={t('header.proposalsAria')} aria-label={t('header.proposalsAria')} onClick={onReviewOpen}><RefreshCw size={17} /><b>{proposalsCount}</b></button>}
+        <details className="settings-menu">
+          <summary className="icon-button" title={t('settings.menu')} aria-label={t('settings.menu')}><Settings size={17} /></summary>
+          <div className="menu-popover settings-popover" role="dialog" aria-label={t('settings.menu')}>
+            <div className="settings-group">
+              <span className="settings-label">{t('settings.canvasSize')}</span>
+              <div className="settings-size">
+                {numberInput(prefs.canvasWidth, 1, (value) => setPref('canvasWidth', value), t('settings.width'))}
+                <span aria-hidden="true">×</span>
+                {numberInput(prefs.canvasHeight, 1, (value) => setPref('canvasHeight', value), t('settings.height'))}
+              </div>
+              <div className="settings-presets">
+                {canvasPresets.map(([width, height]) => (
+                  <button
+                    key={`${width}x${height}`}
+                    className={prefs.canvasWidth === width && prefs.canvasHeight === height ? 'active' : ''}
+                    onClick={() => onPrefsChange({ ...prefs, canvasWidth: width, canvasHeight: height })}
+                  >
+                    {width}×{height}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="settings-group">
+              <span className="settings-label">{t('settings.gridStep')}</span>
+              {numberInput(prefs.gridSize, 1, (value) => setPref('gridSize', value), t('settings.gridStep'))}
+            </div>
+            <div className="settings-group">
+              <label className="settings-label" htmlFor="sheet-background">{t('settings.sheetBackground')}</label>
+              <select
+                id="sheet-background"
+                value={prefs.sheetBackground}
+                onChange={(event) => setPref('sheetBackground', event.target.value as EditorPrefs['sheetBackground'])}
+              >
+                {sheetOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </div>
+            <label className="settings-check">
+              <input type="checkbox" checked={prefs.colorCoding} onChange={(event) => setPref('colorCoding', event.target.checked)} />
+              <span>{t('settings.colorCoding')}<small>{t('settings.colorCodingHint')}</small></span>
+            </label>
+            <label className="settings-check">
+              <input type="checkbox" checked={prefs.autoSelectTool} onChange={(event) => setPref('autoSelectTool', event.target.checked)} />
+              <span>{t('settings.autoSelect')}</span>
+            </label>
+            <label className="settings-check">
+              <input type="checkbox" checked={prefs.rmbRepeatTool} onChange={(event) => setPref('rmbRepeatTool', event.target.checked)} />
+              <span>{t('settings.rmbRepeat')}<small>{t('settings.rmbRepeatHint')}</small></span>
+            </label>
+          </div>
+        </details>
         <button className="icon-button help-button" title={t('header.shortcuts')} aria-label={t('header.shortcuts')} onClick={onHelpOpen}><Keyboard size={17} /></button>
         <button className="icon-button theme-button" title={t('header.theme')} aria-label={t('header.theme')} onClick={onThemeToggle}>{theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}</button>
         <button className="icon-button save-button" aria-label={t('header.save')} title={t('header.save')} onClick={onSave}><Save size={16} /></button>
