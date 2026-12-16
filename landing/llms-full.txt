@@ -3,7 +3,7 @@
 > A free, open-source, local-first visual wireframe editor that creates precise prompts for AI coding agents and provides a human-controlled review workflow for AI-generated layout proposals.
 
 Official website: https://wireframeprompter.kovss.com/
-Source code: https://gitlab.com/swiss-army-man/wireframeprompter
+Source code: https://github.com/iKovss/wireframeprompter
 
 ## What it is
 
@@ -45,7 +45,7 @@ WireFramePrompter is not an AI model, a hosted AI service, or an HTML generator.
 
 - Web application: https://wireframeprompter.kovss.com/app/
 - VS Code extension: VS Code 1.146 or newer.
-- VSIX downloads: https://gitlab.com/swiss-army-man/wireframeprompter/-/releases
+- VSIX downloads: https://github.com/iKovss/wireframeprompter/releases
 - Manual MCP server or source builds: Node.js 24 or newer.
 - Source builds use pnpm 11.
 
@@ -104,7 +104,7 @@ It is less suitable when the user expects automatic AI generation inside the edi
 
 - VS Code extension: Apache License 2.0.
 - Core repository: MIT.
-- Third-party license notices: https://gitlab.com/swiss-army-man/wireframeprompter/-/blob/main/CREDITS.md
+- Third-party license notices: https://github.com/iKovss/wireframeprompter/blob/main/CREDITS.md
 
 ## Canonical resources
 
@@ -112,6 +112,6 @@ It is less suitable when the user expects automatic AI generation inside the edi
 - Documentation: https://wireframeprompter.kovss.com/docs.html
 - Changelog: https://wireframeprompter.kovss.com/changelog.html
 - Web application: https://wireframeprompter.kovss.com/app/
-- Source and issue tracker: https://gitlab.com/swiss-army-man/wireframeprompter
-- Releases: https://gitlab.com/swiss-army-man/wireframeprompter/-/releases
+- Source and issue tracker: https://github.com/iKovss/wireframeprompter
+- Releases: https://github.com/iKovss/wireframeprompter/releases
 - Privacy and terms: https://wireframeprompter.kovss.com/legal.html
