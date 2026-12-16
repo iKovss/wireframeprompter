@@ -199,7 +199,7 @@ contracts:
     contract:
       method: "MCP stdio process"
       path: "Node process launched with WIREFRAMEPROMPTER_WORKSPACE"
-      request: "Absolute workspace path in WIREFRAMEPROMPTER_WORKSPACE; legacy <legacy-env-var> is also read"
+      request: "Absolute workspace path in WIREFRAMEPROMPTER_WORKSPACE (required)"
       response: "MCP server exposing the declared tools and resource over stdio"
       error: "Missing workspace or server startup failure logs to stderr and exits with status 1"
       auth: "Local process; no network endpoint"

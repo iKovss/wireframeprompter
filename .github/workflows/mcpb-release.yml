@@ -1,0 +1,50 @@
+# Публикация MCP Bundle (.mcpb) при тегах mcp-v*. Тег появляется на GitHub
+# через push-зеркалирование из GitLab (деплой и остальная сборка идут из
+# GitLab CI). OIDC-логин подходит только для io.github.*-namespace —
+# он же используется в server.json.
+name: mcpb-release
+
+on:
+  push:
+    tags:
+      - 'mcp-v*'
+
+permissions: {}
+
+jobs:
+  mcpb:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # релиз и asset через GITHUB_TOKEN
+      id-token: write # mcp-publisher login github-oidc
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Установка pnpm
+        run: corepack enable
+
+      - name: Зависимости
+        run: pnpm install --frozen-lockfile
+
+      - name: Сборка MCP-сервера и бандла
+        run: |
+          pnpm --filter wireframeprompter build:mcp
+          MCPB_GITHUB_REPO="$GITHUB_REPOSITORY" pnpm --filter wireframeprompter build:mcpb
+
+      - name: Релиз GitHub с asset .mcpb
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPO: ${{ github.repository }}
+        run: node scripts/publish-mcpb-github.mjs "$GITHUB_REF_NAME"
+
+      - name: Публикация в MCP Registry
+        run: |
+          curl -sSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
+          sudo mv mcp-publisher /usr/local/bin/
+          cd vscode-extension/dist-mcpb
+          mcp-publisher login github-oidc
+          mcp-publisher publish

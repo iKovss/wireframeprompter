@@ -1,0 +1,56 @@
+{
+  "manifest_version": "0.3",
+  "name": "wireframeprompter",
+  "display_name": "WireFramePrompter",
+  "version": "0.0.0",
+  "description": "Review AI wireframe proposals from your agent: compare variants and approve before implementation",
+  "author": {
+    "name": "swiss-army-man",
+    "url": "https://gitlab.com/swiss-army-man"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iKovss/wireframeprompter.git"
+  },
+  "homepage": "https://wireframeprompter.kovss.com",
+  "documentation": "https://wireframeprompter.kovss.com/docs.html",
+  "support": "https://github.com/iKovss/wireframeprompter/issues",
+  "icon": "icon.png",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"],
+      "env": {
+        "WIREFRAMEPROMPTER_WORKSPACE": "${user_config.workspace}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "create_layout_proposal", "description": "Create a layout proposal and return its id, diagram, and JSON" },
+    { "name": "update_layout_proposal", "description": "Update proposal description or geometry; new geometry resets the decision" },
+    { "name": "list_layout_proposals", "description": "List proposals with groupId and status filters" },
+    { "name": "get_layout_proposal", "description": "Get the full document and representations of a variant" },
+    { "name": "compare_layout_proposals", "description": "Compare 2–4 variants and their differences" },
+    { "name": "present_layout_proposals", "description": "Send 1–4 variants to human visual review" },
+    { "name": "get_layout_review", "description": "Get review status, revision, and user comment" },
+    { "name": "prepare_layout_implementation", "description": "Get implementation materials for an accepted variant only" }
+  ],
+  "user_config": {
+    "workspace": {
+      "type": "directory",
+      "title": "Workspace folder",
+      "description": "Folder containing (or that will contain) the .wireframeprompter/ project directory",
+      "required": true,
+      "default": "${HOME}"
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=20"
+    }
+  }
+}

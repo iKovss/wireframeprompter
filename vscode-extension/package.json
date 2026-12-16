@@ -5,14 +5,14 @@
   "version": "0.2.0",
   "packageManager": "pnpm@11.10.0",
   "publisher": "KOVSS",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "homepage": "https://wireframeprompter.kovss.com",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@gitlab.com/swiss-army-man/wireframeprompter.git"
+    "url": "git+https://github.com/iKovss/wireframeprompter.git"
   },
   "bugs": {
-    "url": "https://gitlab.com/swiss-army-man/wireframeprompter/-/issues"
+    "url": "https://github.com/iKovss/wireframeprompter/issues"
   },
   "keywords": [
     "wireframe",
@@ -124,10 +124,11 @@
     "build:webview": "vite build --config webview/vite.config.ts",
     "build:extension": "node scripts/build-node.mjs src/extension/extension.ts dist-extension/extension.cjs vscode",
     "build:mcp": "node scripts/build-node.mjs src/mcp/index.ts dist-extension/mcp-server.cjs",
+    "build:mcpb": "node scripts/build-mcpb.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "package": "pnpm run build && vsce package --no-dependencies",
-    "publish": "pnpm run build && vsce publish --no-dependencies"
+    "package": "pnpm run build && node scripts/copy-notice.mjs && vsce package --no-dependencies",
+    "publish": "pnpm run build && node scripts/copy-notice.mjs && vsce publish --no-dependencies"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru" data-doc-title="changelog.title">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ченджлог — WireFramePrompter</title>
+  <meta name="description" content="История релизов WireFramePrompter: веб-приложение и расширение VS Code." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://wireframeprompter.kovss.com/changelog.html" />
+  <meta property="og:site_name" content="WireFramePrompter" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://wireframeprompter.kovss.com/changelog.html" />
+  <meta property="og:title" content="Ченджлог — WireFramePrompter" />
+  <meta property="og:description" content="История релизов веб-приложения и расширения VS Code." />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+  <script src="i18n.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html" aria-label="WireFramePrompter">
+      <span class="brand-mark" aria-hidden="true"><svg width="46" height="25" viewBox="0 0 1804 985" fill="none"><defs><linearGradient id="wfp-mark-frame" x1="0" y1="0" x2="886" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor"/><stop offset="1" stop-color="#17be99"/></linearGradient><linearGradient id="wfp-mark-mid" x1="0" y1="0" x2="0" y2="985" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#17be99"/><stop offset="1" stop-color="#12a583"/></linearGradient><linearGradient id="wfp-mark-brace" x1="0" y1="0" x2="0" y2="985" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2e7ce6"/><stop offset="1" stop-color="#2568c8"/></linearGradient><linearGradient id="wfp-mark-lines" x1="1019" y1="0" x2="1562" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#17be99"/><stop offset="1" stop-color="#2e7ce6"/></linearGradient></defs><path d="M 831 0 H 105 Q 0 0 0 105 V 880 Q 0 985 105 985 H 831" stroke="url(#wfp-mark-frame)" stroke-width="53" stroke-linecap="round" stroke-linejoin="round"/><g stroke="currentColor" stroke-linecap="butt"><line x1="112" y1="118" x2="793" y2="868" stroke-width="20" stroke-dasharray="60 44"/><line x1="107" y1="867" x2="788" y2="117" stroke-width="20" stroke-dasharray="60 44"/><line x1="410" y1="470" x2="490" y2="515" stroke-width="32"/><line x1="410" y1="515" x2="490" y2="470" stroke-width="32"/></g><g stroke="url(#wfp-mark-mid)" stroke-linecap="round"><line x1="1022" y1="4" x2="880" y2="112" stroke-width="53"/><line x1="880" y1="873" x2="836" y2="981" stroke-width="53"/></g><path fill="url(#wfp-mark-mid)" d="M 854 100 L 907 100 L 907 430 Q 907 480 854 480 Z"/><path fill="url(#wfp-mark-mid)" d="M 907 510 L 907 862 L 854 862 L 854 570 Q 865 505 907 510 Z"/><g stroke="url(#wfp-mark-brace)" stroke-linecap="round"><line x1="1547" y1="4" x2="1678" y2="112" stroke-width="53"/><line x1="1547" y1="981" x2="1678" y2="873" stroke-width="53"/><line x1="1678" y1="398" x2="1798" y2="498" stroke-width="50"/><line x1="1678" y1="602" x2="1798" y2="502" stroke-width="50"/></g><rect x="1652" y="112" width="53" height="751" rx="26" fill="url(#wfp-mark-brace)"/><g fill="url(#wfp-mark-lines)"><rect x="1019" y="280" width="421" height="50" rx="25"/><rect x="1113" y="469" width="449" height="47" rx="23.5"/><rect x="1019" y="655" width="331" height="50" rx="25"/></g></svg></span>
+      WireFramePrompter
+    </a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <a href="docs.html" data-i18n="footer.docs">Документация</a>
+      <a href="index.html#download" data-i18n="nav.download">Скачать</a>
+      <a href="/app/" data-i18n="nav.useWeb">Использовать в вебе</a>
+      <button class="theme-toggle" type="button" onclick="toggleLandingTheme()" data-i18n-aria="theme.toggle" aria-label="Переключить тему">
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+<main id="top">
+  <section>
+    <div class="container">
+      <h1 class="section-title" data-i18n="changelog.title">Ченджлог</h1>
+      <p class="section-sub" data-i18n="changelog.sub">История релизов веб-приложения и расширения VS Code. Полный список изменений, включая инфраструктуру проекта, — в файле CHANGELOG.md репозитория.</p>
+      <p class="section-sub"><a href="index.html" data-i18n="legal.home">Главная</a></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2 class="section-title">Веб-приложение 1.1.0 — 2026-12-16</h2>
+      <div class="release">
+        <p><strong>Настройки редактора.</strong> В шапке появилась иконка для вызова меню настроек. Доступные настройки:</p>
+        <ul>
+          <li>размер полотна по умолчанию (с пресетами 1920×1080, 1440×900, 1366×768, 960×640);</li>
+          <li>шаг сетки по умолчанию;</li>
+          <li>фон редактора (цвет листа: по теме, светлый, тёмный, серый);</li>
+          <li>цветовая идентификация компонентов — каждый блок (прямоугольник, квадрат, кнопка) автоматически получает свой пастельный цвет фона;</li>
+          <li>автоматическое переключение на курсор по завершении действия;</li>
+          <li>повторный вызов инструмента по ПКМ.</li>
+        </ul>
+        <p><strong>Обновлённый логотип.</strong> Обновлён логотип проекта. Изменения внесены в веб-версию, лендинг и расширение VS Code.</p>
+        <h3 class="release-lang">Web app 1.1.0 — 2026-12-16</h3>
+        <p><strong>Editor settings.</strong> A settings icon in the header opens the settings menu. Available settings:</p>
+        <ul>
+          <li>default canvas size (presets: 1920×1080, 1440×900, 1366×768, 960×640);</li>
+          <li>default grid step;</li>
+          <li>editor background (sheet color: match theme, light, dark, gray);</li>
+          <li>component color coding — every block (rectangle, square, button) automatically gets its own pastel background color;</li>
+          <li>switch to the cursor automatically when an action is completed;</li>
+          <li>re-invoke the drawing tool with a right-click.</li>
+        </ul>
+        <p><strong>Updated logo.</strong> The project logo has been updated across the web app, the landing site, and the VS Code extension.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2 class="section-title">Расширение VS Code 0.2.0 — 2026-12-16</h2>
+      <div class="release">
+        <p><strong>Настройки редактора.</strong> В шапке редактора появилась иконка для вызова меню настроек. Доступные настройки:</p>
+        <ul>
+          <li>размер полотна по умолчанию (с пресетами);</li>
+          <li>шаг сетки по умолчанию;</li>
+          <li>фон редактора (цвет листа: по теме, светлый, тёмный, серый);</li>
+          <li>цветовая идентификация компонентов — каждый блок автоматически получает свой пастельный цвет фона;</li>
+          <li>автоматическое переключение на курсор по завершении действия;</li>
+          <li>повторный вызов инструмента по ПКМ.</li>
+        </ul>
+        <p><strong>Панель документов.</strong> Слева от редактора — список документов workspace из <code>.wireframeprompter/</code>: переключение между макетами одним кликом, текущий файл подсвечивается, список обновляется при сохранении.</p>
+        <p><strong>Обновлённый логотип.</strong> Обновлён логотип проекта — значок Activity Bar и шапка редактора используют новый знак.</p>
+        <h3 class="release-lang">VS Code extension 0.2.0 — 2026-12-16</h3>
+        <p><strong>Editor settings.</strong> A settings icon in the editor header opens the settings menu. Available settings:</p>
+        <ul>
+          <li>default canvas size (with presets);</li>
+          <li>default grid step;</li>
+          <li>editor background (sheet color: match theme, light, dark, gray);</li>
+          <li>component color coding — every block automatically gets its own pastel background color;</li>
+          <li>switch to the cursor automatically when an action is completed;</li>
+          <li>re-invoke the drawing tool with a right-click.</li>
+        </ul>
+        <p><strong>Documents panel.</strong> A list of workspace documents from <code>.wireframeprompter/</code> appears to the left of the editor: switch between layouts with one click, the current file is highlighted, and the list refreshes on save.</p>
+        <p><strong>Updated logo.</strong> The project logo has been updated — the Activity Bar icon and the editor header use the new mark.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span data-i18n="footer.rights">© 2026 WireFramePrompter</span>
+    <nav aria-label="Ссылки в подвале">
+      <a href="index.html" data-i18n="legal.home">Главная</a>
+      <a href="docs.html" data-i18n="footer.docs">Документация</a>
+      <a href="/app/" data-i18n="footer.web">Веб-версия</a>
+    </nav>
+  </div>
+</footer>
+<script src="compare.js"></script>
+</body>
+</html>

@@ -10,6 +10,6 @@ runtime_config:
   - key: WIREFRAMEPROMPTER_WORKSPACE
     source_loc: "app/src/mcp/index.ts:6"
     source: env
-    default_value: "<legacy-env-var> when primary variable is absent"
+    default_value: "none (variable is required)"
     must_appear_in_target: true
     notes: "Required absolute path to the workspace root."

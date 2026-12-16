@@ -1,0 +1,54 @@
+# Публикация расширения VS Code при тегах vsix-v*: сборка VSIX, релиз GitHub
+# с asset, публикация в VS Code Marketplace и Open VSX. Тег появляется на
+# GitHub через push-зеркалирование из GitLab.
+# Требуются secrets: VSCE_PAT (PAT Marketplace, https://dev.azure.com),
+# OVSX_PAT (токен open-vsx.org).
+name: vsix-release
+
+on:
+  push:
+    tags:
+      - 'vsix-v*'
+
+permissions:
+  contents: write # релиз и asset через GITHUB_TOKEN
+
+jobs:
+  vsix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Установка pnpm
+        run: corepack enable
+
+      - name: Зависимости
+        run: pnpm install --frozen-lockfile
+
+      - name: Сборка VSIX
+        run: pnpm --filter wireframeprompter package
+
+      - name: Релиз GitHub с VSIX
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          gh release create "$GITHUB_REF_NAME"
+          vscode-extension/wireframeprompter-*.vsix
+          --title "WireFramePrompter VSIX — $GITHUB_REF_NAME"
+          --notes "Расширение VS Code из тега $GITHUB_REF_NAME."
+
+      - name: Публикация в VS Code Marketplace
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          cd vscode-extension
+          pnpm exec vsce publish --pat "$VSCE_PAT" --no-dependencies
+
+      - name: Публикация в Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx --yes ovsx publish vscode-extension/wireframeprompter-*.vsix --pat "$OVSX_PAT"

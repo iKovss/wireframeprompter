@@ -30,6 +30,8 @@
   --syntax-key: oklch(0.5 0.16 263);
   --syntax-string: oklch(0.52 0.13 155);
   --syntax-number: oklch(0.55 0.15 55);
+  --logo-dashes: #404040;
+  --logo-frame-start: #4b5563;
 }
 
 :root[data-theme='dark'] {
@@ -57,6 +59,8 @@
   --syntax-string: oklch(0.76 0.13 155);
   --syntax-number: oklch(0.78 0.13 75);
   --shadow: 0 14px 40px oklch(0.1 0.02 275 / 0.45);
+  --logo-dashes: #d1d5db;
+  --logo-frame-start: #cbd5e1;
 }
 
 * { box-sizing: border-box; }

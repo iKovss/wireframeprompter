@@ -90,9 +90,9 @@ mkdir -p "$DOCKER_CONFIG"
 printf '%s' "$CI_REGISTRY_PASSWORD" |
   docker login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
 
-# Порт на loopback хоста (по умолчанию не пересекается с соседними сервисами).
+# Порт на loopback хоста: из CI/CD-переменной или из shared/.env (обязателен).
 WEB_PORT="${WEB_PORT:-$(read_env WEB_PORT)}"
-WEB_PORT="${WEB_PORT:-<web-port>}"
+[ -n "$WEB_PORT" ] || fail "Задайте WEB_PORT (переменная CI/CD или ключ в ${ENV_FILE})"
 
 export BASE_DIR DOMAIN_NAME DOCKER_TAG CI_REGISTRY_IMAGE WEB_PORT TRAEFIK_NETWORK
 

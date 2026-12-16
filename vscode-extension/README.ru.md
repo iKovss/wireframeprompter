@@ -113,4 +113,4 @@
 
 ## Лицензия
 
-[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). См. файл `LICENSE`.
+[Лицензия MIT](https://opensource.org/license/mit). См. файл `LICENSE`.

@@ -5,8 +5,10 @@
  *   node scripts/release.mjs <web|extension> <major|minor|patch> [--notes "текст"] [--date YYYY-MM-DD]
  *
  * Версии web и vscode-extension независимы (см. AGENTS.md). После запуска
- * останется закоммитить изменения и создать предложенный git-тег.
+ * останется закоммитить изменения и создать предложенный git-тег. Для
+ * extension дополнительно пересобирается MCP Bundle (.mcpb) новой версии.
  */
+import { execSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -50,7 +52,7 @@ manifest.version = next
 writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
 
 const date = dateArg ?? new Date().toISOString().slice(0, 10)
-const tag = `${productName}-v${next}`
+const tag = productName === 'web' ? `webapp-v${next}` : `vsix-v${next}`
 const section = `## [${product.title} ${next}] — ${date}\n\n${notesArg ?? '_Опишите продуктовые изменения этого релиза._'}\n`
 
 const changelogPath = join(ROOT, 'CHANGELOG.md')
@@ -60,3 +62,20 @@ writeFileSync(changelogPath, `# История релизов\n\n${section}\n${b
 
 console.log(`${product.title}: ${previousVersion} → ${next}`)
 console.log(`CHANGELOG.md обновлен, тег для git: ${tag}`)
+if (productName === 'extension') {
+  console.log(`При изменениях MCP дополнительно создайте тег: mcp-v${next} (публикация .mcpb в MCP Registry)`)
+}
+
+if (productName === 'extension') {
+  try {
+    console.log('Сборка MCP Bundle (.mcpb)...')
+    execSync('pnpm --filter wireframeprompter build:mcp && pnpm --filter wireframeprompter build:mcpb', {
+      cwd: ROOT,
+      stdio: 'inherit'
+    })
+    console.log(`Готово: vscode-extension/dist-mcpb/wireframeprompter-${next}.mcpb`)
+    console.log('Загрузите его в GitHub Releases зеркала: node scripts/publish-mcpb-github.mjs ' + tag)
+  } catch {
+    console.warn('Не удалось собрать .mcpb — выполните pnpm --filter wireframeprompter build:mcpb вручную после установки зависимостей.')
+  }
+}

@@ -23,3 +23,4 @@ eslint.config.js
 tsconfig*.json
 **/*.test.ts
 *.vsix
+dist-mcpb/**

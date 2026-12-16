@@ -1,0 +1,47 @@
+# Сборка веб-приложения при тегах webapp-v*: production build (TypeScript +
+# Vite/PWA) и релиз GitHub с zip-архивом web/dist для независимого хостинга.
+# Тег появляется на GitHub через push-зеркалирование из GitLab; деплой на
+# основной сайт по-прежнему идёт из GitLab CI по пушу в main.
+name: webapp-release
+
+on:
+  push:
+    tags:
+      - 'webapp-v*'
+
+permissions:
+  contents: write # релиз и asset через GITHUB_TOKEN
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Установка pnpm
+        run: corepack enable
+
+      - name: Зависимости
+        run: pnpm install --frozen-lockfile
+
+      - name: Сборка web
+        run: pnpm build:web
+
+      - name: Архив web/dist
+        run: |
+          version=$(node -p "require('./web/package.json').version")
+          cd web/dist
+          zip -qr "../../wireframeprompter-web-${version}.zip" .
+
+      - name: Релиз GitHub с архивом
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(node -p "require('./web/package.json').version")
+          gh release create "$GITHUB_REF_NAME" "wireframeprompter-web-${version}.zip" \
+            --title "WireFramePrompter Web — $GITHUB_REF_NAME" \
+            --notes "Статическая сборка веб-приложения (web/dist) версии ${version}."

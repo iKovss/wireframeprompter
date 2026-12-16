@@ -8,7 +8,7 @@ side_effects:
     must_preserve: true
 branches:
   - source_loc: "app/src/mcp/index.ts:6"
-    condition: "WIREFRAMEPROMPTER_WORKSPACE is set, otherwise <legacy-env-var> may be used"
+    condition: "WIREFRAMEPROMPTER_WORKSPACE is set"
     behavior: "Trim and resolve the selected workspace path before creating ProposalStore."
     must_preserve: true
 error_paths:

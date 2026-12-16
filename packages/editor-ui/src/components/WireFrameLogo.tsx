@@ -3,7 +3,7 @@ export function WireFrameLogo() {
     <svg width="28" height="16" viewBox="0 0 1804 985" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="wfp-logo-frame" x1="0" y1="0" x2="886" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#4b5563" />
+          <stop offset="0" style={{ stopColor: 'var(--logo-frame-start, #4b5563)' }} />
           <stop offset="1" stopColor="#239aa7" />
         </linearGradient>
         <linearGradient id="wfp-logo-mid" x1="0" y1="0" x2="0" y2="985" gradientUnits="userSpaceOnUse">
@@ -26,7 +26,7 @@ export function WireFrameLogo() {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <g stroke="#404040" strokeLinecap="butt">
+      <g style={{ stroke: 'var(--logo-dashes, #404040)' }} strokeLinecap="butt">
         <line x1="112" y1="118" x2="793" y2="868" strokeWidth="20" strokeDasharray="60 44" />
         <line x1="107" y1="867" x2="788" y2="117" strokeWidth="20" strokeDasharray="60 44" />
         <line x1="410" y1="470" x2="490" y2="515" strokeWidth="32" />

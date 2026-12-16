@@ -8,6 +8,9 @@ node_modules/
 web/dist/
 vscode-extension/dist/
 vscode-extension/dist-extension/
+vscode-extension/dist-mcpb/
+# Копия корневого NOTICE.md — генерируется при сборке (scripts/copy-notice.mjs)
+vscode-extension/NOTICE.md
 **/*.tsbuildinfo
 coverage/
 

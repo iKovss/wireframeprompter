@@ -8,6 +8,7 @@ WireFramePrompter helps users communicate interface geometry, element roles, lab
 
 - [Official website](https://wireframeprompter.kovss.com/): product overview, features, screenshots, and downloads.
 - [Documentation](https://wireframeprompter.kovss.com/docs.html): installation, editor controls, output formats, MCP tools, and manual MCP configuration.
+- [Changelog](https://wireframeprompter.kovss.com/changelog.html): release history of the web app and the VS Code extension.
 - [Web application](https://wireframeprompter.kovss.com/app/): browser-based editor with local storage and optional PWA installation.
 - [VS Code releases](https://gitlab.com/swiss-army-man/wireframeprompter/-/releases): VSIX packages for VS Code 1.146 or newer.
 - [Source code](https://gitlab.com/swiss-army-man/wireframeprompter): core, editor UI, web application, VS Code extension, and MCP server.

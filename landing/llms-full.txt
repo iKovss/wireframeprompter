@@ -110,6 +110,7 @@ It is less suitable when the user expects automatic AI generation inside the edi
 
 - Product overview: https://wireframeprompter.kovss.com/
 - Documentation: https://wireframeprompter.kovss.com/docs.html
+- Changelog: https://wireframeprompter.kovss.com/changelog.html
 - Web application: https://wireframeprompter.kovss.com/app/
 - Source and issue tracker: https://gitlab.com/swiss-army-man/wireframeprompter
 - Releases: https://gitlab.com/swiss-army-man/wireframeprompter/-/releases

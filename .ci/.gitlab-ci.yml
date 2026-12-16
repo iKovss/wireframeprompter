@@ -12,8 +12,8 @@
 #   - переменные GitLab CI/CD (Settings → CI/CD → Variables):
 #       BASE_DIR    — корень приложения на хосте (/opt/apps/wireframeprompter)
 #       DOMAIN_NAME — публичный домен (wireframeprompter.kovss.com)
-#       HOST        — адрес прод-хоста (<deploy-host>)
-#       WEB_PORT    — порт UI на loopback хоста (<web-port>)
+#       HOST        — адрес прод-хоста (без умолчания; хранится только в CI/CD-переменных)
+#       WEB_PORT    — порт UI на loopback хоста (значение только в CI/CD-переменных или shared/.env)
 #   - настройки лежат на хосте в $BASE_DIR/shared/.env; имя docker-сети traefik
 #     задаётся через TRAEFIK_NETWORK (деплой проверяет docker network inspect);
 #   - всё нужное для деплоя упаковано в образ deployer (compose + script),

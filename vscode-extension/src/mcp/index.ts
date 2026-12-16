@@ -3,7 +3,7 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { createWireFramePrompterMcpServer } from './server'
 import { ProposalStore } from './store'
 
-const workspace = (process.env.WIREFRAMEPROMPTER_WORKSPACE ?? process.env.<legacy-env-var>)?.trim()
+const workspace = process.env.WIREFRAMEPROMPTER_WORKSPACE?.trim()
 if (!workspace) {
   console.error('WireFramePrompter MCP: задайте WIREFRAMEPROMPTER_WORKSPACE — абсолютный путь к папке проекта.')
   process.exit(1)
