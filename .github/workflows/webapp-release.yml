@@ -41,7 +41,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Идемпотентно: повторный запуск job не падает на существующем релизе.
           version=$(node -p "require('./web/package.json').version")
-          gh release create "$GITHUB_REF_NAME" "wireframeprompter-web-${version}.zip" \
+          gh release create "$GITHUB_REF_NAME" \
             --title "WireFramePrompter Web — $GITHUB_REF_NAME" \
-            --notes "Статическая сборка веб-приложения (web/dist) версии ${version}."
+            --notes "Статическая сборка веб-приложения (web/dist) версии ${version}." || true
+          gh release upload "$GITHUB_REF_NAME" "wireframeprompter-web-${version}.zip" --clobber

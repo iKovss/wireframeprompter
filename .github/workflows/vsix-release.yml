@@ -35,11 +35,12 @@ jobs:
       - name: Релиз GitHub с VSIX
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: >
-          gh release create "$GITHUB_REF_NAME"
-          vscode-extension/wireframeprompter-*.vsix
-          --title "WireFramePrompter VSIX — $GITHUB_REF_NAME"
-          --notes "Расширение VS Code из тега $GITHUB_REF_NAME."
+        run: |
+          # Идемпотентно: повторный запуск job не падает на существующем релизе.
+          gh release create "$GITHUB_REF_NAME" \
+            --title "WireFramePrompter VSIX — $GITHUB_REF_NAME" \
+            --notes "Расширение VS Code из тега $GITHUB_REF_NAME." || true
+          gh release upload "$GITHUB_REF_NAME" vscode-extension/wireframeprompter-*.vsix --clobber
 
       - name: Публикация в VS Code Marketplace
         env:
