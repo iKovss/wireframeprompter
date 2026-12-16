@@ -145,7 +145,7 @@
     "@types/react-dom": "^19.2.3",
     "@types/vscode": "^1.146.0",
     "@vitejs/plugin-react": "^5.1.1",
-    "@vscode/vsce": "^3.9.2",
+    "@vscode/vsce": "^4.0.2",
     "autoprefixer": "^10.4.23",
     "esbuild": "^0.28.2",
     "postcss": "^8.5.6",

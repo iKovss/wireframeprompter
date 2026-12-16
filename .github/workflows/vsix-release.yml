@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write # релиз и asset через GITHUB_TOKEN
+  id-token: write # vsce publish --oidc (Trusted Publishing)
 
 jobs:
   vsix:
@@ -43,11 +44,11 @@ jobs:
           gh release upload "$GITHUB_REF_NAME" vscode-extension/wireframeprompter-*.vsix --clobber
 
       - name: Публикация в VS Code Marketplace
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        # Trusted Publishing (OIDC): PAT не нужен, политика настраивается
+        # на странице паблишера (Trusted Publishing) для этого репо и workflow.
         run: |
           cd vscode-extension
-          pnpm exec vsce publish --pat "$VSCE_PAT" --no-dependencies
+          pnpm exec vsce publish --no-dependencies --oidc
 
       - name: Публикация в Open VSX
         env:
