@@ -4,7 +4,7 @@
 FROM node:24-alpine AS build
 WORKDIR /app
 RUN corepack enable
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json NOTICE.md ./
 COPY packages/ ./packages/
 COPY web/ ./web/
 # Манифест расширения нужен pnpm для разрешения workspace, его зависимости не ставятся.
