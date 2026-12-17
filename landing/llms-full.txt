@@ -102,8 +102,7 @@ It is less suitable when the user expects automatic AI generation inside the edi
 
 ## Licensing
 
-- VS Code extension: Apache License 2.0.
-- Core repository: MIT.
+- Web application, VS Code extension, and MCP server: MIT License.
 - Third-party license notices: https://github.com/iKovss/wireframeprompter/blob/main/CREDITS.md
 
 ## Canonical resources

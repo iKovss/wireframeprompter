@@ -19,7 +19,7 @@ WireFramePrompter helps users communicate interface geometry, element roles, lab
 - Output includes Unicode/ASCII diagrams, exact JSON geometry, and natural-language prompts in Russian or English.
 - The VS Code extension provides a local stdio MCP server with eight layout proposal and review tools.
 - Projects stay in the VS Code workspace or browser localStorage; there are no accounts, analytics, telemetry, or cloud storage.
-- The VS Code extension is licensed under Apache-2.0.
+- The web application, the VS Code extension, and the MCP server are all licensed under the MIT license.
 
 ## Additional information
 
