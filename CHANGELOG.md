@@ -1,5 +1,29 @@
 # История релизов / Release notes
 
+## [Веб-приложение 1.1.1] — 2026-12-17
+
+**Исправление контраста.** В тёмной теме с включённой цветовой идентификацией подписи элементов и текстовые блоки поверх пастельной заливки теперь отрисовываются тёмным цветом и остаются читаемыми.
+
+**Обновлённый логотип.** Обновлён логотип проекта — новый знак используют веб-приложение, лендинг и расширение VS Code.
+
+### Web app 1.1.1 — 2026-12-17
+
+**Contrast fix.** In dark theme with component color coding enabled, element labels and text blocks over pastel fills are now rendered in a dark color and stay readable.
+
+**Updated logo.** The project logo has been updated across the web app, the landing site, and the VS Code extension.
+
+## [Расширение VS Code 0.2.1] — 2026-12-17
+
+**Исправление контраста.** В тёмной теме с включённой цветовой идентификацией подписи элементов и текстовые блоки поверх пастельной заливки теперь отрисовываются тёмным цветом и остаются читаемыми.
+
+**Обновлённый логотип.** Обновлён логотип проекта — новый знак используют шапка редактора, значок Activity Bar и иконки расширения.
+
+### VS Code extension 0.2.1 — 2026-12-17
+
+**Contrast fix.** In dark theme with component color coding enabled, element labels and text blocks over pastel fills are now rendered in a dark color and stay readable.
+
+**Updated logo.** The project logo has been updated — the editor header, the Activity Bar icon, and the extension icons use the new mark.
+
 ## [Веб-приложение 1.1.0] — 2026-12-16
 
 **Настройки редактора.** В шапке появилась иконка для вызова меню настроек. Доступные настройки:
