@@ -1,8 +1,10 @@
-import { build } from 'esbuild'
+import { build } from 'esbuild';
 
-const [entryPoint, outfile, external] = process.argv.slice(2)
+const [entryPoint, outfile, external] = process.argv.slice(2);
 if (!entryPoint || !outfile) {
-  throw new Error('Использование: node scripts/build-node.mjs <entry> <outfile> [external]')
+  throw new Error(
+    'Использование: node scripts/build-node.mjs <entry> <outfile> [external]',
+  );
 }
 
 await build({
@@ -13,4 +15,4 @@ await build({
   format: 'cjs',
   target: 'node24',
   external: external ? [external] : [],
-})
+});

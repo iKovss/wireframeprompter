@@ -1,11 +1,20 @@
-import { generateLayoutJson, generateScheme, type LayoutProposal } from '@wireframeprompter/core'
-import type { ProposalStore } from './store'
+import {
+  generateLayoutJson,
+  generateScheme,
+  type LayoutProposal,
+} from '@wireframeprompter/core';
+import type { ProposalStore } from './store';
 
 export function errorResult(error: unknown) {
   return {
     isError: true,
-    content: [{ type: 'text' as const, text: error instanceof Error ? error.message : String(error) }],
-  }
+    content: [
+      {
+        type: 'text' as const,
+        text: error instanceof Error ? error.message : String(error),
+      },
+    ],
+  };
 }
 
 export function proposalData(store: ProposalStore, proposal: LayoutProposal) {
@@ -14,7 +23,7 @@ export function proposalData(store: ProposalStore, proposal: LayoutProposal) {
     filePath: store.filePath(proposal.id),
     scheme: generateScheme(proposal.document),
     layout: JSON.parse(generateLayoutJson(proposal.document)) as unknown,
-  }
+  };
 }
 
 export function proposalSummary(proposal: LayoutProposal) {
@@ -28,7 +37,7 @@ export function proposalSummary(proposal: LayoutProposal) {
     elements: proposal.document.elements.length,
     updatedAt: proposal.updatedAt,
     feedback: proposal.feedback,
-  }
+  };
 }
 
 export function previewText(proposal: LayoutProposal): string {
@@ -38,5 +47,7 @@ export function previewText(proposal: LayoutProposal): string {
     proposal.summary,
     '',
     generateScheme(proposal.document),
-  ].filter((line) => line !== undefined).join('\n')
+  ]
+    .filter((line) => line !== undefined)
+    .join('\n');
 }

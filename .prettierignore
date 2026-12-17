@@ -1,0 +1,17 @@
+# Сборки и зависимости
+node_modules
+dist
+dist-extension
+dist-mcpb
+*.vsix
+*.mcpb
+
+# Документация, артефакты и конфиги инфраструктуры — форматирование не применяем
+.github
+deploy
+landing
+**/*.md
+/index.html
+/styles.css
+pnpm-lock.yaml
+.wireframeprompter

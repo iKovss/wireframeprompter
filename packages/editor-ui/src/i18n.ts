@@ -1,6 +1,10 @@
-export type UiLanguage = 'ru' | 'en'
+export type UiLanguage = 'ru' | 'en';
 
-export const uiLanguage: UiLanguage = navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en'
+export const uiLanguage: UiLanguage = navigator.language
+  .toLowerCase()
+  .startsWith('ru')
+  ? 'ru'
+  : 'en';
 
 const strings = {
   'tool.select': ['Выделение', 'Select'],
@@ -36,11 +40,26 @@ const strings = {
   'settings.sheetLight': ['Светлый', 'Light'],
   'settings.sheetDark': ['Тёмный', 'Dark'],
   'settings.sheetGray': ['Серый', 'Gray'],
-  'settings.colorCoding': ['Цветовая идентификация компонентов', 'Color-code components'],
-  'settings.colorCodingHint': ['Каждому блоку — свой пастельный цвет фона', 'Each block gets its own pastel background'],
-  'settings.autoSelect': ['Переключаться на курсор после действия', 'Switch to cursor after an action'],
-  'settings.rmbRepeat': ['Повтор инструмента по ПКМ', 'Re-invoke tool with right-click'],
-  'settings.rmbRepeatHint': ['Правая кнопка снова активирует последний инструмент рисования', 'Right-click re-activates the last drawing tool'],
+  'settings.colorCoding': [
+    'Цветовая идентификация компонентов',
+    'Color-code components',
+  ],
+  'settings.colorCodingHint': [
+    'Каждому блоку — свой пастельный цвет фона',
+    'Each block gets its own pastel background',
+  ],
+  'settings.autoSelect': [
+    'Переключаться на курсор после действия',
+    'Switch to cursor after an action',
+  ],
+  'settings.rmbRepeat': [
+    'Повтор инструмента по ПКМ',
+    'Re-invoke tool with right-click',
+  ],
+  'settings.rmbRepeatHint': [
+    'Правая кнопка снова активирует последний инструмент рисования',
+    'Right-click re-activates the last drawing tool',
+  ],
   'sidebar.documents': ['Документы', 'Documents'],
   'sidebar.empty': ['Нет сохранённых документов', 'No saved documents'],
   'toolSelect.openList': ['{label}: открыть список', '{label}: open list'],
@@ -62,7 +81,10 @@ const strings = {
   'sc.redoKey': ['Ctrl/Cmd + Shift + Z', 'Ctrl/Cmd + Shift + Z'],
   'sc.redo': ['Повторить', 'Redo'],
   'sc.clipboardKey': ['Ctrl/Cmd + C / V / D', 'Ctrl/Cmd + C / V / D'],
-  'sc.copyPasteDuplicate': ['Копировать / вставить / дублировать', 'Copy / paste / duplicate'],
+  'sc.copyPasteDuplicate': [
+    'Копировать / вставить / дублировать',
+    'Copy / paste / duplicate',
+  ],
   'sc.arrowsKey': ['Стрелки', 'Arrows'],
   'sc.arrows': ['Переместить на шаг сетки', 'Move by one grid step'],
   'sc.shiftArrowsKey': ['Shift + стрелки', 'Shift + arrows'],
@@ -83,10 +105,19 @@ const strings = {
   'ws.inspectorAria': ['Инспектор свойств', 'Properties inspector'],
   'ws.settings': ['Настройки', 'Settings'],
   'ws.closeSettings': ['Закрыть настройки', 'Close settings'],
-  'canvas.aria': ['Холст макета. Выберите инструмент и рисуйте элементы.', 'Layout canvas. Pick a tool and draw elements.'],
+  'canvas.aria': [
+    'Холст макета. Выберите инструмент и рисуйте элементы.',
+    'Layout canvas. Pick a tool and draw elements.',
+  ],
   'canvas.emptyTitle': ['Начните с чистого листа', 'Start with a blank sheet'],
-  'canvas.emptyHint': ['Выберите прямоугольник и нарисуйте первый блок', 'Pick the rectangle tool and draw the first block'],
-  'canvas.labelAria': ['Подпись элемента на канвасе', 'Element label on the canvas'],
+  'canvas.emptyHint': [
+    'Выберите прямоугольник и нарисуйте первый блок',
+    'Pick the rectangle tool and draw the first block',
+  ],
+  'canvas.labelAria': [
+    'Подпись элемента на канвасе',
+    'Element label on the canvas',
+  ],
   'element.newLabel': ['Новая метка', 'New label'],
   'insp.elementsCount': ['{count} элем.', '{count} items'],
   'insp.layout': ['Макет', 'Layout'],
@@ -97,7 +128,10 @@ const strings = {
   'insp.showGrid': ['Показывать', 'Show'],
   'insp.properties': ['Свойства', 'Properties'],
   'insp.selected': ['Выбрано: {count}', 'Selected: {count}'],
-  'insp.hintGroup': ['Перемещайте группу мышью или стрелками. Shift — ускорение.', 'Move the group with the mouse or arrow keys. Hold Shift to move faster.'],
+  'insp.hintGroup': [
+    'Перемещайте группу мышью или стрелками. Shift — ускорение.',
+    'Move the group with the mouse or arrow keys. Hold Shift to move faster.',
+  ],
   'insp.hintEmpty': [
     'Выберите элемент на холсте или нарисуйте новый. Двойной клик открывает подпись.',
     'Select an element on the canvas or draw a new one. Double-click edits the label.',
@@ -110,7 +144,10 @@ const strings = {
     'For example: visibility rules, animation, and other behavior…',
   ],
   'insp.role': ['Семантическая роль', 'Semantic role'],
-  'insp.rolePlaceholder': ['Например: header, navigation, main, dialog…', 'For example: header, navigation, main, dialog…'],
+  'insp.rolePlaceholder': [
+    'Например: header, navigation, main, dialog…',
+    'For example: header, navigation, main, dialog…',
+  ],
   'insp.endX': ['Конец X', 'End X'],
   'insp.endY': ['Конец Y', 'End Y'],
   'insp.lock': ['Заблокировать', 'Lock'],
@@ -122,12 +159,21 @@ const strings = {
   'insp.output': ['Вывод для ИИ', 'AI output'],
   'insp.resetEdits': ['Сбросить ручные правки', 'Reset manual edits'],
   'insp.schemeStyle': ['Стиль схемы', 'Scheme style'],
-  'insp.noDimensions': ['Не включать размеры в промпт', 'Do not include dimensions in the prompt'],
+  'insp.noDimensions': [
+    'Не включать размеры в промпт',
+    'Do not include dimensions in the prompt',
+  ],
   'insp.copy': ['Копировать', 'Copy'],
   'insp.copied': ['Скопировано', 'Copied'],
   'insp.insertChat': ['Вставить в чат', 'Insert into chat'],
-  'insp.responsive': ['Требовать адаптивную вёрстку', 'Require responsive layout'],
-  'insp.fileReady': ['Файл .{extension} подготовлен', 'The .{extension} file is ready'],
+  'insp.responsive': [
+    'Требовать адаптивную вёрстку',
+    'Require responsive layout',
+  ],
+  'insp.fileReady': [
+    'Файл .{extension} подготовлен',
+    'The .{extension} file is ready',
+  ],
   'insp.copyUnavailable': [
     'Автоматическое копирование недоступно. Выделите текст вручную.',
     'Automatic copy is unavailable. Select the text manually.',
@@ -136,7 +182,10 @@ const strings = {
   'insp.defaultName': ['макет', 'layout'],
   'output.ready': ['Готовый промпт', 'Ready prompt'],
   'output.aria': ['Готовый промпт для ИИ', 'Ready prompt for AI'],
-  'review.previewAria': ['Визуальное превью макета {name}', 'Visual preview of the {name} layout'],
+  'review.previewAria': [
+    'Визуальное превью макета {name}',
+    'Visual preview of the {name} layout',
+  ],
   'review.viewAria': ['Просмотр предложения', 'Proposal preview'],
   'review.revision': ['Ревизия {revision}', 'Revision {revision}'],
   'review.tabsAria': ['Представление макета', 'Layout representation'],
@@ -179,39 +228,71 @@ const strings = {
   'status.changes_requested': ['Нужны правки', 'Changes requested'],
   'status.archived': ['В архиве', 'Archived'],
   'app.projectOpened': ['Проект «{name}» открыт', 'Project "{name}" opened'],
-  'app.savedToWorkspace': ['Проект сохранён в workspace', 'Project saved to the workspace'],
-  'app.promptInserted': ['Промпт вставлен в активный редактор', 'Prompt inserted into the active editor'],
-  'app.noProposals': ['В workspace пока нет предложений макетов', 'There are no layout proposals in the workspace yet'],
+  'app.savedToWorkspace': [
+    'Проект сохранён в workspace',
+    'Project saved to the workspace',
+  ],
+  'app.promptInserted': [
+    'Промпт вставлен в активный редактор',
+    'Prompt inserted into the active editor',
+  ],
+  'app.noProposals': [
+    'В workspace пока нет предложений макетов',
+    'There are no layout proposals in the workspace yet',
+  ],
   'app.exampleLoaded': ['Пример загружен', 'Example loaded'],
-  'app.accepted': ['Макет принят. Решение доступно ИИ-агенту.', 'Layout accepted. The decision is available to the AI agent.'],
-  'app.changesSent': ['Замечания переданы ИИ-агенту.', 'Comments sent to the AI agent.'],
-  'app.proposalPromptCopied': ['Промпт принятого макета скопирован', 'Accepted layout prompt copied'],
-  'app.copyFailed': ['Не удалось скопировать промпт', 'Failed to copy the prompt'],
-  'app.savedBrowser': ['Проект сохранён в этом браузере', 'Project saved in this browser'],
+  'app.accepted': [
+    'Макет принят. Решение доступно ИИ-агенту.',
+    'Layout accepted. The decision is available to the AI agent.',
+  ],
+  'app.changesSent': [
+    'Замечания переданы ИИ-агенту.',
+    'Comments sent to the AI agent.',
+  ],
+  'app.proposalPromptCopied': [
+    'Промпт принятого макета скопирован',
+    'Accepted layout prompt copied',
+  ],
+  'app.copyFailed': [
+    'Не удалось скопировать промпт',
+    'Failed to copy the prompt',
+  ],
+  'app.savedBrowser': [
+    'Проект сохранён в этом браузере',
+    'Project saved in this browser',
+  ],
   'app.emptyReview': [
     'Предложения появятся здесь после вызова MCP-инструмента present_layout_proposals',
     'Proposals will appear here after the present_layout_proposals MCP tool is called',
   ],
   'doc.newName': ['Новый макет', 'New layout'],
   'clip.copied': ['Скопировано элементов: {count}', 'Elements copied: {count}'],
-} as const
+} as const;
 
-export type StringKey = keyof typeof strings
+export type StringKey = keyof typeof strings;
 
-export function t(key: StringKey, params?: Record<string, string | number>): string {
-  let text: string = strings[key][uiLanguage === 'ru' ? 0 : 1]
+export function t(
+  key: StringKey,
+  params?: Record<string, string | number>,
+): string {
+  let text: string = strings[key][uiLanguage === 'ru' ? 0 : 1];
   if (params) {
-    for (const [name, value] of Object.entries(params)) text = text.replaceAll(`{${name}}`, String(value))
+    for (const [name, value] of Object.entries(params))
+      text = text.replaceAll(`{${name}}`, String(value));
   }
-  return text
+  return text;
 }
 
-export function plural(count: number, ru: [string, string, string], en: [string, string]): string {
-  if (uiLanguage === 'en') return en[count === 1 ? 0 : 1]
-  const mod100 = Math.abs(count) % 100
-  const mod10 = mod100 % 10
-  if (mod100 > 10 && mod100 < 20) return ru[2]
-  if (mod10 > 1 && mod10 < 5) return ru[1]
-  if (mod10 === 1) return ru[0]
-  return ru[2]
+export function plural(
+  count: number,
+  ru: [string, string, string],
+  en: [string, string],
+): string {
+  if (uiLanguage === 'en') return en[count === 1 ? 0 : 1];
+  const mod100 = Math.abs(count) % 100;
+  const mod10 = mod100 % 10;
+  if (mod100 > 10 && mod100 < 20) return ru[2];
+  if (mod10 > 1 && mod10 < 5) return ru[1];
+  if (mod10 === 1) return ru[0];
+  return ru[2];
 }

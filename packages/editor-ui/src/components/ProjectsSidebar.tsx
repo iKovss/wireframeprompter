@@ -1,18 +1,24 @@
-import { FileText } from 'lucide-react'
-import { t } from '@/i18n'
-import type { ProjectRef } from '@/platform/host'
+import { FileText } from 'lucide-react';
+import { t } from '@/i18n';
+import type { ProjectRef } from '@/platform/host';
 
 interface ProjectsSidebarProps {
-  projects: ProjectRef[]
-  currentFileName?: string
-  onOpen: (fileName: string) => void
+  projects: ProjectRef[];
+  currentFileName?: string;
+  onOpen: (fileName: string) => void;
 }
 
 /** Список документов `.wireframeprompter/` workspace (только в VS Code webview). */
-export function ProjectsSidebar({ projects, currentFileName, onOpen }: ProjectsSidebarProps) {
+export function ProjectsSidebar({
+  projects,
+  currentFileName,
+  onOpen,
+}: ProjectsSidebarProps) {
   return (
     <aside className="projects-sidebar" aria-label={t('sidebar.documents')}>
-      <strong className="projects-sidebar-title">{t('sidebar.documents')}</strong>
+      <strong className="projects-sidebar-title">
+        {t('sidebar.documents')}
+      </strong>
       {projects.length === 0 ? (
         <span className="projects-sidebar-empty">{t('sidebar.empty')}</span>
       ) : (
@@ -32,5 +38,5 @@ export function ProjectsSidebar({ projects, currentFileName, onOpen }: ProjectsS
         </ul>
       )}
     </aside>
-  )
+  );
 }

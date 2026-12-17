@@ -29,14 +29,38 @@
     }
   },
   "tools": [
-    { "name": "create_layout_proposal", "description": "Create a layout proposal and return its id, diagram, and JSON" },
-    { "name": "update_layout_proposal", "description": "Update proposal description or geometry; new geometry resets the decision" },
-    { "name": "list_layout_proposals", "description": "List proposals with groupId and status filters" },
-    { "name": "get_layout_proposal", "description": "Get the full document and representations of a variant" },
-    { "name": "compare_layout_proposals", "description": "Compare 2–4 variants and their differences" },
-    { "name": "present_layout_proposals", "description": "Send 1–4 variants to human visual review" },
-    { "name": "get_layout_review", "description": "Get review status, revision, and user comment" },
-    { "name": "prepare_layout_implementation", "description": "Get implementation materials for an accepted variant only" }
+    {
+      "name": "create_layout_proposal",
+      "description": "Create a layout proposal and return its id, diagram, and JSON"
+    },
+    {
+      "name": "update_layout_proposal",
+      "description": "Update proposal description or geometry; new geometry resets the decision"
+    },
+    {
+      "name": "list_layout_proposals",
+      "description": "List proposals with groupId and status filters"
+    },
+    {
+      "name": "get_layout_proposal",
+      "description": "Get the full document and representations of a variant"
+    },
+    {
+      "name": "compare_layout_proposals",
+      "description": "Compare 2–4 variants and their differences"
+    },
+    {
+      "name": "present_layout_proposals",
+      "description": "Send 1–4 variants to human visual review"
+    },
+    {
+      "name": "get_layout_review",
+      "description": "Get review status, revision, and user comment"
+    },
+    {
+      "name": "prepare_layout_implementation",
+      "description": "Get implementation materials for an accepted variant only"
+    }
   ],
   "user_config": {
     "workspace": {

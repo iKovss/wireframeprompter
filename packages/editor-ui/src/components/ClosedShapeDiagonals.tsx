@@ -1,7 +1,13 @@
-import type { LayoutElement } from '@/core'
+import type { LayoutElement } from '@/core';
 
-export function ClosedShapeDiagonals({ element, className }: { element: LayoutElement; className: string }) {
-  if (element.type !== 'rectangle' && element.type !== 'square') return null
+export function ClosedShapeDiagonals({
+  element,
+  className,
+}: {
+  element: LayoutElement;
+  className: string;
+}) {
+  if (element.type !== 'rectangle' && element.type !== 'square') return null;
   return (
     <>
       <line
@@ -19,5 +25,5 @@ export function ClosedShapeDiagonals({ element, className }: { element: LayoutEl
         y2={element.y + element.height}
       />
     </>
-  )
+  );
 }

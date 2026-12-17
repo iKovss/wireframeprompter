@@ -1,32 +1,36 @@
-import { useEffect, useRef, useState } from 'react'
-import { t } from '@/i18n'
-import type { LayoutElement } from '@/core'
+import { useEffect, useRef, useState } from 'react';
+import { t } from '@/i18n';
+import type { LayoutElement } from '@/core';
 
 interface CanvasLabelEditorProps {
-  element: LayoutElement
-  onSave: (label: string) => void
-  onCancel: () => void
+  element: LayoutElement;
+  onSave: (label: string) => void;
+  onCancel: () => void;
 }
 
-export function CanvasLabelEditor({ element, onSave, onCancel }: CanvasLabelEditorProps) {
-  const [value, setValue] = useState(element.label)
-  const inputRef = useRef<HTMLInputElement>(null)
-  const finishedRef = useRef(false)
+export function CanvasLabelEditor({
+  element,
+  onSave,
+  onCancel,
+}: CanvasLabelEditorProps) {
+  const [value, setValue] = useState(element.label);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const finishedRef = useRef(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      inputRef.current?.focus()
-      inputRef.current?.select()
-    }, 0)
-    return () => window.clearTimeout(timer)
-  }, [])
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const finish = (save: boolean) => {
-    if (finishedRef.current) return
-    finishedRef.current = true
-    if (save) onSave(value)
-    else onCancel()
-  }
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    if (save) onSave(value);
+    else onCancel();
+  };
 
   return (
     <foreignObject
@@ -46,14 +50,14 @@ export function CanvasLabelEditor({ element, onSave, onCancel }: CanvasLabelEdit
         onDoubleClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => {
           if (event.key === 'Enter') {
-            event.preventDefault()
-            finish(true)
+            event.preventDefault();
+            finish(true);
           } else if (event.key === 'Escape') {
-            event.preventDefault()
-            finish(false)
+            event.preventDefault();
+            finish(false);
           }
         }}
       />
     </foreignObject>
-  )
+  );
 }

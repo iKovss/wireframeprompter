@@ -1,14 +1,17 @@
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-import tailwindcssAnimate from 'tailwindcss-animate'
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import tailwindcssAnimate from 'tailwindcss-animate';
 
-const directory = path.dirname(fileURLToPath(import.meta.url))
+const directory = path.dirname(fileURLToPath(import.meta.url));
 
 export default {
   content: [
     path.resolve(directory, 'index.html'),
     path.resolve(directory, 'src/**/*.{js,ts,jsx,tsx}'),
-    path.resolve(directory, '../../packages/editor-ui/src/**/*.{js,ts,jsx,tsx}'),
+    path.resolve(
+      directory,
+      '../../packages/editor-ui/src/**/*.{js,ts,jsx,tsx}',
+    ),
   ],
   darkMode: ['class'],
   theme: {
@@ -90,4 +93,4 @@ export default {
     },
   },
   plugins: [tailwindcssAnimate],
-}
+};
