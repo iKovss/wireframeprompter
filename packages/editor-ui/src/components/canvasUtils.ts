@@ -1,6 +1,7 @@
 import { t } from '@/i18n';
 import {
   createElement,
+  elementBounds,
   nextColorKey,
   touchDocument,
   type LayoutDocument,
@@ -27,6 +28,30 @@ export function updateElementLabel(
     elements: document.elements.map((element) =>
       element.id === id ? { ...element, label } : element,
     ),
+  });
+}
+
+/**
+ * Текстовый элемент пересекается по границам с закрытой фигурой (прямоугольник
+ * или квадрат — у них пастельная заливка цветовой идентификации), лежащей под
+ * ним по z. Подпись такого элемента рисуется тёмными чернилами поверх заливки.
+ */
+export function isTextOverClosedShape(
+  element: LayoutElement,
+  elements: LayoutElement[],
+): boolean {
+  if (element.type !== 'text') return false;
+  const bounds = elementBounds(element);
+  return elements.some((other) => {
+    if (other.id === element.id || other.z >= element.z) return false;
+    if (other.type !== 'rectangle' && other.type !== 'square') return false;
+    const otherBounds = elementBounds(other);
+    return (
+      bounds.x < otherBounds.x + otherBounds.width &&
+      bounds.x + bounds.width > otherBounds.x &&
+      bounds.y < otherBounds.y + otherBounds.height &&
+      bounds.y + bounds.height > otherBounds.y
+    );
   });
 }
 

@@ -10,6 +10,7 @@ import type { CanvasAction, EditorCanvasProps } from '@/components/canvasTypes';
 import {
   createToolElement,
   drawingTool,
+  isTextOverClosedShape,
   updateElementLabel,
 } from '@/components/canvasUtils';
 import { useElementInteractions } from '@/hooks/useElementInteractions';
@@ -353,6 +354,10 @@ export function EditorCanvas({
               prefs.colorCoding
                 ? pastelFill(element.colorKey ?? index)
                 : undefined
+            }
+            labelOnFill={
+              prefs.colorCoding &&
+              isTextOverClosedShape(element, document.elements)
             }
             onPointerDown={handleElementPointerDown}
             onDoubleClick={handleElementDoubleClick}

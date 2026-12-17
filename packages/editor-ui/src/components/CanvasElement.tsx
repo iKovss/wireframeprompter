@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { MessageSquareText } from 'lucide-react';
 import type {
   MouseEvent as ReactMouseEvent,
@@ -27,6 +28,8 @@ interface CanvasElementProps {
   zoom: number;
   /** Пастельная заливка цветовой идентификации; undefined — заливка по теме. */
   colorFill?: string;
+  /** Подпись текстового элемента поверх пастельной заливки — тёмные чернила. */
+  labelOnFill?: boolean;
   onPointerDown: (
     event: ReactPointerEvent<SVGElement>,
     element: LayoutElement,
@@ -46,6 +49,7 @@ export function CanvasElement({
   singleSelected,
   zoom,
   colorFill,
+  labelOnFill,
   onPointerDown,
   onDoubleClick,
   onLabelChange,
@@ -53,6 +57,15 @@ export function CanvasElement({
 }: CanvasElementProps) {
   const [editing, setEditing] = useState(false);
   const lastClickRef = useRef(0);
+  // Пастельная заливка светлая в обеих темах: поверх неё текст и обводка
+  // переключаются на тёмные, иначе в тёмной теме светлый --ink не читается.
+  const onFillStyle: CSSProperties | undefined =
+    colorFill || labelOnFill
+      ? ({
+          '--ink': 'var(--element-ink-on-fill)',
+          '--element-stroke': 'var(--element-stroke-on-fill)',
+        } as CSSProperties)
+      : undefined;
   const common = {
     className: `canvas-element ${element.locked ? 'is-locked' : ''}`,
     onPointerDown: (event: ReactPointerEvent<SVGElement>) => {
@@ -79,7 +92,7 @@ export function CanvasElement({
           className="canvas-line"
         />
       ) : element.type === 'text' ? (
-        <g {...common} className="canvas-text-element">
+        <g {...common} className="canvas-text-element" style={onFillStyle}>
           <rect
             x={element.x}
             y={element.y}
@@ -91,7 +104,7 @@ export function CanvasElement({
           </text>
         </g>
       ) : element.role === 'button' ? (
-        <g {...common}>
+        <g {...common} style={onFillStyle}>
           <rect
             x={element.x}
             y={element.y}
@@ -110,7 +123,7 @@ export function CanvasElement({
           </text>
         </g>
       ) : (
-        <g {...common}>
+        <g {...common} style={onFillStyle}>
           <rect
             x={element.x}
             y={element.y}

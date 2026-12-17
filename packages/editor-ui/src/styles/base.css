@@ -23,6 +23,9 @@
   --sheet: oklch(0.995 0.002 250);
   --element: oklch(0.98 0.008 255 / 0.88);
   --element-stroke: oklch(0.42 0.04 260);
+  /* Текст и обводка поверх пастельной заливки цветовой идентификации. */
+  --element-ink-on-fill: oklch(0.3 0.035 265);
+  --element-stroke-on-fill: oklch(0.45 0.045 260);
   --shadow: 0 12px 36px oklch(0.22 0.025 260 / 0.14);
   --radius: 7px;
   --font-ui: 'Inter Variable', 'Segoe UI', sans-serif;
