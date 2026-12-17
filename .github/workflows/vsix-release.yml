@@ -1,8 +1,8 @@
 # Публикация расширения VS Code при тегах vsix-v*: сборка VSIX, релиз GitHub
 # с asset, публикация в VS Code Marketplace и Open VSX. Тег появляется на
 # GitHub через push-зеркалирование из GitLab.
-# Требуются secrets: VSCE_PAT (PAT Marketplace, https://dev.azure.com),
-# OVSX_PAT (токен open-vsx.org).
+# Публикация без долгоживущих токенов: Marketplace — vsce --oidc (Trusted
+# Publishing), Open VSX — ovsx --trusted-publishing (OIDC). Токены не нужны.
 name: vsix-release
 
 on:
@@ -52,6 +52,8 @@ jobs:
           pnpm exec vsce publish --no-dependencies --oidc
 
       - name: Публикация в Open VSX
-        env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: npx --yes ovsx publish vscode-extension/wireframeprompter-*.vsix --pat "$OVSX_PAT"
+        # Trusted Publishing (OIDC): вместо OVSX_PAT регистрация в кабинете
+        # open-vsx.org (Settings → Trusted Publishers, namespace KOVSS,
+        # workflow vsix-release.yml). Поле publisher в package.json должно
+        # совпадать с регистром namespace.
+        run: npx --yes ovsx publish vscode-extension/wireframeprompter-*.vsix --trusted-publishing
