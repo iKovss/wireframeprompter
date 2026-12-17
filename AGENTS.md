@@ -36,11 +36,12 @@ Workspace содержит два независимо версионируем�
 - `vscode-extension/webview/vite.config.ts` — сборка только Webview без service worker в `vscode-extension/dist/`;
 - `vscode-extension/scripts/build-node.mjs` — esbuild для Extension Host и MCP с target `node24`;
 - `tsconfig.base.json` и конфиги продуктов/общих пакетов — строгая проверка типов с aliases workspace;
-- `eslint.config.js` — flat config ESLint 9 для TypeScript/TSX, TypeScript, React Hooks и React Refresh;
+- `eslint.config.js` — flat config ESLint 9: базовые рекомендации, `eslint-config-google` (стиль Google), typescript-eslint, React Hooks, React Refresh и `eslint-config-prettier`; `require-jsdoc`/`valid-jsdoc` отключены, `spaced-comment` разрешает `///`-маркеры;
+- `.prettierrc` и `.prettierignore` — форматирование Prettier (стиль Google: 80 колонок, одинарные кавычки, точки с запятой); игнорируются сборки, `landing/`, `.github/`, `deploy/`, Markdown и легаси-страницы корня;
 - `web/tailwind.config.js`, `vscode-extension/webview/tailwind.config.js` и оба PostCSS-конфига — Tailwind и Autoprefixer;
 - `vscode-extension/.vscodeignore` — исключения VSIX; корневой `.gitignore` игнорирует сборки и зависимости.
 
-Отдельного Prettier-, Vitest-, CI- или publish-конфига в проекте нет.
+Отдельного Vitest-, CI- или publish-конфига в проекте нет.
 
 ## Команды разработки и сборки
 
@@ -52,6 +53,8 @@ pnpm --filter wireframeprompter dev
 
 pnpm test                # все тесты Vitest
 pnpm lint                # ESLint по TypeScript/TSX
+pnpm format              # Prettier --write по проекту
+pnpm format:check        # проверка форматирования без записи
 
 pnpm build:web           # TypeScript + Vite/PWA → web/dist/
 pnpm build:extension     # Webview + Extension Host + MCP; без browser/PWA build
@@ -88,7 +91,7 @@ Web и VS Code extension версионируются и собираются н
 
 - `main.tsx` — React entry point, локальные шрифты Inter/Fira Code и регистрация service worker; в VS Code service worker не регистрируется;
 - `App.tsx` — композиция приложения, host-адаптер, загрузка, автосохранение, темы и переключение между редактором и ревью;
-- `components/AppHeader.tsx`, `AppDialogs.tsx`, `EditorWorkspace.tsx` и `tools.ts` — шапка, модальные диалоги, рабочая область и описание инструментов. В шапке попап настроек редактора (шестерёнка): размер полотна и шаг сетки по умолчанию для новых документов, фон листа (по теме/светлый/тёмный/серый), цветовая идентификация блоков пастельной палитрой (`PASTEL_PALETTE`, ключ `colorKey` в `LayoutElement`), авто-переключение на курсор после рисования и повтор последнего инструмента по ПКМ. Настройки — `EditorPrefs` в core, хук `useEditorPrefs` хранит их в localStorage (`wireframeprompter.editor-settings.v1`); инструмент «Кнопка» (`B`) не вводит новый тип элемента: он создаёт `rectangle` с `role: 'button'`, который холст рисует скруглённым блоком с центрированной подписью, а JSON/промпт получают семантику через `role`;
+- `components/AppHeader.tsx`, `AppDialogs.tsx`, `EditorWorkspace.tsx` и `tools.ts` — шапка, модальные диалоги, рабочая область и описание инструментов. В шапке попап настроек редактора (шестерёнка): размер полотна и шаг сетки по умолчанию для новых документов, фон листа (по теме/светлый/тёмный/серый), цветовая идентификация блоков пастельной палитрой (`PASTEL_PALETTE`, ключ `colorKey` в `LayoutElement`), авто-переключение на курсор после рисования и повтор последнего инструмента по ПКМ. Настройки — `EditorPrefs` в core, хук `useEditorPrefs` хранит их в localStorage (`wireframeprompter.editor-settings.v2`); инструмент «Кнопка» (`B`) не вводит новый тип элемента: он создаёт `rectangle` с `role: 'button'`, который холст рисует скруглённым блоком с центрированной подписью, а JSON/промпт получают семантику через `role`;
 - `components/EditorCanvas.tsx` — SVG-холст, pointer capture, жесты, pan/zoom и marquee selection; удержание `Space` временно включает панорамирование, а режим квадрата по `Alt` фиксируется на весь жест рисования (отпускание `Alt` до отпускания мыши не превращает квадрат обратно в прямоугольник); `CanvasElement.tsx` отвечает за отрисовку элемента и маркеров, `canvasTypes.ts` — за общие типы;
 - `components/ClosedShapeDiagonals.tsx` — общие пунктирные диагонали прямоугольников и квадратов для холста и ревью;
 - `components/Inspector.tsx` — свойства документа и выбранных элементов, включая `comment`, слои, схема без подписей, исключение размеров и действия с промптом;
@@ -141,7 +144,7 @@ VS Code-адаптер находится в `vscode-extension/webview/src/vscod
 
 - Пакет использует ESM (`"type": "module"`); Extension Host и MCP на выходе собираются в CJS с target `node24`.
 - Каждый исходный и поддерживаемый вручную файл должен содержать не более 300 строк. Сгенерированные lockfile, `dist/`, `dist-extension/`, `dist-mcpb/` и VSIX в это ограничение не входят.
-- Два пробела, одинарные кавычки, без точек с запятой. Следуйте окружающему форматированию — отдельного Prettier-конфига нет.
+- Стиль кода — Google: два пробела, одинарные кавычки, обязательные точки с запятой, 80 колонок. Форматирование закреплено Prettier (`.prettierrc`) и правилами `eslint-config-google`; перед коммитом прогоняйте `pnpm format` — ручное следование не требуется.
 - Используйте TypeScript-типы и `import type`; избегайте `any` и сохраняйте проверки входных данных на внешних границах.
 - UI импортирует ядро через `@/core`; оба product host и Extension Host/MCP используют workspace-пакет `@wireframeprompter/core`. Aliases настроены для Vite и TypeScript.
 - React-компоненты — функциональные, состояние и побочные эффекты — через hooks. Соблюдайте правила `eslint-plugin-react-hooks` и `react-refresh`.
