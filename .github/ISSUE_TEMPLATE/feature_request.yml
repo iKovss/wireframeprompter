@@ -1,0 +1,46 @@
+name: Feature request
+description: Suggest an idea or improvement for WireFramePrompter.
+title: '[Feature]: '
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement. Describe the problem first —
+        the proposed solution can follow.
+  - type: dropdown
+    id: product
+    attributes:
+      label: Product
+      description: Which part of the product does the request concern?
+      options:
+        - Web app (browser / PWA)
+        - VS Code extension (webview)
+        - MCP server (tools, proposals, review)
+        - Other (specify in the description)
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem does this feature solve? What are you trying to achieve?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How would you like it to work?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Have you considered other ways to solve the problem?
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Mockups, examples from other tools, code references — anything that helps.
