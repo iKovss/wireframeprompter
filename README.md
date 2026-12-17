@@ -14,7 +14,7 @@ This project exists to solve that problem. It is a visual wireframe builder that
 - [What you gain](#what-you-gain)
 - [Ways to use it](#ways-to-use-it)
 - [Settings and hotkeys](#settings-and-hotkeys)
-- [Issues & PR](#issues--pr)
+- [Contributing](#contributing)
 - [Forking the project](#forking-the-project)
 - [License](#license)
 - [Afterword](#afterword)
@@ -105,11 +105,9 @@ Hotkeys:
 | `Ctrl/Cmd`+`C`, `V`, `D` | Copy, paste, duplicate |
 | `Ctrl/Cmd`+`Z` / `Shift`+`Z` | Undo / redo |
 
-## Issues & PR
+## Contributing
 
-Issues and PRs go to the [GitHub repository](https://github.com/iKovss/wireframeprompter).
-Before a PR run `pnpm test`, `pnpm lint`, `pnpm build:web` and `pnpm build:extension`; issue descriptions and commits may be in Russian or English.
-If the changes are release-worthy, remember to update the changelog. The project follows [SemVer](https://semver.org/) for versioning.
+Issues and PRs go to the [GitHub repository](https://github.com/iKovss/wireframeprompter). See [CONTRIBUTING.md](./CONTRIBUTING.md) for the bug report and PR process, development setup and required checks. Security vulnerabilities are handled per [SECURITY.md](./SECURITY.md).
 
 ## Forking the project
 
@@ -135,7 +133,6 @@ Dependencies: Node.js 24+ and pnpm 11:
 pnpm install --frozen-lockfile
 pnpm --filter @wireframeprompter/web dev        # web app
 pnpm --filter wireframeprompter dev             # extension
-pnpm test && pnpm lint                          # checks before a PR
 ```
 
 ## License

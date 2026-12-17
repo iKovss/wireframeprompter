@@ -13,7 +13,7 @@
 - [Что вы получаете](#что-вы-получаете)
 - [Варианты использования](#варианты-использования)
 - [Настройки и горячие клавиши](#настройки-и-горячие-клавиши)
-- [Issues и PR](#issues-и-pr)
+- [Участие в проекте](#участие-в-проекте)
 - [Форк проекта](#форк-проекта)
 - [Лицензия](#лицензия)
 - [Послесловие](#послесловие)
@@ -107,11 +107,9 @@
 | `Ctrl/Cmd`+`Z` / `Shift`+`Z` | Отмена / повтор |
 
 
-## Issues и PR
+## Участие в проекте
 
-Issues и PR — в [GitHub-репозиторий](https://github.com/iKovss/wireframeprompter). 
-Перед PR прогоните `pnpm test`, `pnpm lint`, `pnpm build:web` и `pnpm build:extension`; Описания Issues и коммиты можно выполнять на русском и английском языках.
-Если изменения претендуют на новый релиз, не забудьте обновить ченджлог. Присвоение версий в проекте принято по [SemVer](https://semver.org/lang/ru/).
+Issues и PR — в [GitHub-репозиторий](https://github.com/iKovss/wireframeprompter). Процесс репортов и PR, сборку для разработки и обязательные проверки см. в [CONTRIBUTING.md](./CONTRIBUTING.md). Уязвимости безопасности разбираются по [SECURITY.md](./SECURITY.md).
 
 
 ## Форк проекта
@@ -138,7 +136,6 @@ Issues и PR — в [GitHub-репозиторий](https://github.com/iKovss/wi
 pnpm install --frozen-lockfile
 pnpm --filter @wireframeprompter/web dev        # веб-версия
 pnpm --filter wireframeprompter dev             # расширение
-pnpm test && pnpm lint                          # проверки перед PR
 ```
 ## Лицензия
 
