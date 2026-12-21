@@ -61,11 +61,15 @@ const tag = productName === 'web' ? `webapp-v${next}` : `vsix-v${next}`;
 const section = `## [${product.title} ${next}] — ${date}\n\n${notesArg ?? '_Опишите продуктовые изменения этого релиза._'}\n`;
 
 const changelogPath = join(ROOT, 'CHANGELOG.md');
+const changelogTitle = '# История релизов / Release notes';
 const previous = existsSync(changelogPath)
   ? readFileSync(changelogPath, 'utf8')
-  : '# История релизов\n\n';
-const body = previous.replace(/^# История релизов\n\n?/, '');
-writeFileSync(changelogPath, `# История релизов\n\n${section}\n${body}`);
+  : `${changelogTitle}\n\n`;
+const body = previous.replace(
+  /^# История релизов(?: \/ Release notes)?\n\n?/,
+  '',
+);
+writeFileSync(changelogPath, `${changelogTitle}\n\n${section}\n${body}`);
 
 if (productName === 'extension') {
   const extensionChangelogPath = join(ROOT, 'vscode-extension/CHANGELOG.md');

@@ -1,5 +1,19 @@
 # История релизов расширения / Extension release history
 
+## [0.3.1] — 2026-12-21
+
+### Русский
+
+- По умолчанию вкладка конструктора не открывается при запуске VS Code. Её можно открыть командой «WFP: Открыть конструктор» или ссылкой в представлении расширения на панели Activity Bar.
+- Добавлена команда «WFP: Переключить открытие конструктора при запуске» для включения и выключения автоматического открытия со следующего запуска.
+- При активном расширении MCP-вызов `present_layout_proposals` по-прежнему автоматически открывает вкладку ревью.
+
+### English
+
+- The designer tab stays closed at startup by default. Open it with the **WFP: Open designer** command or the link in the extension's Activity Bar view.
+- Added **WFP: Toggle opening designer on startup** to enable or disable automatic opening from the next launch.
+- When the extension is active, an MCP call to `present_layout_proposals` still opens the review tab automatically.
+
 ## [0.3.0] — 2026-12-21
 
 ### Русский

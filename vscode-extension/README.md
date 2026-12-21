@@ -2,8 +2,6 @@
 
 [Русская версия описания](README.ru.md)
 
-[![WireFramePrompter MCP server](https://mcprush.com/badge/wireframeprompter-mcp/card.png)](https://mcprush.com/to/wireframeprompter-mcp?ref=badge)
-
 Get the UI you expect from AI — without endless rounds of repeated explanations.
 
 The extension automatically generates structured prompts for AI agents with a precise description of the page UI layout, based on simple wireframes you draw with primitives in the editor window. This lets you define the relative placement of page objects and the stacking order of layers. You can either sketch the mere arrangement of elements without binding them to sizes, or build a layout with exact dimensions (the precision depends on the selected grid step). The extension also gives the agent tools to visualize the layout variants it proposes, so you can visually evaluate them and agree on which one should be implemented in code.
@@ -16,6 +14,10 @@ A visual wireframe builder for VS Code. It works in two directions:
 Project website: [wireframeprompter.kovss.com](https://wireframeprompter.kovss.com)
 
 The app itself never calls AI, generates no HTML, and sends no layouts to external services. MCP runs as a local stdio process inside the current workspace.
+
+![Wireframe editor in dark and light themes](images/workflow-editor.png)
+
+![Generated prompt and Layout JSON](images/workflow-prompt.png)
 
 ## Editor features
 
@@ -37,7 +39,8 @@ The app itself never calls AI, generates no HTML, and sends no layouts to extern
 
 ## Commands
 
-- **WFP: Open designer** — open the editor in a separate tab (opens automatically on startup);
+- **WFP: Open designer** — open the editor in a separate tab;
+- **WFP: Toggle opening designer on startup** — optionally open the designer when VS Code starts; off by default, change takes effect on the next launch;
 - **WFP: Create layout** — start a new project;
 - **WFP: Copy the ready prompt** — put the result on the system clipboard;
 - **WFP: Insert prompt into the active editor** — insert the result into the last active text editor;
@@ -118,6 +121,10 @@ Projects are saved as `.wireframeprompter.json` (`wireframeprompter-layout` v1 f
 ## Privacy
 
 No cloud sync, no remote backend, no external credentials: layouts and proposals are stored locally in the workspace, and MCP is a local stdio process, not a network service.
+
+MCP Rush gives the MCP server an **A** grade in its independent security assessment. See the [MCP Rush listing](https://mcprush.com/to/wireframeprompter-mcp?ref=badge):
+
+[![WireFramePrompter MCP server security assessment](https://mcprush.com/badge/wireframeprompter-mcp/card.png)](https://mcprush.com/to/wireframeprompter-mcp?ref=badge)
 
 ## Release history
 

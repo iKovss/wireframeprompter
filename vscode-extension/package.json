@@ -2,7 +2,7 @@
   "name": "wireframeprompter",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "packageManager": "pnpm@11.10.0",
   "publisher": "KOVSS",
   "license": "MIT",
@@ -48,6 +48,7 @@
     "onCommand:wfp.copyPrompt",
     "onCommand:wfp.exportProject",
     "onCommand:wfp.reviewProposals",
+    "onCommand:wfp.toggleOpenOnStartup",
     "onStartupFinished"
   ],
   "contributes": {
@@ -81,6 +82,11 @@
       }
     ],
     "commands": [
+      {
+        "command": "wfp.toggleOpenOnStartup",
+        "title": "%command.toggleOpenOnStartup%",
+        "category": "WFP"
+      },
       {
         "command": "wfp.open",
         "title": "%command.open%",
@@ -116,7 +122,18 @@
         "title": "%command.reviewProposals%",
         "category": "WFP"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "%configuration.title%",
+      "properties": {
+        "wireframeprompter.openOnStartup": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "%configuration.openOnStartup%"
+        }
+      }
+    }
   },
   "scripts": {
     "dev": "vite --config webview/vite.config.ts",

@@ -1,5 +1,13 @@
 # История релизов / Release notes
 
+## [Расширение VS Code 0.3.1] — 2026-12-21
+
+**Управление запуском редактора.** По умолчанию вкладка конструктора не открывается сама при запуске VS Code. Её можно открыть командой «WFP: Открыть конструктор» в палитре команд или ссылкой «Открыть конструктор» в представлении расширения на панели Activity Bar. Команда «WFP: Переключить открытие конструктора при запуске» включает или выключает автоматическое открытие со следующего запуска. При активном расширении MCP-вызов `present_layout_proposals` создаёт запрос ревью, после чего watcher автоматически открывает вкладку ревью.
+
+### VS Code extension 0.3.1 — 2026-12-21
+
+**Editor startup behavior.** The designer tab stays closed at startup by default. Open it with the **WFP: Open designer** Command Palette command or the **Open the designer** link in the extension's Activity Bar view. The **WFP: Toggle opening designer on startup** command enables or disables automatic opening from the next launch. When the extension is active, an MCP call to `present_layout_proposals` writes a review request and the watcher automatically opens the review tab.
+
 ## [Веб-приложение 1.2.0] — 2026-12-21
 
 **Контекстное меню ПКМ.** В редакторе правый клик по объекту открывает действия с комментарием, перемещение по слоям на один уровень или в самый верх/низ, блокировку/разблокировку и удаление. В активном инструменте рисования ПКМ открывает список выбора инструмента и отмену.
