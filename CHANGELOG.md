@@ -1,5 +1,21 @@
 # История релизов / Release notes
 
+## [Веб-приложение 1.2.0] — 2026-12-21
+
+**Контекстное меню ПКМ.** В редакторе правый клик по объекту открывает действия с комментарием, перемещение по слоям на один уровень или в самый верх/низ, блокировку/разблокировку и удаление. В активном инструменте рисования ПКМ открывает список выбора инструмента и отмену.
+
+### Web app 1.2.0 — 2026-12-21
+
+**Right-click context menu.** Right-clicking an object exposes comment editing, stepwise/top/bottom layer movement, lock/unlock, and delete actions. While a drawing tool is active, right-click opens the tool selector and Cancel.
+
+## [Расширение VS Code 0.3.0] — 2026-12-21
+
+**Контекстное меню ПКМ.** В редакторе правый клик по объекту открывает комментарий, перемещение по слоям выше/ниже и наверх/вниз, блокировку/разблокировку и удаление. В активном инструменте рисования ПКМ открывает выбор инструмента и отмену.
+
+### VS Code extension 0.3.0 — 2026-12-21
+
+**Right-click context menu.** Right-clicking an object exposes comment editing, layer movement, lock/unlock, and delete actions. While a drawing tool is active, right-click opens the tool selector and Cancel.
+
 ## [Веб-приложение 1.1.1] — 2026-12-17
 
 **Исправление контраста.** В тёмной теме с включённой цветовой идентификацией подписи элементов и текстовые блоки поверх пастельной заливки теперь отрисовываются тёмным цветом и остаются читаемыми.

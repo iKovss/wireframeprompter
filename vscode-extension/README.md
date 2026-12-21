@@ -2,6 +2,8 @@
 
 [Русская версия описания](README.ru.md)
 
+[![WireFramePrompter MCP server](https://mcprush.com/badge/wireframeprompter-mcp/card.svg)](https://mcprush.com/to/wireframeprompter-mcp?ref=badge)
+
 Get the UI you expect from AI — without endless rounds of repeated explanations.
 
 The extension automatically generates structured prompts for AI agents with a precise description of the page UI layout, based on simple wireframes you draw with primitives in the editor window. This lets you define the relative placement of page objects and the stacking order of layers. You can either sketch the mere arrangement of elements without binding them to sizes, or build a layout with exact dimensions (the precision depends on the selected grid step). The extension also gives the agent tools to visualize the layout variants it proposes, so you can visually evaluate them and agree on which one should be implemented in code.
@@ -17,6 +19,12 @@ The app itself never calls AI, generates no HTML, and sends no layouts to extern
 
 ## Editor features
 
+- new-layout presets: canvas size 1920×1080, 1440×900, 1366×768, or 960×640;
+- default grid step and sheet background settings (theme, light, dark, or gray);
+- component color coding with a pastel palette for rectangles, squares, and buttons;
+- automatic switch back to the cursor after drawing and right-click repeat for the last tool;
+- workspace documents panel: switch between `.wireframeprompter/` project files and see the current file;
+- right-click context menus: object actions (comment, layer order, lock, delete) or tool selection while a drawing tool is active;
 - tools: select, rectangle (square with `Alt`), text, button, line, pan (including hold-`Space` panning);
 - 5/10/20/40 pt grid, snapping, and snap bypass with `Alt`;
 - single and multi selection, marquee selection;
@@ -25,7 +33,7 @@ The app itself never calls AI, generates no HTML, and sends no layouts to extern
 - element locking, layer ordering, copy, paste, duplicate;
 - undo/redo, 35–300% zoom, autosave to the workspace;
 - light and dark themes; UI and prompt language follow the system locale (Russian/English);
-- syntax highlighting in the ready prompt, `.txt`/`.md` download, copy, and insert into chat.
+- syntax highlighting in the ready prompt, manual prompt overrides, `.txt`/`.md` download, copy, and insert into chat or the active editor.
 
 ## Commands
 
@@ -110,6 +118,10 @@ Projects are saved as `.wireframeprompter.json` (`wireframeprompter-layout` v1 f
 ## Privacy
 
 No cloud sync, no remote backend, no external credentials: layouts and proposals are stored locally in the workspace, and MCP is a local stdio process, not a network service.
+
+## Release history
+
+See [CHANGELOG.md](./CHANGELOG.md) for release-by-release changes.
 
 ## License
 

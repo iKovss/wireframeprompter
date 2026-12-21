@@ -19,6 +19,7 @@ export interface EditorCanvasProps {
   onZoomChange: (zoom: number) => void;
   onCursorChange: (point: Point) => void;
   onEditLabel: (id: string) => void;
+  onEditComment: (id: string) => void;
   onToolChange: (tool: Tool) => void;
 }
 

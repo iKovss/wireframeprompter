@@ -2,10 +2,15 @@ import {
   useEffect,
   useRef,
   useState,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type WheelEvent,
 } from 'react';
 import { CanvasElement } from '@/components/CanvasElement';
+import {
+  CanvasContextMenu,
+  type ContextMenuState,
+} from '@/components/CanvasContextMenu';
 import type { CanvasAction, EditorCanvasProps } from '@/components/canvasTypes';
 import {
   createToolElement,
@@ -18,12 +23,16 @@ import { useSpacePan } from '@/hooks/useSpacePan';
 import { t } from '@/i18n';
 import {
   createElement,
+  deleteElements,
   elementsInRect,
+  hitTest,
   moveElements,
   nextColorKey,
   pastelFill,
   resizeDocumentElement,
+  reorderElements,
   snap,
+  touchDocument,
   type Point,
   type Tool,
 } from '@/core';
@@ -36,13 +45,13 @@ export function EditorCanvas({
   tool,
   zoom,
   prefs,
-  lastDrawingTool,
   onSelectionChange,
   onChange,
   onFinishTransient,
   onZoomChange,
   onCursorChange,
   onEditLabel,
+  onEditComment,
   onToolChange,
 }: EditorCanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -55,6 +64,8 @@ export function EditorCanvas({
   const [marquee, setMarquee] = useState<{ start: Point; end: Point } | null>(
     null,
   );
+  const [contextMenu, setContextMenu] =
+    useState<ContextMenuState | null>(null);
   const spacePan = useSpacePan();
   const {
     toPoint,
@@ -118,10 +129,9 @@ export function EditorCanvas({
   };
 
   const handlePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (contextMenu) setContextMenu(null);
     if (event.button === 2 && event.pointerType === 'mouse') {
       event.preventDefault();
-      if (prefs.rmbRepeatTool && drawingTools.includes(lastDrawingTool))
-        onToolChange(lastDrawingTool);
       return;
     }
     if (event.button !== 0 && event.pointerType === 'mouse') return;
@@ -229,6 +239,24 @@ export function EditorCanvas({
     );
   };
 
+  const handleContextMenu = (event: ReactMouseEvent<SVGSVGElement>) => {
+    event.preventDefault();
+    setContextMenu(null);
+    if (drawingTools.includes(tool)) {
+      setContextMenu({ kind: 'tool', x: event.clientX, y: event.clientY });
+      return;
+    }
+    const hit = hitTest(document, toPoint(event), 8 / zoom);
+    if (!hit) return;
+    onSelectionChange([hit.id]);
+    setContextMenu({
+      kind: 'object',
+      x: event.clientX,
+      y: event.clientY,
+      element: hit,
+    });
+  };
+
   const handlePointerUp = (event: ReactPointerEvent<SVGSVGElement>) => {
     const action = actionRef.current;
     if (!action) return;
@@ -280,7 +308,7 @@ export function EditorCanvas({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onWheel={handleWheel}
-        onContextMenu={(event) => event.preventDefault()}
+        onContextMenu={handleContextMenu}
         role="application"
         aria-label={t('canvas.aria')}
       >
@@ -377,6 +405,34 @@ export function EditorCanvas({
           />
         )}
       </svg>
+      {contextMenu && (
+        <CanvasContextMenu
+          menu={contextMenu}
+          tool={tool}
+          onClose={() => setContextMenu(null)}
+          onEditComment={onEditComment}
+          onLockChange={(id, locked) => {
+            onChange(
+              touchDocument({
+                ...document,
+                elements: document.elements.map((element) =>
+                  element.id === id ? { ...element, locked } : element,
+                ),
+              }),
+            );
+            onSelectionChange([id]);
+          }}
+          onLayerChange={(id, direction) => {
+            onChange(reorderElements(document, [id], direction));
+            onSelectionChange([id]);
+          }}
+          onDelete={(id) => {
+            onChange(deleteElements(document, [id]));
+            onSelectionChange([]);
+          }}
+          onToolChange={onToolChange}
+        />
+      )}
       {!document.elements.length && (
         <div className="canvas-empty" aria-live="polite">
           <strong>{t('canvas.emptyTitle')}</strong>

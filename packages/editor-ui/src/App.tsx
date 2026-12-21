@@ -53,6 +53,7 @@ export default function App({ host }: { host: HostAdapter }) {
   const [view, setView] = useState<'draw' | 'prompt'>('draw');
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [focusLabelId, setFocusLabelId] = useState<string | null>(null);
+  const [focusCommentId, setFocusCommentId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{
     message: string;
     tone: 'info' | 'error';
@@ -259,6 +260,13 @@ export default function App({ host }: { host: HostAdapter }) {
     window.setTimeout(() => setFocusLabelId(null), 100);
   };
 
+  const editComment = (id: string) => {
+    setSelection([id]);
+    setFocusCommentId(id);
+    setInspectorOpen(true);
+    window.setTimeout(() => setFocusCommentId(null), 100);
+  };
+
   const { reviewProposal, copyProposalPrompt, openProposalInEditor } =
     useProposalActions({
       host,
@@ -332,6 +340,7 @@ export default function App({ host }: { host: HostAdapter }) {
             view={view}
             inspectorOpen={inspectorOpen}
             focusLabelId={focusLabelId}
+            focusCommentId={focusCommentId}
             prefs={prefs}
             lastDrawingTool={lastDrawingTool}
             onViewChange={setView}
@@ -346,6 +355,7 @@ export default function App({ host }: { host: HostAdapter }) {
               setCanvasKey((key) => key + 1);
             }}
             onEditLabel={editLabel}
+            onEditComment={editComment}
             onDelete={removeSelection}
             onNotice={showNotice}
             onToolChange={changeTool}

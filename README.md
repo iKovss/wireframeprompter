@@ -2,6 +2,8 @@
 
 **English | [Русский](./README.ru.md)**
 
+[![WireFramePrompter MCP server](https://mcprush.com/badge/wireframeprompter-mcp/card.svg)](https://mcprush.com/to/wireframeprompter-mcp?ref=badge)
+
 Modern models write code successfully, but often miss the mark when interpreting user requests. That's scary when it comes to security and data — and UI is no exception. "Further right" — relative to what? "A bit higher" — by how much? "Wider" — how many times, and at the expense of what; or maybe a horizontal scroll is needed? In live speech we close these gaps with gestures and shared context.
 
 In a chat there is no way to gesture, spelling out the visual image in your head is often tedious — and sometimes users misuse terms they picked up somewhere without checking their meaning, hurting their own project. The AI agent takes what it is given and fills the gaps to its own taste — and its taste is statistical...
@@ -25,7 +27,7 @@ This project exists to solve that problem. It is a visual wireframe builder that
 
 **Scenario 1. Generating an AI prompt from a UI mockup.** Instead of describing the interface in words, you draw it: a few rectangles, a line, a label or two — the whole page structure takes minutes, not an hour of writing. WireFramePrompter turns the sketch into a structured prompt with exact coordinate values in three planes to hand to the agent. The prompt is generated according to your requirements, and you can tell the AI whether the sizes must be followed exactly or the mockup only shows the relative placement of elements. You can use both the `wfp-layout` JSON with the exact geometry of every element and the Unicode/ASCII diagram as a compact auxiliary representation. Paste it into the agent chat — and the agent implements the interface by coordinates, planes and layer order, instead of relying on its interpretation of your (let's be honest, not always precise and correct) description.
 
-**Scenario 2. Agent proposals you can actually see.** With the extension and its MCP server, the agent's layout ideas become visual instead of walls of text: the agent produces `wfp-layout` JSON, and the extension renders it as an SVG mockup for you to check — or the agent prints a Unicode/ASCII diagram right in the chat. Both are an order of magnitude cheaper in tokens than the full HTML mockups agents generate with common preview skills. When reviewing, you attach comments directly to the mockup — no need to describe "move this up, delete that, swap these two" in prose — and return structured JSON the agent applies without interpretation or guesswork. Implementation materials unlock only after you explicitly accept a variant.
+**Scenario 2. Visualizing the agent's proposals as a wireframe.** With the extension and its MCP server, the agent's layout ideas become visual instead of walls of text: the agent produces `wfp-layout` JSON, and the extension renders it as an SVG mockup for you to check — or the agent prints a Unicode/ASCII diagram right in the chat. Both are an order of magnitude cheaper in tokens than the full HTML mockups agents generate with common preview skills. When reviewing, you attach comments directly to the mockup — no need to describe "move this up, delete that, swap these two" in prose — and return structured JSON the agent applies without interpretation or guesswork. Implementation materials unlock only after you explicitly accept a variant.
 
 ## What you gain
 
@@ -88,6 +90,7 @@ Version 0.2.0 added settings that improve the UX of working with the editor. The
 - **Auto-switch to the cursor after drawing** and **right-click to repeat the last tool** — together they give a CAD-like UX: draw a rectangle, immediately move or resize it, right-click an empty spot on the canvas to place the next one of the same kind — no trips back to the toolbar, no extra clicks. A very useful feature that speeds up the work; anyone used to CAD systems will surely appreciate it. If you prefer picking the tool explicitly from the toolbar every time, just uncheck the boxes.
 - **Color coding** — every block (rectangle, square, button) gets its own background, so regions of the layout are recognizable at a glance. It complements the visual way of telling layer order. Only pastel shades are used, so there is no sudden eye-searing contrast.
 - **Editor background** — change the editor area color independently of the theme. The sheet color follows the theme or is pinned to one of the preset colors: light, dark or gray. The colors are chosen from years of hands-on drafting experience, so elements stay clearly visible and distinguishable.
+- **Context menu on right-click** — right-click an object to add or edit its comment, move it one level or to the top/bottom, lock/unlock it, or delete it. In an active drawing tool, right-click opens the tool selector instead.
 
 Current-document properties (name, width × height, grid step, "Require responsive layout") are edited in the Inspector. The MCP server takes a single setting — the `WIREFRAMEPROMPTER_WORKSPACE` variable, see the configuration example above.
 
@@ -101,6 +104,7 @@ Hotkeys:
 | `Shift` while resizing | Keep proportions |
 | Arrows, `Shift`+arrows | Move selection by one grid step (×5 with Shift) |
 | Double-click an element | Edit its label |
+| Right-click | Object actions or tool selection |
 | `Delete` / `Esc` | Delete selection / clear selection |
 | `Ctrl/Cmd`+`C`, `V`, `D` | Copy, paste, duplicate |
 | `Ctrl/Cmd`+`Z` / `Shift`+`Z` | Undo / redo |

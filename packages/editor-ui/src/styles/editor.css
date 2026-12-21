@@ -258,6 +258,41 @@
   font-size: 16px;
   font-weight: 600;
 }
+
+.canvas-context-menu {
+  position: fixed;
+  z-index: 100;
+  width: 230px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+}
+.canvas-context-menu button {
+  width: 100%;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  text-align: left;
+  font-size: 12px;
+}
+.canvas-context-menu button:hover,
+.canvas-context-menu button.active {
+  background: var(--surface-muted);
+}
+.canvas-context-menu button.active {
+  color: var(--accent);
+}
+.canvas-context-menu button.danger-item {
+  color: var(--danger);
+}
 .canvas-empty span {
   font-size: 12px;
 }

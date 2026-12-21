@@ -24,6 +24,7 @@ interface EditorWorkspaceProps {
   view: 'draw' | 'prompt';
   inspectorOpen: boolean;
   focusLabelId: string | null;
+  focusCommentId: string | null;
   prefs: EditorPrefs;
   lastDrawingTool: Tool;
   onViewChange: (view: 'draw' | 'prompt') => void;
@@ -35,6 +36,7 @@ interface EditorWorkspaceProps {
   onZoomChange: (zoom: number) => void;
   onResetZoom: () => void;
   onEditLabel: (id: string) => void;
+  onEditComment: (id: string) => void;
   onDelete: () => void;
   onNotice: (message: string, tone?: 'info' | 'error') => void;
   onToolChange: (tool: Tool) => void;
@@ -50,6 +52,7 @@ export function EditorWorkspace({
   view,
   inspectorOpen,
   focusLabelId,
+  focusCommentId,
   prefs,
   lastDrawingTool,
   onViewChange,
@@ -61,6 +64,7 @@ export function EditorWorkspace({
   onZoomChange,
   onResetZoom,
   onEditLabel,
+  onEditComment,
   onDelete,
   onNotice,
   onToolChange,
@@ -98,6 +102,7 @@ export function EditorWorkspace({
             onZoomChange={onZoomChange}
             onCursorChange={setCursor}
             onEditLabel={onEditLabel}
+            onEditComment={onEditComment}
             onToolChange={onToolChange}
           />
         </div>
@@ -181,6 +186,7 @@ export function EditorWorkspace({
           selection={selection}
           view={view}
           focusLabelId={focusLabelId}
+          focusCommentId={focusCommentId}
           prompt={prompt}
           promptEdited={promptDraft !== null}
           host={host}

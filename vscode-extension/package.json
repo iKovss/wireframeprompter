@@ -2,7 +2,7 @@
   "name": "wireframeprompter",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "packageManager": "pnpm@11.10.0",
   "publisher": "KOVSS",
   "license": "MIT",

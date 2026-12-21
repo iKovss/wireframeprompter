@@ -67,6 +67,23 @@ const previous = existsSync(changelogPath)
 const body = previous.replace(/^# История релизов\n\n?/, '');
 writeFileSync(changelogPath, `# История релизов\n\n${section}\n${body}`);
 
+if (productName === 'extension') {
+  const extensionChangelogPath = join(ROOT, 'vscode-extension/CHANGELOG.md');
+  const extensionPrevious = existsSync(extensionChangelogPath)
+    ? readFileSync(extensionChangelogPath, 'utf8')
+    : '# История релизов расширения / Extension release history\n\n';
+  const extensionBody = extensionPrevious.replace(
+    /^# История релизов расширения \/ Extension release history\n\n?/,
+    '',
+  );
+  const extensionSection =
+    `## [${next}] — ${date}\n\n${notesArg ?? '_Опишите продуктовые изменения этого релиза._'}\n`;
+  writeFileSync(
+    extensionChangelogPath,
+    `# История релизов расширения / Extension release history\n\n${extensionSection}\n${extensionBody}`,
+  );
+}
+
 console.log(`${product.title}: ${previousVersion} → ${next}`);
 console.log(`CHANGELOG.md обновлен, тег для git: ${tag}`);
 if (productName === 'extension') {

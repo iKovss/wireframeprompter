@@ -51,6 +51,7 @@ interface InspectorProps {
   selection: string[];
   view: 'draw' | 'prompt';
   focusLabelId: string | null;
+  focusCommentId: string | null;
   prompt: string;
   promptEdited: boolean;
   host: HostAdapter;
@@ -65,6 +66,7 @@ export function Inspector({
   selection,
   view,
   focusLabelId,
+  focusCommentId,
   prompt,
   promptEdited,
   host,
@@ -74,6 +76,7 @@ export function Inspector({
   onNotice,
 }: InspectorProps) {
   const labelRef = useRef<HTMLInputElement>(null);
+  const commentRef = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState(false);
   const selected = document.elements.filter((element) =>
     selection.includes(element.id),
@@ -104,6 +107,13 @@ export function Inspector({
       labelRef.current?.select();
     }
   }, [focusLabelId, element?.id]);
+
+  useEffect(() => {
+    if (focusCommentId && element?.id === focusCommentId) {
+      commentRef.current?.focus();
+      commentRef.current?.select();
+    }
+  }, [focusCommentId, element?.id]);
 
   const patchDocument = (patch: Partial<LayoutDocument>) =>
     onChange(touchDocument({ ...document, ...patch }));
@@ -254,6 +264,7 @@ export function Inspector({
                 <label className="field-label">
                   <span>{t('insp.comment')}</span>
                   <textarea
+                    ref={commentRef}
                     rows={4}
                     value={element.comment ?? ''}
                     placeholder={t('insp.commentPlaceholder')}
