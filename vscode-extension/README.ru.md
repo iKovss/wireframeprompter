@@ -2,7 +2,7 @@
 
 [English version](README.md)
 
-[![WireFramePrompter MCP server](https://mcprush.com/badge/wireframeprompter-mcp/card.svg)](https://mcprush.com/to/wireframeprompter-mcp?ref=badge)
+[![WireFramePrompter MCP server](https://mcprush.com/badge/wireframeprompter-mcp/card.png)](https://mcprush.com/to/wireframeprompter-mcp?ref=badge)
 
 Получайте от ИИ ожидаемый UI без многократных повторов и итераций объяснений.
 
