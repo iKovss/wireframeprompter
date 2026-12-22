@@ -1,5 +1,21 @@
 # История релизов расширения / Extension release history
 
+## [0.3.2] — 2026-12-22
+
+### Русский
+
+**Этот релиз меняет только описание расширения в маркетплейсах — код, функциональность редактора и MCP-сервера не изменялись.**
+
+- В README скриншоты, перекрёстные ссылки RU/EN и ссылка на changelog переведены на абсолютные URL — исправлена битая вставка скриншотов и путь к changelog в Open VSX и VS Code Marketplace.
+- Добавлен краткий блок «История релизов / Release notes» с последними версиями и ссылками на полный changelog и GitHub Releases.
+
+### English
+
+**This release changes only the extension description on marketplaces — extension code, editor features, and the MCP server are unchanged.**
+
+- Extension README screenshots, RU/EN cross-links, and changelog link now use absolute URLs — fixes broken screenshots and changelog links on Open VSX and VS Code Marketplace.
+- Added a concise Release notes section listing recent versions with links to the full changelog and GitHub Releases.
+
 ## [0.3.1] — 2026-12-21
 
 ### Русский

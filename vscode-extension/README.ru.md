@@ -1,6 +1,6 @@
 # WireFramePrompter — макеты и согласование с ИИ
 
-[English version](README.md)
+[English version](https://github.com/iKovss/wireframeprompter/blob/main/vscode-extension/README.md)
 
 Получайте от ИИ ожидаемый UI без многократных повторов и итераций объяснений.
 
@@ -15,9 +15,9 @@
 
 Приложение само не вызывает ИИ, не генерирует HTML и не отправляет макеты во внешние сервисы. MCP работает как локальный stdio-процесс внутри текущего workspace.
 
-![Редактор макетов — тёмная и светлая темы](images/workflow-editor.png)
+![Редактор макетов — тёмная и светлая темы](https://raw.githubusercontent.com/iKovss/wireframeprompter/main/vscode-extension/images/workflow-editor.png)
 
-![Готовый промпт и Layout JSON для агента](images/workflow-prompt.png)
+![Готовый промпт и Layout JSON для агента](https://raw.githubusercontent.com/iKovss/wireframeprompter/main/vscode-extension/images/workflow-prompt.png)
 
 ## Возможности редактора
 
@@ -128,7 +128,11 @@ MCP Rush присвоил MCP-серверу оценку безопасност
 
 ## История релизов
 
-Изменения от релиза к релизу собраны в [CHANGELOG.md](./CHANGELOG.md).
+- **0.3.2** — только правка описания (код и функциональность не менялись): ссылки на скриншоты и changelog в README переведены на абсолютные URL, чтобы они корректно работали в VS Code Marketplace и Open VSX.
+- **0.3.1** — вкладка конструктора больше не открывается автоматически при запуске (переключается командой **WFP: Toggle opening designer on startup**).
+- **0.3.0** — контекстные меню ПКМ для объектов и активных инструментов рисования.
+
+Полная история: [CHANGELOG.md](https://github.com/iKovss/wireframeprompter/blob/main/vscode-extension/CHANGELOG.md) · [GitHub Releases](https://github.com/iKovss/wireframeprompter/releases)
 
 ## Лицензия
 

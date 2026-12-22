@@ -1,5 +1,13 @@
 # История релизов / Release notes
 
+## [Расширение VS Code 0.3.2] — 2026-12-22
+
+**Только описание расширения (без изменения кода и функциональности).** Релиз правит исключительно README и метаданные описания в маркетплейсах: скриншоты, перекрёстные ссылки RU/EN и ссылка на changelog переведены на абсолютные URL — теперь скриншоты и ссылки работают и в VS Code Marketplace, и в Open VSX. В README добавлен краткий блок последних релизов со ссылками на полный changelog. Поведение редактора, расширения и MCP-сервера не изменилось.
+
+### VS Code extension 0.3.2 — 2026-12-22
+
+**Extension description only (no code or behavior changes).** This release updates only the README and marketplace listing metadata: screenshots, RU/EN cross-links, and the changelog link now use absolute URLs, so screenshots and links render in both VS Code Marketplace and Open VSX. Added a concise release notes section in the README with links to the full changelog. Editor, extension, and MCP server behavior is unchanged.
+
 ## [Расширение VS Code 0.3.1] — 2026-12-21
 
 **Управление запуском редактора.** По умолчанию вкладка конструктора не открывается сама при запуске VS Code. Её можно открыть командой «WFP: Открыть конструктор» в палитре команд или ссылкой «Открыть конструктор» в представлении расширения на панели Activity Bar. Команда «WFP: Переключить открытие конструктора при запуске» включает или выключает автоматическое открытие со следующего запуска. При активном расширении MCP-вызов `present_layout_proposals` создаёт запрос ревью, после чего watcher автоматически открывает вкладку ревью.

@@ -1,6 +1,6 @@
 # WireFramePrompter — wireframes and AI review
 
-[Русская версия описания](README.ru.md)
+[Русская версия описания](https://github.com/iKovss/wireframeprompter/blob/main/vscode-extension/README.ru.md)
 
 Get the UI you expect from AI — without endless rounds of repeated explanations.
 
@@ -15,9 +15,9 @@ Project website: [wireframeprompter.kovss.com](https://wireframeprompter.kovss.c
 
 The app itself never calls AI, generates no HTML, and sends no layouts to external services. MCP runs as a local stdio process inside the current workspace.
 
-![Wireframe editor in dark and light themes](images/workflow-editor.png)
+![Wireframe editor in dark and light themes](https://raw.githubusercontent.com/iKovss/wireframeprompter/main/vscode-extension/images/workflow-editor.png)
 
-![Generated prompt and Layout JSON](images/workflow-prompt.png)
+![Generated prompt and Layout JSON](https://raw.githubusercontent.com/iKovss/wireframeprompter/main/vscode-extension/images/workflow-prompt.png)
 
 ## Editor features
 
@@ -126,9 +126,13 @@ MCP Rush gives the MCP server an **A** grade in its independent security assessm
 
 [![WireFramePrompter MCP server security assessment](https://mcprush.com/badge/wireframeprompter-mcp/card.png)](https://mcprush.com/to/wireframeprompter-mcp?ref=badge)
 
-## Release history
+## Release notes
 
-See [CHANGELOG.md](./CHANGELOG.md) for release-by-release changes.
+- **0.3.2** — documentation only (no code or feature changes): README images and changelog links now use absolute URLs so they render on both VS Code Marketplace and Open VSX.
+- **0.3.1** — the designer tab no longer opens automatically at startup (toggle with **WFP: Toggle opening designer on startup**).
+- **0.3.0** — right-click context menus for objects and active drawing tools.
+
+Full release history: [CHANGELOG.md](https://github.com/iKovss/wireframeprompter/blob/main/vscode-extension/CHANGELOG.md) · [GitHub Releases](https://github.com/iKovss/wireframeprompter/releases)
 
 ## License
 
