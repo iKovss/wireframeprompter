@@ -11,7 +11,7 @@
     "build:extension": "pnpm --filter wireframeprompter build",
     "package:extension": "pnpm --filter wireframeprompter package",
     "publish:extension": "pnpm --filter wireframeprompter publish",
-    "test": "pnpm --filter @wireframeprompter/core test && pnpm --filter wireframeprompter test",
+    "test": "pnpm --filter @wireframeprompter/core test && pnpm --filter @wireframeprompter/editor-ui test && pnpm --filter wireframeprompter test",
     "lint": "eslint web vscode-extension packages scripts eslint.config.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

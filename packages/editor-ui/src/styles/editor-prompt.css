@@ -1,0 +1,80 @@
+.prompt-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+.output-header {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.prompt-header {
+  padding-right: 150px;
+}
+.output-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.output-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.output-editor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  border: 0;
+  padding: 14px 18px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 11px/1.55 var(--font-mono);
+  tab-size: 2;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  overflow: auto;
+}
+.output-highlight {
+  margin: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.output-input {
+  background: transparent;
+  color: transparent;
+  caret-color: var(--ink);
+}
+.output-input::selection {
+  background: color-mix(in oklch, var(--accent) 28%, transparent);
+  color: transparent;
+}
+.syntax-heading {
+  color: var(--accent);
+  font-weight: 600;
+}
+.syntax-fence {
+  color: var(--ink-faint);
+}
+.syntax-key {
+  color: var(--syntax-key);
+}
+.syntax-string {
+  color: var(--syntax-string);
+}
+.syntax-number {
+  color: var(--syntax-number);
+}
+.output-editor:focus {
+  outline-offset: -2px !important;
+}

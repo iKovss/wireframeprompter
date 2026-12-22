@@ -1,50 +1,17 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
   Check,
   Clipboard,
   Download,
-  Lock,
   MessageSquareText,
   RotateCcw,
-  Unlock,
 } from 'lucide-react';
 import type { HostAdapter } from '@/platform/host';
-import {
-  elementBounds,
-  generateScheme,
-  reorderElements,
-  touchDocument,
-  type LayoutDocument,
-  type LayoutElement,
-} from '@/core';
+import { touchDocument, type LayoutDocument } from '@/core';
 import { t } from '@/i18n';
-
-function selectedSchemeBounds(
-  document: LayoutDocument,
-  element: LayoutElement,
-) {
-  const bounds = elementBounds(element);
-  const cols = Math.max(
-    12,
-    Math.round((document.width / document.gridSize) * 2),
-  );
-  const rows = Math.max(6, Math.round(document.height / document.gridSize));
-  const cell = (x: number, y: number) => ({
-    col: Math.max(
-      0,
-      Math.min(cols - 1, Math.round((x / document.width) * (cols - 1))),
-    ),
-    row: Math.max(
-      0,
-      Math.min(rows - 1, Math.round((y / document.height) * (rows - 1))),
-    ),
-  });
-  const start = cell(bounds.x, bounds.y);
-  const end = cell(bounds.x + bounds.width, bounds.y + bounds.height);
-  return { left: start.col, right: end.col, top: start.row, bottom: end.row };
-}
+import { InspectorLayoutSection } from './InspectorLayoutSection';
+import { InspectorPropertiesSection } from './InspectorPropertiesSection';
+import { inspectorScheme, selectedSchemeBounds } from './inspectorUtils';
 
 interface InspectorProps {
   document: LayoutDocument;
@@ -82,14 +49,7 @@ export function Inspector({
     selection.includes(element.id),
   );
   const element = selected.length === 1 ? selected[0] : undefined;
-  const scheme = generateScheme(
-    {
-      ...document,
-      elements: document.elements.map((item) => ({ ...item, label: '' })),
-    },
-    document.settings.style,
-    100,
-  );
+  const scheme = inspectorScheme(document);
   const schemeStyle = {
     '--scheme-characters': Math.max(
       1,
@@ -124,17 +84,6 @@ export function Inspector({
         settings: { ...document.settings, ...patch },
       }),
     );
-  const patchElement = (patch: Partial<typeof element>) => {
-    if (!element) return;
-    onChange(
-      touchDocument({
-        ...document,
-        elements: document.elements.map((item) =>
-          item.id === element.id ? { ...item, ...patch } : item,
-        ),
-      }),
-    );
-  };
 
   const savePrompt = (extension: 'txt' | 'md') => {
     host.saveOutput(
@@ -159,224 +108,19 @@ export function Inspector({
     <div className="inspector-content">
       {view === 'draw' && (
         <>
-          <section className="inspector-section">
-            <div className="section-heading">
-              <h2>{t('insp.layout')}</h2>
-              <span>
-                {t('insp.elementsCount', { count: document.elements.length })}
-              </span>
-            </div>
-            <label className="field-label">
-              <span>{t('insp.name')}</span>
-              <input
-                value={document.name}
-                onChange={(event) =>
-                  patchDocument({ name: event.target.value })
-                }
-              />
-            </label>
-            <div className="field-grid">
-              <label className="field-label">
-                <span>{t('insp.width')}</span>
-                <input
-                  type="number"
-                  min="100"
-                  max="5000"
-                  step="20"
-                  value={document.width}
-                  onChange={(event) =>
-                    patchDocument({
-                      width: Math.max(100, Number(event.target.value)),
-                    })
-                  }
-                />
-              </label>
-              <label className="field-label">
-                <span>{t('insp.height')}</span>
-                <input
-                  type="number"
-                  min="100"
-                  max="5000"
-                  step="20"
-                  value={document.height}
-                  onChange={(event) =>
-                    patchDocument({
-                      height: Math.max(100, Number(event.target.value)),
-                    })
-                  }
-                />
-              </label>
-            </div>
-            <div className="inline-fields">
-              <label className="field-label compact-field">
-                <span>{t('insp.grid')}</span>
-                <select
-                  value={document.gridSize}
-                  onChange={(event) =>
-                    patchDocument({ gridSize: Number(event.target.value) })
-                  }
-                >
-                  {[5, 10, 20, 40].map((size) => (
-                    <option key={size} value={size}>
-                      {size} pt
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="check-control">
-                <input
-                  type="checkbox"
-                  checked={document.showGrid}
-                  onChange={(event) =>
-                    patchDocument({ showGrid: event.target.checked })
-                  }
-                />
-                <span>{t('insp.showGrid')}</span>
-              </label>
-            </div>
-          </section>
-          <section className="inspector-section properties-section">
-            <div className="section-heading">
-              <h2>{t('insp.properties')}</h2>
-              {selected.length > 0 && (
-                <span>{t('insp.selected', { count: selected.length })}</span>
-              )}
-            </div>
-            {!element ? (
-              <p className="inspector-hint">
-                {selected.length > 1
-                  ? t('insp.hintGroup')
-                  : t('insp.hintEmpty')}
-              </p>
-            ) : (
-              <>
-                <label className="field-label">
-                  <span>{t('insp.label')}</span>
-                  <input
-                    ref={labelRef}
-                    value={element.label}
-                    placeholder={t('insp.labelPlaceholder')}
-                    onChange={(event) =>
-                      patchElement({ label: event.target.value })
-                    }
-                  />
-                </label>
-                <label className="field-label">
-                  <span>{t('insp.comment')}</span>
-                  <textarea
-                    ref={commentRef}
-                    rows={4}
-                    value={element.comment ?? ''}
-                    placeholder={t('insp.commentPlaceholder')}
-                    onChange={(event) =>
-                      patchElement({ comment: event.target.value })
-                    }
-                  />
-                </label>
-                <label className="field-label">
-                  <span>{t('insp.role')}</span>
-                  <input
-                    value={element.role ?? ''}
-                    placeholder={t('insp.rolePlaceholder')}
-                    onChange={(event) =>
-                      patchElement({ role: event.target.value || undefined })
-                    }
-                  />
-                </label>
-                <div className="field-grid">
-                  {(['x', 'y', 'width', 'height'] as const).map((key) => (
-                    <label className="field-label" key={key}>
-                      <span>
-                        {
-                          {
-                            x: 'X',
-                            y: 'Y',
-                            width: t('insp.width'),
-                            height: t('insp.height'),
-                          }[key]
-                        }
-                      </span>
-                      <input
-                        type="number"
-                        step={document.gridSize}
-                        min={
-                          key === 'width' || key === 'height' ? 0 : undefined
-                        }
-                        value={Math.round(element[key] * 100) / 100}
-                        onChange={(event) =>
-                          patchElement({ [key]: Number(event.target.value) })
-                        }
-                        disabled={element.locked}
-                      />
-                    </label>
-                  ))}
-                </div>
-                {element.type === 'line' && (
-                  <div className="field-grid">
-                    <label className="field-label">
-                      <span>{t('insp.endX')}</span>
-                      <input
-                        type="number"
-                        value={element.x2 ?? element.x}
-                        onChange={(event) =>
-                          patchElement({ x2: Number(event.target.value) })
-                        }
-                      />
-                    </label>
-                    <label className="field-label">
-                      <span>{t('insp.endY')}</span>
-                      <input
-                        type="number"
-                        value={element.y2 ?? element.y}
-                        onChange={(event) =>
-                          patchElement({ y2: Number(event.target.value) })
-                        }
-                      />
-                    </label>
-                  </div>
-                )}
-                <div className="property-actions">
-                  <button
-                    className="button secondary"
-                    onClick={() => patchElement({ locked: !element.locked })}
-                  >
-                    {element.locked ? <Unlock size={16} /> : <Lock size={16} />}
-                    {element.locked ? t('insp.unlock') : t('insp.lock')}
-                  </button>
-                </div>
-              </>
-            )}
-            {selected.length > 0 && (
-              <>
-                <div className="layer-actions" aria-label={t('insp.layers')}>
-                  <button
-                    className="button subtle"
-                    onClick={() =>
-                      onChange(reorderElements(document, selection, 'front'))
-                    }
-                  >
-                    <ArrowUp size={16} />
-                    {t('insp.toFront')}
-                  </button>
-                  <button
-                    className="button subtle"
-                    onClick={() =>
-                      onChange(reorderElements(document, selection, 'back'))
-                    }
-                  >
-                    <ArrowDown size={16} />
-                    {t('insp.toBack')}
-                  </button>
-                </div>
-                <button
-                  className="button danger-outline full-width"
-                  onClick={onDelete}
-                >
-                  {t('insp.deleteSelected')}
-                </button>
-              </>
-            )}
-          </section>
+          <InspectorLayoutSection
+            document={document}
+            patchDocument={patchDocument}
+          />
+          <InspectorPropertiesSection
+            document={document}
+            selected={selected}
+            element={element}
+            labelRef={labelRef}
+            commentRef={commentRef}
+            onChange={onChange}
+            onDelete={onDelete}
+          />
         </>
       )}
       <section className="inspector-section export-settings">

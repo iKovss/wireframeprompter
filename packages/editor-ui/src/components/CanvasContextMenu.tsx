@@ -107,9 +107,7 @@ export function CanvasContextMenu({
       className="canvas-context-menu"
       role="menu"
       aria-label={
-        menu.kind === 'object'
-          ? t('ctx.objectMenu')
-          : t('ctx.toolMenu')
+        menu.kind === 'object' ? t('ctx.objectMenu') : t('ctx.toolMenu')
       }
       style={{ left, top }}
       onContextMenu={(event) => event.preventDefault()}
@@ -120,9 +118,7 @@ export function CanvasContextMenu({
           <MenuButton
             icon={MessageSquareText}
             label={t('ctx.addComment')}
-            onClick={() =>
-              closeAndRun(() => onEditComment(menu.element.id))
-            }
+            onClick={() => closeAndRun(() => onEditComment(menu.element.id))}
           />
           <MenuButton
             icon={ArrowUp}
@@ -154,9 +150,7 @@ export function CanvasContextMenu({
           />
           <MenuButton
             icon={menu.element.locked ? Unlock : Lock}
-            label={
-              menu.element.locked ? t('ctx.unlock') : t('ctx.lock')
-            }
+            label={menu.element.locked ? t('ctx.unlock') : t('ctx.lock')}
             onClick={() =>
               closeAndRun(() =>
                 onLockChange(menu.element.id, !menu.element.locked),
@@ -168,15 +162,9 @@ export function CanvasContextMenu({
             label={t('ctx.delete')}
             danger
             disabled={menu.element.locked}
-            onClick={() =>
-              closeAndRun(() => onDelete(menu.element.id))
-            }
+            onClick={() => closeAndRun(() => onDelete(menu.element.id))}
           />
-          <MenuButton
-            icon={X}
-            label={t('ctx.cancel')}
-            onClick={onClose}
-          />
+          <MenuButton icon={X} label={t('ctx.cancel')} onClick={onClose} />
         </>
       ) : (
         <>

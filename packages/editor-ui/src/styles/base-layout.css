@@ -1,0 +1,64 @@
+.app-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.app-body > .workbench {
+  flex: 1;
+  min-width: 0;
+}
+.projects-sidebar {
+  width: 190px;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 8px;
+  border-right: 1px solid var(--line);
+  background: var(--surface-raised);
+  overflow-y: auto;
+}
+.projects-sidebar-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  padding: 0 6px;
+}
+.projects-sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.projects-sidebar button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  text-align: left;
+}
+.projects-sidebar button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.projects-sidebar button:hover {
+  background: var(--surface-muted);
+}
+.projects-sidebar button.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.projects-sidebar-empty {
+  font-size: 11px;
+  color: var(--ink-secondary);
+  padding: 0 6px;
+}

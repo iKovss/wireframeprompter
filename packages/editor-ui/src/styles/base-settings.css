@@ -1,0 +1,87 @@
+.settings-menu {
+  position: relative;
+}
+.settings-menu summary {
+  list-style: none;
+}
+.settings-menu summary::-webkit-details-marker {
+  display: none;
+}
+.settings-popover {
+  width: 268px;
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+}
+.settings-group {
+  display: grid;
+  gap: 6px;
+}
+.settings-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+.settings-group input[type='number'],
+.settings-group select {
+  width: 100%;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+}
+.settings-size {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.settings-size input {
+  width: 100%;
+}
+.settings-size span {
+  color: var(--ink-secondary);
+}
+.settings-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.settings-presets button {
+  width: auto;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  font-size: 11px;
+  color: var(--ink-secondary);
+}
+.settings-presets button:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+.settings-presets button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.settings-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.settings-check input {
+  margin-top: 2px;
+  accent-color: var(--accent);
+}
+.settings-check small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-secondary);
+  font-size: 11px;
+  font-weight: 400;
+}

@@ -81,29 +81,26 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('wfp.reviewProposals', async () => {
       await openRequestedReview(context);
     }),
-    vscode.commands.registerCommand(
-      'wfp.toggleOpenOnStartup',
-      async () => {
-        const config = vscode.workspace.getConfiguration('wireframeprompter');
-        const enabled = config.get<boolean>('openOnStartup', false);
-        await config.update(
-          'openOnStartup',
-          !enabled,
-          vscode.ConfigurationTarget.Global,
-        );
-        void vscode.window.showInformationMessage(
-          enabled
-            ? l(
-                'Конструктор больше не будет автоматически открываться при запуске VS Code.',
-                'The designer will no longer open automatically when VS Code starts.',
-              )
-            : l(
-                'Конструктор будет автоматически открываться при следующем запуске VS Code.',
-                'The designer will open automatically the next time VS Code starts.',
-              ),
-        );
-      },
-    ),
+    vscode.commands.registerCommand('wfp.toggleOpenOnStartup', async () => {
+      const config = vscode.workspace.getConfiguration('wireframeprompter');
+      const enabled = config.get<boolean>('openOnStartup', false);
+      await config.update(
+        'openOnStartup',
+        !enabled,
+        vscode.ConfigurationTarget.Global,
+      );
+      void vscode.window.showInformationMessage(
+        enabled
+          ? l(
+              'Конструктор больше не будет автоматически открываться при запуске VS Code.',
+              'The designer will no longer open automatically when VS Code starts.',
+            )
+          : l(
+              'Конструктор будет автоматически открываться при следующем запуске VS Code.',
+              'The designer will open automatically the next time VS Code starts.',
+            ),
+      );
+    }),
     vscode.window.onDidChangeActiveTextEditor(trackTextEditor),
     vscode.commands.registerCommand('wfp.open', () => {
       WireFramePrompterPanel.createOrShow(context);

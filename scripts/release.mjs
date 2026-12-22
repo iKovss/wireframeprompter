@@ -80,8 +80,7 @@ if (productName === 'extension') {
     /^# История релизов расширения \/ Extension release history\n\n?/,
     '',
   );
-  const extensionSection =
-    `## [${next}] — ${date}\n\n${notesArg ?? '_Опишите продуктовые изменения этого релиза._'}\n`;
+  const extensionSection = `## [${next}] — ${date}\n\n${notesArg ?? '_Опишите продуктовые изменения этого релиза._'}\n`;
   writeFileSync(
     extensionChangelogPath,
     `# История релизов расширения / Extension release history\n\n${extensionSection}\n${extensionBody}`,

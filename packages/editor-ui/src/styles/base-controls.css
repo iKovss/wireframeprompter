@@ -1,0 +1,105 @@
+.button,
+.icon-button {
+  min-height: 30px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 11px;
+  background: transparent;
+  font-weight: 520;
+  font-size: 12px;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    color 160ms ease-out,
+    transform 120ms ease-out;
+}
+.button:not(:disabled):active,
+.icon-button:not(:disabled):active {
+  transform: scale(0.96);
+}
+.button.subtle:hover:not(:disabled),
+.icon-button:hover:not(:disabled) {
+  background: var(--surface-muted);
+  border-color: var(--line);
+}
+.button.secondary {
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+.button.secondary:hover {
+  background: var(--surface-muted);
+}
+.button.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.button.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.button.danger-outline {
+  color: var(--danger);
+  border-color: color-mix(in oklch, var(--danger) 35%, transparent);
+  background: transparent;
+}
+.button.danger-outline:hover {
+  background: var(--danger-soft);
+}
+.button.compact {
+  min-height: 30px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+.icon-button {
+  width: 30px;
+  padding: 0;
+  flex: 0 0 auto;
+}
+.full-width {
+  width: 100%;
+}
+
+.project-menu {
+  position: relative;
+}
+.project-menu summary {
+  list-style: none;
+}
+.project-menu summary::-webkit-details-marker {
+  display: none;
+}
+.menu-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 210px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+  z-index: 50;
+}
+.menu-popover button {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  text-align: left;
+  font-size: 12px;
+}
+.menu-popover button:hover {
+  background: var(--surface-muted);
+}

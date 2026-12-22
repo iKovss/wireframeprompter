@@ -1,0 +1,96 @@
+.canvas-context-menu {
+  position: fixed;
+  z-index: 100;
+  width: 230px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+}
+.canvas-context-menu button {
+  width: 100%;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  text-align: left;
+  font-size: 12px;
+}
+.canvas-context-menu button:hover,
+.canvas-context-menu button.active {
+  background: var(--surface-muted);
+}
+.canvas-context-menu button.active {
+  color: var(--accent);
+}
+.canvas-context-menu button.danger-item {
+  color: var(--danger);
+}
+.canvas-empty span {
+  font-size: 12px;
+}
+.canvas-status {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 10px;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-raised);
+  color: var(--ink-secondary);
+  font: 10px var(--font-mono);
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+  opacity: 0.45;
+  transition: opacity 0.15s ease;
+}
+.canvas-view:hover ~ .canvas-overlays .canvas-status {
+  opacity: 1;
+}
+.editor-toolbar {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 3px 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px oklch(0.2 0.02 260 / 0.08);
+  opacity: 0.45;
+  transition: opacity 0.15s ease;
+}
+.zoom-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.editor-toolbar .icon-button {
+  width: 22px;
+  min-height: 22px;
+  height: 22px;
+}
+.zoom-value {
+  min-width: 42px;
+  height: 22px;
+  border: 0;
+  background: transparent;
+  font: 10px var(--font-mono);
+}
+.zoom-value:hover {
+  background: var(--surface-muted);
+  border-radius: 4px;
+}
